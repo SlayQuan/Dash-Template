@@ -1,0 +1,77 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunAthenaQueriesInTheCHAWorkgroup",
+      "Effect": "Allow",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults",
+        "athena:StopQueryExecution",
+        "athena:GetWorkGroup"
+      ],
+      "Resource": "arn:aws:athena:<AWS_REGION>:<AWS_ACCOUNT_ID>:workgroup/<ATHENA_WORKGROUP>"
+    },
+    {
+      "Sid": "ReadTheTableDefinitions",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetPartition",
+        "glue:GetPartitions"
+      ],
+      "Resource": [
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:catalog",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:database/cha",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:table/cha/indicators",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:table/cha/indicators_public"
+      ]
+    },
+    {
+      "Sid": "ReadOnlyThisClientsCuratedData",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::<BUCKET>/curated/indicators/client=<CLIENT_ID>/*"
+    },
+    {
+      "Sid": "ListTheBucketForThoseFolders",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::<BUCKET>",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "curated/indicators/*",
+            "athena-results/<CLIENT_ID>/*",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "WriteAndReadAthenaResults",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": "arn:aws:s3:::<BUCKET>/athena-results/<CLIENT_ID>/*"
+    },
+    {
+      "Sid": "CallClaudeOnBedrock",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-mantle:CreateInference"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

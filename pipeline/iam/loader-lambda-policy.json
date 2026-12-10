@@ -1,0 +1,58 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadDroppedFiles",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::<BUCKET>/raw/*"
+    },
+    {
+      "Sid": "WriteCuratedData",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": "arn:aws:s3:::<BUCKET>/curated/*"
+    },
+    {
+      "Sid": "ListTheBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::<BUCKET>"
+    },
+    {
+      "Sid": "KeepTheTableDefinitionUpToDate",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:CreateTable",
+        "glue:UpdateTable",
+        "glue:GetPartition",
+        "glue:GetPartitions",
+        "glue:CreatePartition",
+        "glue:BatchCreatePartition",
+        "glue:UpdatePartition",
+        "glue:BatchUpdatePartition",
+        "glue:DeletePartition",
+        "glue:BatchDeletePartition"
+      ],
+      "Resource": [
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:catalog",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:database/cha",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:table/cha/indicators",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:database/cha_raw",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:table/cha_raw/*"
+      ]
+    }
+  ]
+}

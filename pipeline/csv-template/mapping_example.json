@@ -1,0 +1,31 @@
+{
+  "_help": "EXAMPLE. Copy next to your CSV with the same name (my_data.csv -> my_data.mapping.json) and upload it to raw/<client_id>/ BEFORE the CSV. Keys starting with _ are ignored. Every key is optional.",
+
+  "rename": {
+    "Measure": "indicator_name",
+    "Section": "chapter",
+    "Data Year": "year",
+    "Place": "geography",
+    "Rate": "value",
+    "State Rate": "comparison_value",
+    "Count": "numerator"
+  },
+
+  "constants": {
+    "type": "table",
+    "source": "EXAMPLE source name",
+    "comparison_label": "State",
+    "unit": "per 100,000"
+  },
+
+  "filter": {
+    "Place": ["Example County"]
+  },
+
+  "suppressed_values": ["s", "*", "<10"],
+
+  "_wide_years": {
+    "_help": "Rename this key to wide_years if your file has one column per year (2019, 2020, ...). Those columns become rows, with the year in year and the number in value.",
+    "value_regex": "^(19|20)\\d{2}$"
+  }
+}

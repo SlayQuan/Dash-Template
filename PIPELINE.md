@@ -1,0 +1,229 @@
+# Data pipeline (Athena) and "Ask the data" chat
+
+This adds an optional AWS back end to the template. A client's numbers can live in Athena instead of an Excel file in the repo, CSV drops and Census data flow in automatically, and the site gets a chat box that answers questions from the published numbers.
+
+Nothing here has been deployed. Every AWS step below is one you click through yourself.
+
+**The site works without any of this.** With the repository variable `DATA_SOURCE` unset, the build runs `scripts/convert.py` on the Excel template exactly as before.
+
+## How the numbers flow
+
+```
+Excel template ──load_to_athena.py──┐
+CSV drop in S3 ──csv_loader Lambda──┼──> cha.indicators ──> cha.indicators_public (view) ──┬──> fetch_from_athena.py ──> data/json/ ──> site
+Census API ─────acs_loader Lambda───┘     (one table, every client)   (newest row wins,    └──> chat Lambda ──> chat box
+                                                                        small counts hidden)
+```
+
+- Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
+- A table or figure is identified by **chapter + type + number**, as in the template. If two loads have the same one, the newest wins. For example, a CSV can update Table 1 of `06-mortality` without touching the Excel file.
+- `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
+
+## Decisions still open
+
+Each is marked `PLACEHOLDER` (or `YOUR-...`) wherever it shows up.
+
+1. **Whose AWS account holds each client's data: yours or the client's?** Both work with these files.
+   - **A separate AWS account per client** (theirs, or one you create for them under AWS Organizations) keeps each client's data and bill apart. Handing over a client means handing over an account. I'd suggest this for real client data.
+   - **One account (yours) for every client** is simpler to run. Each site and chat can only read its own client's rows (the IAM files are scoped to one client), but you hold every client's data and pay every bill.
+   Either way, check each client's data use agreement before loading anything that isn't already public.
+2. **This repo is public.** Anyone can read and copy the template right now. If it's the product you sell, you may want it private. GitHub Pages from a private repo needs a paid GitHub plan, or each client site can live in its own repo.
+3. **Suppression threshold.** `cha.indicators_public` hides a value when its `numerator` is under **10**. That's a placeholder, not a decision. Set it from the data use agreement in `pipeline/sql/02_create_indicators_public_view.sql` (four places). Rows with no numerator are never hidden. One threshold applies to every client in an AWS account.
+4. **AI use of the data.** Confirm each client allows their published numbers to be sent to an AI model. Claude runs inside AWS (Amazon Bedrock), and the chat only ever reads `cha.indicators_public` for that one client.
+5. **Chat question logs.** The chat writes each question to CloudWatch Logs (`LOG_QUESTIONS=true`). Decide how long to keep them (step 3.4 sets 30 days) or turn them off.
+6. **Region.** Everything assumes `us-east-1`, where Claude on Bedrock runs.
+
+## What's where
+
+```
+county-config.yml                 pipeline: block, the per-client settings (client_id, bucket, ...)
+scripts/pipeline_config.py        reads that block
+scripts/load_to_athena.py         Excel template -> Athena
+scripts/fetch_from_athena.py      Athena -> data/json/ (replaces convert.py in the build)
+scripts/convert.py                unchanged behaviour; its checks are now shared with the two above
+scripts/render_helpers.py         now shows "Suppressed" for a hidden value instead of failing
+includes/chat.html                the chat box (added to every page by _quarto.yml)
+.github/workflows/publish.yml     builds and publishes the site, from Excel or Athena
+requirements.txt
+pipeline/sql/                     table check, the public view, spot check, raw-CSV example
+pipeline/iam/                     policies: GitHub build role, loader Lambdas, chat Lambda
+pipeline/lambdas/csv_loader/      CSV drops in S3
+pipeline/lambdas/acs_loader/      Census ACS numbers
+pipeline/lambdas/chat/            the chat assistant
+pipeline/csv-template/            example CSV and mapping file
+```
+
+## Placeholders
+
+| Placeholder | Where | Replace with |
+|---|---|---|
+| `example-client` | `county-config.yml` → `pipeline.client_id` | A short id for the client: lowercase letters, numbers, dashes |
+| `YOUR-BUCKET-NAME` / `<BUCKET>` | `county-config.yml`, `pipeline/iam/*.json`, Lambda settings | Your bucket name (S3 names are global, so pick a unique one) |
+| `<AWS_ACCOUNT_ID>` | `pipeline/iam/*.json` | The 12-digit account ID |
+| `<AWS_REGION>` | `pipeline/iam/*.json` | `us-east-1`, or your region |
+| `<CLIENT_ID>` | `pipeline/iam/*.json`, `pipeline/sql/*.sql` | Same as `pipeline.client_id` |
+| `<ATHENA_WORKGROUP>` | `pipeline/iam/*.json` | `cha-<client_id>` |
+| `<GITHUB_ORG>/<REPO>` | `pipeline/iam/github-oidc-trust-policy.json` | The client site's repo, e.g. `SlayQuan/example-county-cha` |
+| `10` | `pipeline/sql/02_...sql` | Your suppression threshold |
+| `https://YOUR-FUNCTION-URL...` | `includes/chat.html`, `county-config.yml` | The chat Lambda's Function URL (step 3.6) |
+| `https://YOUR-ORG.github.io` | `county-config.yml`, step 3.6 | The site's address |
+
+---
+
+## Phase 0: Make the AWS account safe to use (once per account, about 30 minutes)
+
+If you're signed in as the account's root user (the email you signed up with), do this first. Root can do anything, including close the account.
+
+**0.1 Turn on MFA for the root user.** Top-right menu > Security credentials > Assign MFA device.
+*Done looks like:* the page lists one MFA device.
+
+**0.2 Set a budget alert.** Search "Budgets" > Create budget > Use a template > Monthly cost budget. Pick an amount (for example $25) and your email.
+*Done looks like:* Budgets shows it, and a confirmation email arrived.
+
+**0.3 Create a day-to-day admin sign-in.** Search "IAM Identity Center" > Enable. Then:
+- Users > Add user (your name and email). Accept the invite and set up MFA.
+- Permission sets > Create > Predefined > AdministratorAccess.
+- AWS accounts > tick the account > Assign users > your user > AdministratorAccess.
+- Bookmark the **AWS access portal URL** from the dashboard. Sign in there from now on, not as root.
+*Done looks like:* the portal shows the account with an AdministratorAccess link.
+
+**0.4 Pick the region** in the console's top bar: **US East (N. Virginia) us-east-1**. Keep it for every step.
+
+**0.5 AWS CLI on your computer** (Phase 1 runs a script locally):
+```bash
+# install: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+aws configure sso          # paste the portal URL, region us-east-1, AdministratorAccess, profile name cha
+aws sts get-caller-identity --profile cha
+```
+*Done looks like:* the last command prints the account ID.
+
+---
+
+## Phase 1: Get a client's numbers into Athena
+
+Steps marked **(once per account)** are skipped for the second client in the same account.
+
+**1.1 Create the bucket (once per account).** S3 > Create bucket > your name, region us-east-1. Keep **Block all public access** on and default encryption on. Create folders `raw/`, `curated/`, `athena-results/`.
+
+**1.2 Create the databases (once per account).** Search "Glue" > Data Catalog > Databases > Add database: `cha`. Add a second one: `cha_raw` (for big CSVs that aren't one row per table or figure).
+
+**1.3 Create the client's Athena workgroup.** Athena > Workgroups > Create:
+- Name `cha-<client_id>`.
+- Query result location `s3://<BUCKET>/athena-results/<client_id>/`, tick **Override client-side settings**.
+- Data usage controls: a per-query limit, for example 1 GB.
+*Done looks like:* the query editor lets you pick the workgroup (top right).
+
+**1.4 Set the client's settings.** In the client's copy of this repo, fill in the `pipeline:` block at the bottom of `county-config.yml`.
+
+**1.5 Dry run.** Put the client's filled-in template in `data/source/cha-data-template.xlsx` (the `.gitignore` keeps it out of git), then:
+```bash
+pip install -r requirements.txt awswrangler
+python scripts/load_to_athena.py --dry-run
+```
+*Done looks like:* `Checked N rows across M chapters for client=<client_id>.` and `data/athena/preview.csv` matches the template. The same checks as `convert.py` run first, so any template problem shows up here.
+
+Optional: add a `numerator` column to the template (the count behind a rate) for any row the small-count rule should apply to.
+
+**1.6 Load it.**
+```bash
+aws sso login --profile cha
+AWS_PROFILE=cha python scripts/load_to_athena.py
+```
+*Done looks like:* `Loaded into cha.indicators (client=<client_id>, dataset=template).` Run it again after any template change. It replaces that client's template rows, so nothing doubles.
+
+**1.7 Check it and create the public view.** In the Athena query editor (the client's workgroup, database `cha`), run `pipeline/sql/01`, then `02` (set the threshold first; the view is **once per account**), then `03`.
+*Done looks like:* `01` lists the chapters with their table and figure counts, and `03` matches the template.
+
+**1.8 The loader role (once per account).** IAM > Roles > Create role > AWS service > Lambda > attach `AWSLambdaBasicExecutionRole` > name `cha-loader-role`. Then Add permissions > Create inline policy > JSON > `pipeline/iam/loader-lambda-policy.json`.
+
+**1.9 The CSV drop loader (once per account; it serves every client).**
+- Lambda > Create function > `cha-csv-loader`, Python 3.12, role `cha-loader-role`. Paste `pipeline/lambdas/csv_loader/lambda_function.py`, Deploy. Layers > Add a layer > AWS layers > **AWSSDKPandas-Python312**.
+- Configuration > General: memory **2048 MB**, timeout **15 minutes**. Environment variable `BUCKET`.
+- Add trigger > S3 > your bucket > All object create events > prefix `raw/` > suffix `.csv`.
+
+A CSV goes in `raw/<client_id>/<name>.csv`. What happens depends on its columns:
+- **Same columns as the template's indicators tab:** its rows go into `cha.indicators` as `dataset=<name>`, and the site picks them up on the next build.
+- **Anything else** (for example a file of individual records): it becomes its own table, `cha_raw.<name>`. Turn it into indicator rows with one SQL query; `pipeline/sql/04_raw_csv_to_indicators_example.sql` shows the pattern, with a `numerator` so small counts get hidden.
+
+Column names that differ from the template can be renamed with a mapping file uploaded first, next to the CSV (`<name>.mapping.json`; see `pipeline/csv-template/mapping_example.json`).
+
+Check a file on your computer before uploading. Nothing goes to AWS:
+```bash
+python pipeline/lambdas/csv_loader/lambda_function.py --local my_file.csv --columns   # what's in it
+python pipeline/lambdas/csv_loader/lambda_function.py --local my_file.csv             # which kind, plus a preview
+```
+*Done looks like:* after an upload, the function's CloudWatch log ends with `"loaded"` and the table it went to.
+
+**1.10 Census numbers (optional, per client).**
+- Lambda > Create function > `cha-acs-loader`, Python 3.12, role `cha-loader-role`. Paste `pipeline/lambdas/acs_loader/lambda_function.py`, add the **AWSSDKPandas-Python312** layer, memory 1024 MB, timeout 2 minutes, environment variable `BUCKET`. (Once per account.)
+- Per client: EventBridge > Schedules > Create schedule > every 30 days > target the Lambda, with this input:
+  ```json
+  {"client_id": "<client_id>", "county_fips": "071", "state_fips": "36", "acs_year": "2023"}
+  ```
+- Each Census variable becomes one table (county value vs. state value), numbered from 101 so it doesn't clash with hand-numbered ones. By default: total population in `05-demographics` and median household income in `07-sdoh`. Add `"tables": {...}` to the input to choose others (see `DEFAULT_TABLES` in the code).
+- To show one on the site, add `table(data, number=101)` to that chapter.
+*Done looks like:* a test run with the same input prints `loaded_rows: 2`.
+
+---
+
+## Phase 2: Build the client's site from Athena
+
+**2.1 Let GitHub sign in to AWS (once per account).** IAM > Identity providers > Add provider > OpenID Connect: URL `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`.
+
+**2.2 Create the client's build role.** IAM > Roles > Create role > Custom trust policy > `pipeline/iam/github-oidc-trust-policy.json` (with the client's repo). Add an inline policy from `pipeline/iam/build-role-policy.json`. Name it `cha-github-build-<client_id>`. It can read only that client's rows.
+
+**2.3 Try the fetch on your computer.**
+```bash
+AWS_PROFILE=cha python scripts/fetch_from_athena.py
+quarto preview
+```
+*Done looks like:* `Got N rows for client=<client_id>` and the preview shows the client's numbers.
+
+**2.4 Repo settings.** In the client site's GitHub repo:
+- Settings > Pages > Build and deployment > Source: **GitHub Actions**. (This replaces `quarto publish gh-pages`.)
+- Settings > Secrets and variables > Actions > Variables: `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = the build role's ARN, `AWS_REGION` = `us-east-1`.
+
+**2.5 Run it.** Push to main, or Actions tab > Publish site > Run workflow.
+*Done looks like:* a green run and the live site showing the client's numbers. It also runs every Monday, so new CSV and Census loads reach the site within a week.
+
+If the build fails at "Get the numbers from Athena", the log says why (no rows for the client, or the same template problems `convert.py` reports). Nothing is published until it passes.
+
+---
+
+## Phase 3: The "Ask the data" chat (per client)
+
+**3.1 Check model access (once per account).** Search "Bedrock" > Model access. The chat uses **Claude Opus 5.5** (`anthropic.claude-opus-5-5`). If it declines a question, it retries once on **Claude Opus 4.8** (`anthropic.claude-opus-4-8`). Opus 4.8 is open to every Bedrock customer; Opus 5.5 has its own access criteria, so request access if that page asks.
+
+**3.2 Create the chat role.** IAM > Roles > Create role > AWS service > Lambda > attach `AWSLambdaBasicExecutionRole`, add an inline policy from `pipeline/iam/chat-lambda-policy.json`. Name it `cha-chat-<client_id>`. It can read that client's published rows and call Claude, nothing else.
+
+**3.3 Build the code zip** on your computer: `cd pipeline/lambdas/chat && bash build_zip.sh`
+*Done looks like:* `Built chat.zip (about 33M)`.
+
+**3.4 Create the function.** Lambda > Create function > `cha-chat-<client_id>`, Python 3.12, role from 3.2.
+- Code > Upload from > .zip file > `chat.zip`.
+- Configuration > General: memory 512 MB, timeout 60 seconds.
+- Environment variables: `CHA_CLIENT=<client_id>`, `SITE_NAME=<the site's title>`, `ATHENA_WORKGROUP=cha-<client_id>`, `MODEL_ID=anthropic.claude-opus-5-5`, `FALLBACK_MODEL_ID=anthropic.claude-opus-4-8`, `LOG_QUESTIONS=true`.
+- Configuration > Concurrency > Reserved concurrency **3** (caps cost if someone floods the chat).
+- CloudWatch > Log groups > `/aws/lambda/cha-chat-<client_id>` > retention, for example 30 days.
+
+**3.5 Test it in the console** with:
+```json
+{"body": "{\"messages\": [{\"role\": \"user\", \"content\": \"What is the age-adjusted mortality rate?\"}]}"}
+```
+*Done looks like:* status 200 and a `reply` with a number, place, year, unit and source.
+
+**3.6 Open it to the site.** Configuration > Function URL > Create: auth type **NONE**; CORS allow origin = the site's address (`pipeline.chat_allowed_origin`), methods `POST`, headers `content-type`. Copy the Function URL into `includes/chat.html` (`API_URL`) and `pipeline.chat_api_url`.
+
+**3.7 Publish.** Commit and push.
+*Done looks like:* an "Ask the data" button on every page that answers with numbers matching the charts. For a client without the chat, delete the `include-after-body` line in `_quarto.yml`.
+
+**3.8 Spot-check the answers.** Ask five or six questions you know the answers to, including one about a suppressed number and one the assessment doesn't cover.
+
+---
+
+## If something goes wrong
+
+- **AccessDenied in a Lambda or the build:** the error names the missing action. Add it to that role's inline policy.
+- **`Athena returned no rows for client=...`:** `pipeline.client_id` doesn't match what was loaded, or the view (step 1.7) is missing.
+- **A CSV didn't load:** the CSV loader's CloudWatch log gives the reason (for example text in `value` that isn't a suppressed mark).
+- **The chat says "Couldn't reach the assistant":** check the Function URL in `chat.html` and the CORS origin.

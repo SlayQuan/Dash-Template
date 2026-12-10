@@ -40,6 +40,12 @@ Excel template → `convert.py` (validates) → `data/json/*.json` →
 `render_helpers.py` draws consistent tables/figures → chapters render them.
 Change the data, re-run convert, everything updates. Nothing is hardcoded.
 
+## Optional: numbers from AWS, and an "Ask the data" chat
+A client's numbers can come from Athena instead of the Excel file (with CSV drops
+and Census data loading automatically), and the site can carry a chat box that
+answers questions from the published numbers. Set-up, per client, is in
+**[PIPELINE.md](PIPELINE.md)**. Without it, everything above works as before.
+
 ## Notes
 - `convert.py` **refuses to write bad data** (missing fields, duplicate
   figure numbers, wrong types) so broken tables never reach the site.

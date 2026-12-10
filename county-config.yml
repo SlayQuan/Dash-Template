@@ -56,3 +56,21 @@ colors:
 
 # updated: ISO date (YYYY-MM-DD) shown as "last updated" in the living-document footer.
 updated: "2025-08-05"
+
+# --- Data pipeline (Athena) and "Ask the data" chat ---
+# Only needed if this client's numbers come from AWS instead of the Excel file.
+# Values in CAPITALS are placeholders. See PIPELINE.md for what each one is.
+# client_id:            lowercase letters, numbers and dashes. Every row in Athena is
+#                       tagged with it, and this site only ever reads its own rows.
+# aws_region:           where the client's AWS resources live.
+# bucket:               the S3 bucket holding the data (one per AWS account).
+# athena_workgroup:     one per client, so query results stay separate.
+# chat_api_url:         the chat Lambda's Function URL. Paste it into includes/chat.html too.
+# chat_allowed_origin:  the site's address, for the chat Lambda's CORS setting.
+pipeline:
+  client_id: "example-client"
+  aws_region: "us-east-1"
+  bucket: "YOUR-BUCKET-NAME"
+  athena_workgroup: "cha-example-client"
+  chat_api_url: "https://YOUR-FUNCTION-URL.lambda-url.us-east-1.on.aws/"
+  chat_allowed_origin: "https://YOUR-ORG.github.io"
