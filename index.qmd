@@ -1,0 +1,8 @@
+---
+# Title comes from county-config.yml (via metadata-files).
+# Do NOT use title: "{{< meta title >}}" here — that causes infinite recursion.
+---
+
+{{< meta description >}}
+
+*Acknowledgments and opening content go here — pulled from the county's text templates.*

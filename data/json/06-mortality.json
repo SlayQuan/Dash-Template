@@ -1,0 +1,34 @@
+[
+  {
+    "indicator_name": "Age-adjusted mortality rate",
+    "chapter": "06-mortality",
+    "type": "table",
+    "number": 1,
+    "source": "NYS Vital Statistics",
+    "year": 2023,
+    "geography": "Orange County",
+    "value": 712.4,
+    "comparison_value": 688.1,
+    "comparison_label": "New York State",
+    "unit": "per 100,000",
+    "notes": NaN,
+    "caption": "Age-adjusted mortality rate, county vs. state.",
+    "alt_text": "Bar chart comparing county and state mortality rates."
+  },
+  {
+    "indicator_name": "Leading causes of death",
+    "chapter": "06-mortality",
+    "type": "figure",
+    "number": 1,
+    "source": "NYS Vital Statistics",
+    "year": 2023,
+    "geography": "Orange County",
+    "value": 198.0,
+    "comparison_value": 176.0,
+    "comparison_label": "New York State",
+    "unit": "per 100,000",
+    "notes": "Heart disease",
+    "caption": "Leading causes of death, county vs. state.",
+    "alt_text": "Bar chart of leading causes of death."
+  }
+]

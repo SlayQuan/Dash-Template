@@ -1,0 +1,93 @@
+project:
+  type: website
+  output-dir: _site
+  # Run scripts/convert.py before every render so JSON is always fresh.
+  # (Uncomment once your converter is set up.)
+  # pre-render: scripts/convert.py
+
+# ── County-specific values are pulled in from county-config.yml ──
+# This keeps _quarto.yml identical across every county you build.
+metadata-files:
+  - county-config.yml
+
+website:
+  # title/description/favicon come from county-config.yml (see that file)
+  search: true
+  page-navigation: true          # prev/next buttons at the bottom of each page
+  reader-mode: true
+
+  navbar:
+    logo: assets/logos/county-logo.png
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "About"
+        menu:
+          - chapters/00-acknowledgments.qmd
+          - chapters/01-letter.qmd
+          - chapters/04-ocdoh.qmd
+      - text: "The Assessment"
+        menu:
+          - chapters/05-demographics.qmd
+          - chapters/06-mortality.qmd
+          - chapters/07-sdoh.qmd
+          - chapters/08-leading-health-issues.qmd
+          - chapters/09-health-behaviors.qmd
+      - text: "Prioritization"
+        menu:
+          - chapters/10-hanlon-method.qmd
+          - chapters/11-health-summit.qmd
+          - chapters/12-community-input.qmd
+          - chapters/13-triangulate-data.qmd
+      - text: "Next Steps"
+        menu:
+          - chapters/14-improvement-foundation.qmd
+          - chapters/15-appendices.qmd
+    right:
+      - text: "Download PDF"
+        href: cha.pdf   # optional: only if you also render a PDF
+        target: _blank
+
+  sidebar:
+    style: floating
+    collapse-level: 2
+    contents:
+      - index.qmd
+      - section: "About"
+        contents:
+          - chapters/00-acknowledgments.qmd
+          - chapters/01-letter.qmd
+          - chapters/02-data-sources.qmd
+          - chapters/03-executive-summary.qmd
+          - chapters/04-ocdoh.qmd
+      - section: "The Assessment"
+        contents:
+          - chapters/05-demographics.qmd
+          - chapters/06-mortality.qmd
+          - chapters/07-sdoh.qmd
+          - chapters/08-leading-health-issues.qmd
+          - chapters/09-health-behaviors.qmd
+      - section: "Prioritization"
+        contents:
+          - chapters/10-hanlon-method.qmd
+          - chapters/11-health-summit.qmd
+          - chapters/12-community-input.qmd
+          - chapters/13-triangulate-data.qmd
+      - section: "Next Steps"
+        contents:
+          - chapters/14-improvement-foundation.qmd
+          - chapters/15-appendices.qmd
+
+format:
+  html:
+    theme:
+      - cosmo                 # a Quarto base theme
+      - theme/custom.scss     # your brand overrides sit on top
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    code-fold: true           # hides Python code by default; reader can expand
+    code-tools: false
+    css: theme/extras.css

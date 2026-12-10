@@ -1,0 +1,2 @@
+/* Small tweaks that are easier in plain CSS than SCSS go here. */
+.quarto-title-block .description { font-style: italic; color: #555; }

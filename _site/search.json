@@ -1,0 +1,165 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "A living, data-driven assessment of the community’s health status, priorities, and conditions.\nAcknowledgments and opening content go here — pulled from the county’s text templates.",
+    "crumbs": [
+      "Home",
+      "Example County Community Health Assessment 2025–2030"
+    ]
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html",
+    "href": "client-materials/CLIENT-CHECKLIST.html",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "Follow these steps in order. Each one unlocks the next. The more complete your materials, the faster and cleaner your final site.\n\n\nReview the proposed table of contents and tell us to add, remove, or rename chapters. Nothing else starts until this is locked.\n\n\n\nOpen cha-data-template.xlsx. Read the first tab. Add one row per table or figure on the indicators tab. Send it back. (This is the biggest step — give it the most time.)\n\n\n\nFor each chapter, fill in the chapter text template (one short document per chapter). Write plain-language narrative — you don’t touch any tables, figures, or formatting.\n\n\n\nPut logos, photos, and any downloadable documents in a folder. Name images so we know where they go (e.g. ch06-fig01-population-pyramid.png). Include a caption, a source, and alt text for every image (required for accessibility).\n\n\n\nSend us your brand: primary color, secondary color, accent color, and a logo file. We’ll show you a live preview to approve.\n\n\n\nWe build the site and send you a private preview link. You review and mark up changes.\n\n\n\nWe apply your edits, do a final accessibility and link check, and publish.\n\n\n\n\nComplete data template (no blank required cells)\nText that references figures by number (“As shown in Figure 1…”)\nAlt text supplied up front\nOne person on your side who owns approvals"
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-1-confirm-the-chapter-list",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-1-confirm-the-chapter-list",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "Review the proposed table of contents and tell us to add, remove, or rename chapters. Nothing else starts until this is locked."
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-2-fill-in-your-data",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-2-fill-in-your-data",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "Open cha-data-template.xlsx. Read the first tab. Add one row per table or figure on the indicators tab. Send it back. (This is the biggest step — give it the most time.)"
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-3-write-your-chapter-text",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-3-write-your-chapter-text",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "For each chapter, fill in the chapter text template (one short document per chapter). Write plain-language narrative — you don’t touch any tables, figures, or formatting."
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-4-send-images-and-files",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-4-send-images-and-files",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "Put logos, photos, and any downloadable documents in a folder. Name images so we know where they go (e.g. ch06-fig01-population-pyramid.png). Include a caption, a source, and alt text for every image (required for accessibility)."
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-5-choose-your-look",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-5-choose-your-look",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "Send us your brand: primary color, secondary color, accent color, and a logo file. We’ll show you a live preview to approve."
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-6-review-the-preview",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-6-review-the-preview",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "We build the site and send you a private preview link. You review and mark up changes."
+  },
+  {
+    "objectID": "client-materials/CLIENT-CHECKLIST.html#step-7-revisions-publish",
+    "href": "client-materials/CLIENT-CHECKLIST.html#step-7-revisions-publish",
+    "title": "Example County Community Health Assessment 2025–2030",
+    "section": "",
+    "text": "We apply your edits, do a final accessibility and link check, and publish.\n\n\n\n\nComplete data template (no blank required cells)\nText that references figures by number (“As shown in Figure 1…”)\nAlt text supplied up front\nOne person on your side who owns approvals"
+  },
+  {
+    "objectID": "chapters/00-acknowledgments.html",
+    "href": "chapters/00-acknowledgments.html",
+    "title": "acknowledgments",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "About",
+      "acknowledgments"
+    ]
+  },
+  {
+    "objectID": "chapters/01-letter.html",
+    "href": "chapters/01-letter.html",
+    "title": "letter",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "About",
+      "letter"
+    ]
+  },
+  {
+    "objectID": "chapters/03-executive-summary.html",
+    "href": "chapters/03-executive-summary.html",
+    "title": "executive summary",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "About",
+      "executive summary"
+    ]
+  },
+  {
+    "objectID": "chapters/04-ocdoh.html",
+    "href": "chapters/04-ocdoh.html",
+    "title": "ocdoh",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "About",
+      "ocdoh"
+    ]
+  },
+  {
+    "objectID": "chapters/05-demographics.html",
+    "href": "chapters/05-demographics.html",
+    "title": "demographics",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "The Assessment",
+      "demographics"
+    ]
+  },
+  {
+    "objectID": "chapters/07-sdoh.html",
+    "href": "chapters/07-sdoh.html",
+    "title": "sdoh",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "The Assessment",
+      "sdoh"
+    ]
+  },
+  {
+    "objectID": "chapters/12-community-input.html",
+    "href": "chapters/12-community-input.html",
+    "title": "community input",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "Prioritization",
+      "community input"
+    ]
+  },
+  {
+    "objectID": "chapters/14-improvement-foundation.html",
+    "href": "chapters/14-improvement-foundation.html",
+    "title": "improvement foundation",
+    "section": "",
+    "text": "Content for this chapter goes here.",
+    "crumbs": [
+      "Home",
+      "Next Steps",
+      "improvement foundation"
+    ]
+  }
+]

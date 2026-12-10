@@ -1,0 +1,58 @@
+# ══════════════════════════════════════════════════════════════════
+#  THE ONLY FILE THAT CHANGES PER COUNTY (besides content + data).
+#  Edit these values, drop in the logo, and the whole site re-brands.
+#
+#  Reference custom fields in chapters with: {{< meta path.to.field >}}
+#  Example: {{< meta county.name >}} → "Example County"
+# ══════════════════════════════════════════════════════════════════
+
+# --- Used by Quarto directly (these keys are special) ---
+# title:       Full document/site title shown in the browser tab and homepage.
+title: "Example County Community Health Assessment 2025–2030"
+
+# description: One-sentence summary used for SEO / social previews and the homepage lead.
+description: "A living, data-driven assessment of the community's health status, priorities, and conditions."
+
+# author: Publishing organization (usually the health department name).
+author: "Example County Department of Health"
+
+# --- County identity ---
+# name:  County name as it should appear in narrative text (e.g. "Orange County").
+# state: Full state name (e.g. "New York").
+# cycle: CHA / CHIP planning cycle years, en-dash preferred (e.g. "2025–2030").
+county:
+  name: "Example County"
+  state: "New York"
+  cycle: "2025–2030"
+
+# --- Health department / publisher ---
+# name:           Full legal or public-facing department name.
+# short:          Abbreviation used in tight UI (navbar, captions).
+# director:       Name + credentials of the person signing letters / featured as lead.
+# director_title: Job title shown under the director's name.
+# logo:           Path to the county/department logo (PNG or SVG under assets/).
+# website:        Public health department homepage URL.
+# contact_email:  General inquiry email shown in footers / contact spots.
+department:
+  name: "Example County Department of Health"
+  short: "ECDOH"
+  director: "Jane Doe, MPH"
+  director_title: "Director of Public Health"
+  logo: "assets/logos/county-logo.png"
+  website: "https://www.example-county.gov/health"
+  contact_email: "health@example-county.gov"
+
+# --- Brand colors (hex) ---
+# Named "colors" (not "brand") because Quarto reserves `brand` for its own schema.
+# Also mirror these into theme/custom.scss so charts, links, and UI match.
+# Reference in chapters: {{< meta colors.primary >}}
+# primary:   Main brand color (headers, links, primary buttons).
+# secondary: Supporting color (accents, secondary charts series).
+# accent:    Highlight color (callouts, tertiary series, emphasis).
+colors:
+  primary: "#1f5c99"      # e.g. navy / county blue
+  secondary: "#3a9d8f"    # e.g. teal
+  accent: "#e8a13a"       # e.g. gold / amber
+
+# updated: ISO date (YYYY-MM-DD) shown as "last updated" in the living-document footer.
+updated: "2025-08-05"
