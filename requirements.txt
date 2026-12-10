@@ -1,0 +1,7 @@
+# Python packages the site needs to build (pip install -r requirements.txt).
+# The Athena build also installs awswrangler; see .github/workflows/publish.yml.
+pandas
+openpyxl
+matplotlib
+pyyaml
+jupyter

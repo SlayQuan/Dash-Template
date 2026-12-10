@@ -1,0 +1,26 @@
+# Client data never goes in this repo. Keep the filled-in templates and CSVs on
+# your computer or in the client's S3 bucket.
+data/source/*
+!data/source/README.md
+data/json/*.json
+data/athena/
+*.csv
+!pipeline/csv-template/*.csv
+*.xlsx
+!client-materials/cha-data-template.xlsx
+*.parquet
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+.aws/
+
+# Build output (GitHub Actions builds the site; see .github/workflows/publish.yml)
+_site/
+.quarto/
+__pycache__/
+*.pyc
+pipeline/lambdas/chat/chat.zip
+pipeline/lambdas/chat/build/
+.DS_Store

@@ -38,11 +38,21 @@ def _pick(data, number, kind):
     return matches[0]
 
 
+SUPPRESSED_LABEL = "Suppressed"   # shown when the value was hidden for a small count
+
+
+def _shown(item):
+    """The value to display: the number, or the suppressed label."""
+    if item.get("suppressed") or item.get("value") is None:
+        return SUPPRESSED_LABEL
+    return item["value"]
+
+
 def table(data, number):
     """Render a styled table. Returns a pandas Styler (displays in Quarto)."""
     item = _pick(data, number, "table")
     # Minimal example: a two-row value vs. comparison table.
-    rows = {item["geography"]: item["value"]}
+    rows = {item["geography"]: _shown(item)}
     if item.get("comparison_value") is not None:
         rows[item.get("comparison_label", "Comparison")] = item["comparison_value"]
     df = pd.DataFrame({item["indicator_name"]: rows})
@@ -63,13 +73,16 @@ def table(data, number):
 def figure(data, number):
     """Render a styled bar figure. Returns a matplotlib fig (displays in Quarto)."""
     item = _pick(data, number, "figure")
-    labels, values = [item["geography"]], [item["value"]]
+    hidden = _shown(item) == SUPPRESSED_LABEL
+    labels, values = [item["geography"]], [0 if hidden else item["value"]]
     if item.get("comparison_value") is not None:
         labels.append(item.get("comparison_label", "Comparison"))
         values.append(item["comparison_value"])
 
     fig, ax = plt.subplots(figsize=(6, 3.5))
     ax.bar(labels, values, color=[PRIMARY, SECONDARY][: len(labels)])
+    if hidden:
+        ax.annotate(SUPPRESSED_LABEL, (0, 0), ha="center", va="bottom", color="#555")
     ax.set_title(item["indicator_name"], color=PRIMARY, fontweight="600")
     if item.get("unit"):
         ax.set_ylabel(item["unit"])

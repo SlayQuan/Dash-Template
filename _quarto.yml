@@ -91,3 +91,5 @@ format:
     code-fold: true           # hides Python code by default; reader can expand
     code-tools: false
     css: theme/extras.css
+    # "Ask the data" chat box on every page. Remove this line for a client without the chat.
+    include-after-body: includes/chat.html

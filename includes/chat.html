@@ -1,0 +1,81 @@
+<!-- "Ask the data" chat box. Added to every page by _quarto.yml (include-after-body). -->
+<div id="cha-chat" role="complementary" aria-label="Ask the data">
+  <button id="cha-chat-toggle" type="button" aria-expanded="false">Ask the data</button>
+  <div id="cha-chat-panel" hidden>
+    <div id="cha-chat-log" aria-live="polite"></div>
+    <form id="cha-chat-form">
+      <label for="cha-chat-input" class="visually-hidden">Ask a question about the data</label>
+      <input id="cha-chat-input" type="text" maxlength="500" required
+             placeholder="e.g. How does our mortality rate compare to the state?" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+    <p class="cha-chat-note">Answers come from this assessment's published data and can contain mistakes. Check numbers against the charts.</p>
+  </div>
+</div>
+
+<style>
+  #cha-chat { position: fixed; right: 1rem; bottom: 1rem; z-index: 1000; font-size: 0.95rem; }
+  #cha-chat-toggle { border-radius: 999px; padding: 0.6rem 1.1rem; border: none; background: var(--bs-primary, #0d6efd); color: #fff; }
+  #cha-chat-panel { width: min(380px, 92vw); margin-top: 0.5rem; background: var(--bs-body-bg, #fff); border: 1px solid #ccc; border-radius: 12px; padding: 0.75rem; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
+  #cha-chat-log { max-height: 50vh; overflow-y: auto; margin-bottom: 0.5rem; }
+  #cha-chat-log .msg { white-space: pre-wrap; margin: 0.4rem 0; padding: 0.5rem 0.7rem; border-radius: 8px; }
+  #cha-chat-log .user { background: #eef3ff; color: #111; margin-left: 2rem; }
+  #cha-chat-log .assistant { background: #f4f4f4; color: #111; margin-right: 2rem; }
+  #cha-chat-form { display: flex; gap: 0.4rem; }
+  #cha-chat-input { flex: 1; }
+  .cha-chat-note { font-size: 0.75rem; color: #666; margin: 0.4rem 0 0; }
+</style>
+
+<script>
+(() => {
+  // PLACEHOLDER: paste the Function URL of the cha-chat Lambda here (PIPELINE.md step 3.6; also pipeline.chat_api_url in county-config.yml).
+  const API_URL = "https://YOUR-FUNCTION-URL.lambda-url.us-east-1.on.aws/";
+  const history = [];
+  const $ = (id) => document.getElementById(id);
+  const log = $("cha-chat-log"), form = $("cha-chat-form"), input = $("cha-chat-input");
+
+  $("cha-chat-toggle").addEventListener("click", (e) => {
+    const panel = $("cha-chat-panel");
+    panel.hidden = !panel.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) input.focus();
+  });
+
+  function add(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;            // textContent, never innerHTML, so replies can't inject code
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    add("user", text);
+    history.push({ role: "user", content: text });
+    const pending = add("assistant", "Looking that up...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history.slice(-9) }),
+      });
+      const data = await res.json();
+      if (data.reply) {
+        pending.textContent = data.reply;
+        history.push({ role: "assistant", content: data.reply });
+      } else {
+        pending.textContent = data.error || "Something went wrong. Please try again.";
+        history.pop();
+      }
+    } catch {
+      pending.textContent = "Couldn't reach the assistant. Please try again later.";
+      history.pop();
+    }
+  });
+})();
+</script>

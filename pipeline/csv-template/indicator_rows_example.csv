@@ -1,0 +1,3 @@
+indicator_name,chapter,type,number,source,year,geography,value,comparison_value,comparison_label,unit,notes,caption,alt_text,numerator
+EXAMPLE Adult smoking rate,09-health-behaviors,figure,1,EXAMPLE source,2022,Example County,14.2,12.0,State,percent,,EXAMPLE caption,EXAMPLE alt text,
+EXAMPLE Infant deaths,06-mortality,table,2,EXAMPLE source,2023,Example County,s,,,count,,EXAMPLE caption,,
