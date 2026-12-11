@@ -11,7 +11,7 @@
     "comparison_value": 688.1,
     "comparison_label": "New York State",
     "unit": "per 100,000",
-    "notes": NaN,
+    "notes": null,
     "caption": "Age-adjusted mortality rate, county vs. state.",
     "alt_text": "Bar chart comparing county and state mortality rates."
   },
