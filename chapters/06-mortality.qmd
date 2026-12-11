@@ -1,5 +1,6 @@
 ---
 title: "Mortality"
+description: "How long residents live, and the leading causes of death."
 ---
 
 <!--
@@ -9,15 +10,24 @@ title: "Mortality"
   Nothing is hardcoded — change the data, the visuals update.
 -->
 
-The county's overall mortality picture is summarized below. *(County writes
-narrative text here — this comes from the chapter text template.)*
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import load, table, figure, sample_banner, stat_row
+data = load("06-mortality")   # reads data/json/06-mortality.json
+print(sample_banner())
+```
+
+Deaths are counted as rates so a larger county is not automatically "worse" than a smaller one. The comparisons below use the latest year in the data file. Replace this narrative with the county's chapter text.
 
 ```{python}
 #| echo: false
-import sys; sys.path.append("../scripts")
-from render_helpers import load, table, figure
-data = load("06-mortality")   # reads data/json/06-mortality.json
+#| output: asis
+print(stat_row(data))
 ```
+
+## All causes
 
 ```{python}
 #| echo: false
@@ -27,7 +37,7 @@ table(data, number=1)
 ```
 
 See @tbl-mortality-1 for the headline rate. The figure below shows the same
-comparison visually.
+comparison visually for the leading cause in this sample.
 
 ```{python}
 #| echo: false
@@ -36,6 +46,38 @@ comparison visually.
 figure(data, number=1)
 ```
 
+## Other measures
+
+Premature death counts years of life lost before age 75. Cancer is shown as its own rate. Suicide deaths in this sample are suppressed, and the overdose rate has no state comparison, so both of those states are visible in the template.
+
+```{python}
+#| echo: false
+#| label: tbl-mortality-2
+#| tbl-cap: "Years of potential life lost before age 75, county vs. state."
+table(data, number=2)
+```
+
+```{python}
+#| echo: false
+#| label: fig-mortality-2
+#| fig-cap: "Cancer mortality rate, county vs. state."
+figure(data, number=2)
+```
+
+```{python}
+#| echo: false
+#| label: fig-mortality-3
+#| fig-cap: "Suicide mortality rate."
+figure(data, number=3)
+```
+
+```{python}
+#| echo: false
+#| label: tbl-mortality-3
+#| tbl-cap: "Unintentional drug overdose death rate."
+table(data, number=3)
+```
+
 ::: {.key-takeaway}
-**Key takeaway:** *(County writes a one-line summary of what this chapter shows.)*
+**Key takeaway:** In this sample, the county's age-adjusted mortality rate is higher than the state's. Confirm the direction with the county's own vital statistics before publishing.
 :::

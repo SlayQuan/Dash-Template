@@ -1,5 +1,10 @@
 ---
-title: "hanlon method"
+title: "Hanlon method"
+description: "How health issues were scored for size, seriousness, and whether the county can act."
 ---
 
-*Content for this chapter goes here.*
+The Hanlon method scores each issue on three questions: how many people it affects, how serious the effect is, and whether an intervention is practical here. The scores are a way to have the argument in the open. They are not a formula that replaces judgment.
+
+::: {.cha-placeholder}
+**Replace this page** with the county's criteria, the scores, and who was in the room when the scores were set.
+:::

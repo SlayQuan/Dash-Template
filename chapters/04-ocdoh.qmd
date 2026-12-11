@@ -1,5 +1,14 @@
 ---
-title: "ocdoh"
+title: "The health department"
+description: "What the department does, and how to reach it."
 ---
 
-*Content for this chapter goes here.*
+**{{< meta department.name >}}** ({{< meta department.short >}}) publishes this assessment.
+
+- Director: {{< meta department.director >}}, {{< meta department.director_title >}}
+- Web: [{{< meta department.website >}}]({{< meta department.website >}})
+- Email: [{{< meta department.contact_email >}}](mailto:{{< meta department.contact_email >}})
+
+::: {.cha-placeholder}
+**Replace this page.** Describe the department's programs, the area it serves, and how a resident asks for a record or a speaker. The name, director, and email above are filled from `county-config.yml`.
+:::

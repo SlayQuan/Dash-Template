@@ -1,5 +1,10 @@
 ---
-title: "executive summary"
+title: "Executive summary"
+description: "The county's health story on a few pages."
 ---
 
-*Content for this chapter goes here.*
+Start here if you have ten minutes. The full chapters hold the tables. This page should say what the county is choosing to work on, and why.
+
+::: {.cha-placeholder}
+**Replace this page.** Write three or four paragraphs: who lives here, which measures stand out against the state, what residents asked for, and which priorities the summit selected. Do not leave the sample numbers on the home page in a published report.
+:::

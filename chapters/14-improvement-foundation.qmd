@@ -1,5 +1,10 @@
 ---
-title: "improvement foundation"
+title: "Foundation for improvement"
+description: "The starting line for the community health improvement plan."
 ---
 
-*Content for this chapter goes here.*
+The assessment ends by naming what the next plan has to work with: the priorities, the partners, and the measures you will watch.
+
+::: {.cha-placeholder}
+**Replace this page** with the handoff into the improvement plan, including the measures the county will report on next.
+:::

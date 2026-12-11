@@ -1,5 +1,10 @@
 ---
-title: "appendices"
+title: "Appendices"
+description: "Methods, extra tables, and the data dictionary."
 ---
 
-*Content for this chapter goes here.*
+Use the appendices for methods, a glossary, and any long table that would break the flow of a chapter.
+
+::: {.cha-placeholder}
+**Replace this page** with the county's methods note and links to downloadable files in `assets/files/`.
+:::

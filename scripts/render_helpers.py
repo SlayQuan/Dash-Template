@@ -9,83 +9,791 @@ In a chapter .qmd Python cell:
     data = load("06-mortality")          # loads data/json/06-mortality.json
     table(data, number=1)                # renders table #1 for this chapter
     figure(data, number=1)               # renders figure #1 for this chapter
+
+`table()` and `figure()` return HTML that Quarto wraps with the cell's
+tbl-cap / fig-cap, so cross-references keep working. Figure colors come
+from county-config.yml. Captions and alt text come from each data row
+through caption_for() and alt_text_for().
+
+A figure is an interactive Plotly comparison chart plus a real HTML data
+table of the same numbers (the table is what screen readers and keyboard
+users get). "Higher" and "lower" describe the county number. They are
+not a grade.
 """
 
+import html
 import json
 from pathlib import Path
 
-import pandas as pd
-import matplotlib.pyplot as plt
+import yaml
 
-# One brand palette used everywhere. Mirror these in county-config.yml / SCSS.
-PRIMARY = "#1f5c99"
-SECONDARY = "#3a9d8f"
-ACCENT = "#e8a13a"
+ROOT = Path(__file__).resolve().parent.parent
+JSON_DIR = ROOT / "data" / "json"
+CONFIG_PATH = ROOT / "county-config.yml"
 
-JSON_DIR = Path(__file__).resolve().parent.parent / "data" / "json"
+SUPPRESSED_LABEL = "Suppressed"   # shown when the value was hidden for a small count
+
+# Home-page chapter index. Keep this aligned with the sidebar in _quarto.yml.
+CHAPTERS = [
+    ("About", [
+        ("chapters/00-acknowledgments.html", "00", "Acknowledgments", "People and partners who built this assessment."),
+        ("chapters/01-letter.html", "01", "Letter from the director", "Why this assessment matters, in the director's words."),
+        ("chapters/02-data-sources.html", "02", "Data sources", "Where the numbers come from and how to read them."),
+        ("chapters/03-executive-summary.html", "03", "Executive summary", "The county's health story in a few pages."),
+        ("chapters/04-ocdoh.html", "04", "The health department", "What the department does, and how to reach it."),
+    ]),
+    ("The assessment", [
+        ("chapters/05-demographics.html", "05", "Demographics", "Who lives here."),
+        ("chapters/06-mortality.html", "06", "Mortality", "How long residents live, and the leading causes of death."),
+        ("chapters/07-sdoh.html", "07", "Social determinants of health", "Conditions where people live, work, and learn."),
+        ("chapters/08-leading-health-issues.html", "08", "Leading health issues", "Illnesses that affect the most people."),
+        ("chapters/09-health-behaviors.html", "09", "Health behaviors", "Smoking, activity, drinking, and weight."),
+    ]),
+    ("Prioritization", [
+        ("chapters/10-hanlon-method.html", "10", "Hanlon method", "How health issues were scored."),
+        ("chapters/11-health-summit.html", "11", "Health summit", "What partners chose together."),
+        ("chapters/12-community-input.html", "12", "Community input", "What residents said matters."),
+        ("chapters/13-triangulate-data.html", "13", "Bringing the data together", "Where the sources agree."),
+    ]),
+    ("Next steps", [
+        ("chapters/14-improvement-foundation.html", "14", "Foundation for improvement", "The starting line for the community health plan."),
+        ("chapters/15-appendices.html", "15", "Appendices", "Methods, tables, and extra detail."),
+    ]),
+]
+
+SPOTLIGHTS = [
+    ("06-mortality", "Mortality", "chapters/06-mortality.html"),
+    ("07-sdoh", "Social determinants", "chapters/07-sdoh.html"),
+    ("08-leading-health-issues", "Health issues", "chapters/08-leading-health-issues.html"),
+    ("09-health-behaviors", "Health behaviors", "chapters/09-health-behaviors.html"),
+]
+
+
+class _Html:
+    """Quarto displays this as HTML, then applies tbl-cap / fig-cap on the cell."""
+
+    def __init__(self, markup, plain=""):
+        self._html = markup
+        self._text = plain
+
+    def _repr_html_(self):
+        return self._html
+
+    def __str__(self):
+        return self._text or self._html
 
 
 def load(chapter):
     """Load a chapter's indicator list from JSON."""
     path = JSON_DIR / f"{chapter}.json"
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _config():
+    if not CONFIG_PATH.exists():
+        return {}
+    return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
 
 
 def _pick(data, number, kind):
-    matches = [d for d in data if d["type"] == kind and int(d["number"]) == int(number)]
+    matches = [d for d in data if d.get("type") == kind and int(d["number"]) == int(number)]
     if not matches:
         raise ValueError(f"No {kind} #{number} found in this chapter's data.")
     return matches[0]
 
 
-SUPPRESSED_LABEL = "Suppressed"   # shown when the value was hidden for a small count
+def _esc(value):
+    if value is None:
+        return ""
+    return html.escape(str(value), quote=True)
+
+
+def _is_suppressed(item):
+    flag = item.get("suppressed")
+    if isinstance(flag, str):
+        flagged = flag.strip().lower() in {"true", "1", "yes", "y"}
+    else:
+        flagged = bool(flag)
+    if flagged:
+        return True
+    return item.get("value") is None
+
+
+def _number(value):
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            return float(text)
+        except ValueError:
+            return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number != number:  # NaN
+        return None
+    return number
+
+
+def fmt_number(value):
+    """Display a measure without trailing float noise (712.400000)."""
+    number = _number(value)
+    if number is None:
+        return None
+    if abs(number - round(number)) < 1e-9:
+        return f"{int(round(number)):,}"
+    return f"{number:,.1f}"
 
 
 def _shown(item):
     """The value to display: the number, or the suppressed label."""
-    if item.get("suppressed") or item.get("value") is None:
+    if _is_suppressed(item):
         return SUPPRESSED_LABEL
-    return item["value"]
+    shown = fmt_number(item.get("value"))
+    return shown if shown is not None else SUPPRESSED_LABEL
 
 
-def table(data, number):
-    """Render a styled table. Returns a pandas Styler (displays in Quarto)."""
-    item = _pick(data, number, "table")
-    # Minimal example: a two-row value vs. comparison table.
-    rows = {item["geography"]: _shown(item)}
-    if item.get("comparison_value") is not None:
-        rows[item.get("comparison_label", "Comparison")] = item["comparison_value"]
-    df = pd.DataFrame({item["indicator_name"]: rows})
-    caption = item.get("caption") or f"Table {number}. {item['indicator_name']}"
+def _comparison_number(item):
+    if _is_suppressed(item):
+        return None
+    return _number(item.get("comparison_value"))
+
+
+def _difference(item):
+    """Neutral wording. Higher means the county number is larger, not better or worse."""
+    if _is_suppressed(item):
+        return "Not available"
+    county = _number(item.get("value"))
+    other = _comparison_number(item)
+    if county is None or other is None:
+        return "No comparison reported"
+    delta = county - other
+    shown = fmt_number(abs(delta))
+    if shown in {None, "0"}:
+        return "About the same"
+    return f"{shown} higher" if delta > 0 else f"{shown} lower"
+
+
+def _difference_sentence(item):
+    label = (item.get("comparison_label") or "the comparison").strip()
+    if _is_suppressed(item):
+        return "The county number is suppressed and is not compared."
+    if _comparison_number(item) is None:
+        return "No comparison was reported for this indicator."
+    diff = _difference(item)
+    if diff == "About the same":
+        return f"About the same as {label}."
+    if diff == "No comparison reported":
+        return "No comparison was reported for this indicator."
+    return f"{diff} than {label}."
+
+
+def _unit(item):
+    unit = item.get("unit")
+    if unit is None:
+        return ""
+    text = str(unit).strip()
+    return "" if text.lower() in {"", "none", "nan"} else text
+
+
+def _with_unit(shown, item):
+    if shown == SUPPRESSED_LABEL:
+        return SUPPRESSED_LABEL
+    unit = _unit(item)
+    return f"{shown} {unit}".strip() if unit else shown
+
+
+def caption_for(item):
+    """Visible caption from the data row. The indicator name is only a fallback."""
+    text = str(item.get("caption") or "").strip()
+    if text and text.lower() not in {"nan", "none"}:
+        return text
+    return str(item.get("indicator_name") or "Figure").strip()
+
+
+def alt_text_for(item):
+    """Accessible name from the row's alt_text, completed when that cell is empty."""
+    generated = _generated_alt(item)
+    provided = str(item.get("alt_text") or "").strip()
+    if not provided or provided.lower() in {"nan", "none"}:
+        return generated
+    lowered = provided.lower()
+    if "suppress" in lowered:
+        return provided
+    value = fmt_number(item.get("value"))
+    if value and value.split(".")[0].replace(",", "") in provided.replace(",", ""):
+        return provided
+    return f"{provided} {generated}"
+
+
+def _generated_alt(item):
+    name = str(item.get("indicator_name") or "Indicator").strip()
+    year = item.get("year")
+    year_bit = f" in {year}" if year not in (None, "") else ""
+    place = str(item.get("geography") or "The county").strip()
+    if _is_suppressed(item):
+        return (
+            f"{name}{year_bit} is suppressed for {place} because the count "
+            "is too small to show. A suppressed value is not zero."
+        )
+    county = _with_unit(_shown(item), item)
+    sentence = f"{name}{year_bit}. {place}: {county}."
+    other = _comparison_number(item)
+    if other is not None:
+        label = str(item.get("comparison_label") or "Comparison").strip()
+        sentence += f" {label}: {_with_unit(fmt_number(other), item)}."
+        sentence += " " + _difference_sentence(item)
+    else:
+        sentence += " No comparison was reported."
+    return sentence
+
+
+def _meta_html(item):
+    bits = []
+    source = item.get("source")
+    if source:
+        bits.append(f'<span class="cha-meta-label">Source</span> {_esc(source)}')
+    year = item.get("year")
+    if year not in (None, ""):
+        bits.append(f'<span class="cha-meta-label">Year</span> {_esc(year)}')
+    place = item.get("geography")
+    if place:
+        bits.append(f'<span class="cha-meta-label">Place</span> {_esc(place)}')
+    sep = ' <span class="cha-meta-dot" aria-hidden="true">·</span> '
+    html_bits = f'<p class="cha-meta">{sep.join(bits)}</p>' if bits else ""
+    notes = item.get("notes")
+    notes_html = ""
+    if notes and str(notes).strip() and str(notes).strip().lower() not in {"nan", "none"}:
+        notes_html = f'<p class="cha-notes"><span class="cha-meta-label">Notes</span> {_esc(notes)}</p>'
+    return html_bits + notes_html
+
+
+def _rows(item):
+    """County row, and a comparison row when one was reported."""
+    rows = [{
+        "key": "place",
+        "label": str(item.get("geography") or "County"),
+        "pattern": "solid",
+        "value": None if _is_suppressed(item) else _number(item.get("value")),
+        "text": _shown(item),
+    }]
+    other = _comparison_number(item)
+    if other is not None:
+        rows.append({
+            "key": "comparison",
+            "label": str(item.get("comparison_label") or "Comparison"),
+            "pattern": "stripe",
+            "value": other,
+            "text": fmt_number(other),
+        })
+    return rows
+
+
+def _table_html(item, standalone, charted=False, region_id="", caption_text=None):
+    rows = _rows(item)
+    place = rows[0]["label"]
+    has_comparison = len(rows) > 1
+    name = str(item.get("indicator_name") or "Indicator")
+    # Quarto strips classes on <caption>, so the wrapper class carries the style.
+    if standalone:
+        wrap = "cha-table-wrap"
+        caption_text = str(item.get("caption") or name)
+        caption = f"<caption>{_esc(caption_text)}</caption>"
+    elif charted:
+        wrap = "cha-table-wrap cha-caption-label"
+        label = caption_text or name
+        caption = f"<caption>Data table. {_esc(label)}</caption>"
+    else:
+        wrap = "cha-table-wrap cha-caption-sr"
+        caption = f"<caption>{_esc(name)}</caption>"
+
+    place_note = ' <span class="visually-hidden">(solid bar)</span>' if charted else ""
+    comp_note = ' <span class="visually-hidden">(striped bar)</span>' if charted else ""
+    head = [
+        "<thead><tr>",
+        '<th scope="col">Measure</th>',
+        f'<th scope="col">{_esc(place)}{place_note}</th>',
+    ]
+    if has_comparison:
+        comp = rows[1]["label"]
+        head.append(f'<th scope="col">{_esc(comp)}{comp_note}</th>')
+        unit = _unit(item)
+        unit_sr = f' <span class="visually-hidden">in {_esc(unit)}</span>' if unit else ""
+        head.append(f"<th scope=\"col\">Difference{unit_sr}</th>")
+    head.append("</tr></thead>")
+
+    def cell(label, text):
+        return (
+            f'<td><span class="cha-cell-label" aria-hidden="true">{_esc(label)}</span>'
+            f'<span class="cha-cell-value">{text}</span></td>'
+        )
+
+    place_cell = _esc(_with_unit(rows[0]["text"], item))
+    body = [
+        "<tbody><tr>",
+        f'<th scope="row">{_esc(name)}</th>',
+        cell(place, place_cell),
+    ]
+    if has_comparison:
+        body.append(cell(rows[1]["label"], _esc(_with_unit(rows[1]["text"], item))))
+        body.append(cell("Difference", _esc(_difference(item))))
+    elif not _is_suppressed(item):
+        # Keep a single explicit statement so a missing comparison is not a blank cell.
+        pass
+    body.append("</tr></tbody>")
+
+    region = _esc(f"{name} data")
+    note = ""
+    if not has_comparison and not _is_suppressed(item):
+        note = '<p class="cha-notes">No comparison was reported for this indicator.</p>'
+    if _is_suppressed(item):
+        note = (
+            '<p class="cha-notes">Suppressed means the count is too small to show, '
+            "which protects privacy. It is not a value of zero.</p>"
+        )
+    id_attr = f' id="{_esc(region_id)}"' if region_id else ""
     return (
-        df.style
-        .set_caption(caption)
-        .set_table_styles([
-            {"selector": "caption", "props": [("caption-side", "top"),
-                                              ("font-weight", "600"),
-                                              ("color", PRIMARY)]},
-            {"selector": "th", "props": [("background-color", PRIMARY),
-                                         ("color", "white")]},
-        ])
+        f'<div class="{wrap}"{id_attr} tabindex="0" role="region" aria-label="{region}">'
+        f'<table class="cha-table">{caption}{"".join(head)}{"".join(body)}</table>'
+        f"</div>{note}{_meta_html(item)}"
     )
 
 
-def figure(data, number):
-    """Render a styled bar figure. Returns a matplotlib fig (displays in Quarto)."""
-    item = _pick(data, number, "figure")
-    hidden = _shown(item) == SUPPRESSED_LABEL
-    labels, values = [item["geography"]], [0 if hidden else item["value"]]
-    if item.get("comparison_value") is not None:
-        labels.append(item.get("comparison_label", "Comparison"))
-        values.append(item["comparison_value"])
+def _legend_html(rows):
+    items = []
+    for row in rows:
+        kind = "striped bar" if row["pattern"] == "stripe" else "solid bar"
+        swatch = "cha-swatch-stripe" if row["pattern"] == "stripe" else "cha-swatch-solid"
+        items.append(
+            "<li>"
+            f'<span class="cha-swatch {swatch}" aria-hidden="true"></span>'
+            f"{_esc(row['label'])} ({kind})"
+            "</li>"
+        )
+    if not items:
+        return ""
+    return f'<ul class="cha-legend">{"".join(items)}</ul>'
 
-    fig, ax = plt.subplots(figsize=(6, 3.5))
-    ax.bar(labels, values, color=[PRIMARY, SECONDARY][: len(labels)])
+
+def _bars_html(item, rows):
+    """HTML bars are the chart when JavaScript is off. Plot replaces them when it loads."""
+    if _is_suppressed(item) or not any(row["value"] is not None for row in rows):
+        return (
+            '<div class="cha-suppressed" role="note">'
+            "<p><strong>Suppressed.</strong> This number is hidden because the count "
+            "is too small to protect privacy. It is not zero.</p>"
+            "</div>"
+        )
+    values = [row["value"] for row in rows if row["value"] is not None]
+    peak = max(max(values), 0) or 1
+    year = item.get("year") or ""
+    unit = _unit(item)
+    bars = []
+    for row in rows:
+        if row["value"] is None:
+            continue
+        width = max(0, row["value"]) / peak * 100
+        kind = "striped bar" if row["pattern"] == "stripe" else "solid bar"
+        fill = "cha-fill-stripe" if row["pattern"] == "stripe" else "cha-fill-solid"
+        tip = f"{row['label']}: {row['text']}"
+        if unit:
+            tip += f" {unit}"
+        if year:
+            tip += f", {year}"
+        tip += f". {kind.capitalize()}."
+        bars.append(
+            '<div class="cha-bar-row">'
+            f'<span class="cha-bar-name">{_esc(row["label"])}</span>'
+            '<span class="cha-bar-track" aria-hidden="true">'
+            f'<span class="cha-bar-fill {fill}" style="width:{width:.4f}%"></span>'
+            "</span>"
+            f'<span class="cha-bar-value">{_esc(row["text"])}</span>'
+            f'<span class="cha-tip" role="tooltip">{_esc(tip)}</span>'
+            "</div>"
+        )
+    axis = f'<p class="cha-axis">{_esc(unit)}</p>' if unit else ""
+    return f'<div class="cha-bars">{"".join(bars)}{axis}</div>'
+
+
+def _year_text(item):
+    year = item.get("year")
+    if year in (None, ""):
+        return "Not reported"
+    number = _number(year)
+    if number is not None and abs(number - round(number)) < 1e-9:
+        return str(int(round(number)))
+    return str(year).strip()
+
+
+def _comparison_phrase(item, rows):
+    """County vs comparison, using the geography names on the row."""
+    place = rows[0]["label"]
+    place_value = _with_unit(rows[0]["text"], item)
+    if len(rows) < 2:
+        return "No comparison reported"
+    other = rows[1]["label"]
+    other_value = _with_unit(rows[1]["text"], item)
+    return f"{place} {place_value} compared with {other} {other_value}"
+
+
+def _chart_font():
+    look = _config().get("look") or {}
+    name = " ".join(str(look.get("font_body") or "Source Sans 3").split()) or "Source Sans 3"
+    return f'"{name}", "Segoe UI", sans-serif'
+
+
+def _series_colors():
+    """Light-mode series colors derived from county-config.yml (WCAG-checked)."""
+    from build_theme import derive
+
+    colors = _config().get("colors") or {}
+    primary = str(colors.get("primary") or "#0C3C5C")
+    secondary = str(colors.get("secondary") or "#0E6B62")
+    accent = str(colors.get("accent") or "#9A4518")
+    light, _dark = derive(primary, secondary, accent)
+    return light
+
+
+def _plotly_spec(item, rows):
+    """Plotly figure JSON. Names, caption, and alt text all come from the row."""
+    import plotly.graph_objects as go
+
+    light = _series_colors()
+    font = _chart_font()
+    plotted = [row for row in rows if row["value"] is not None]
+    labels = [row["label"] for row in plotted]
+    values = [row["value"] for row in plotted]
+    year = _year_text(item)
+    comparison = _comparison_phrase(item, rows)
+    unit = _unit(item)
+    customdata = []
+    series = []
+    shapes = []
+    solidity = []
+    colors = []
+    for row in plotted:
+        kind = "striped bar" if row["pattern"] == "stripe" else "solid bar"
+        shown = _with_unit(row["text"], item)
+        customdata.append([shown, comparison, year, kind])
+        series.append("b" if row["pattern"] == "stripe" else "a")
+        shapes.append("/" if row["pattern"] == "stripe" else "")
+        solidity.append(0.42 if row["pattern"] == "stripe" else 0)
+        colors.append(light["series_b"] if row["pattern"] == "stripe" else light["series_a"])
+
+    hover = (
+        "<b>%{y}</b> (%{customdata[3]})<br>"
+        "Value: %{customdata[0]}<br>"
+        "Comparison: %{customdata[1]}<br>"
+        "Year: %{customdata[2]}<extra></extra>"
+    )
+    fig = go.Figure(go.Bar(
+        orientation="h",
+        y=labels,
+        x=values,
+        text=[row["text"] for row in plotted],
+        textposition="outside",
+        textfont=dict(color=light["ink"], family=font, size=15),
+        cliponaxis=False,
+        marker=dict(
+            color=colors,
+            line=dict(width=0),
+            pattern=dict(
+                shape=shapes,
+                solidity=solidity,
+                fgcolor=light["ink"],
+                fillmode="overlay",
+                size=8,
+            ),
+        ),
+        customdata=customdata,
+        hovertemplate=hover,
+        meta={"series": series},
+        showlegend=False,
+    ))
+    xaxis = dict(
+        rangemode="tozero",
+        automargin=True,
+        fixedrange=True,
+        zeroline=False,
+        gridcolor=light["grid"],
+        tickfont=dict(color=light["ink"], family=font, size=14),
+    )
+    if unit:
+        xaxis["title"] = dict(text=unit, font=dict(color=light["ink"], family=font, size=14))
+    fig.update_layout(
+        template=None,
+        autosize=True,
+        height=max(200, 96 + 72 * len(plotted)),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family=font, size=15, color=light["ink"]),
+        margin=dict(l=4, r=64, t=8, b=28),
+        bargap=0.38,
+        showlegend=False,
+        xaxis=xaxis,
+        yaxis=dict(
+            automargin=True,
+            fixedrange=True,
+            autorange="reversed",
+            tickfont=dict(color=light["ink"], family=font, size=15),
+        ),
+        hoverlabel=dict(
+            bgcolor=light["surface"],
+            bordercolor=light["line"],
+            font=dict(color=light["ink"], family=font, size=14),
+            align="left",
+        ),
+    )
+    payload = fig.to_plotly_json()
+    layout = payload.get("layout") or {}
+    layout.pop("template", None)
+    return {
+        "data": payload.get("data") or [],
+        "layout": layout,
+        "config": {
+            "responsive": True,
+            "displayModeBar": False,
+            "displaylogo": False,
+            "staticPlot": False,
+        },
+        "alt": alt_text_for(item),
+    }
+
+
+def _figure_html(item, standalone):
+    rows = _rows(item)
+    alt = alt_text_for(item)
+    chart_id = f"cha-plot-{item.get('chapter')}-{item.get('number')}"
+    table_id = f"{chart_id}-data"
+    caption = ""
+    if standalone:
+        caption = f"<figcaption>{_esc(caption_for(item))}</figcaption>"
+    table = _table_html(
+        item,
+        standalone=False,
+        charted=True,
+        region_id=table_id,
+        caption_text=caption_for(item),
+    )
+    legend = "" if _is_suppressed(item) else _legend_html(rows)
+    described = f' aria-describedby="{_esc(table_id)}"'
+    hidden = _is_suppressed(item) or not any(row["value"] is not None for row in rows)
     if hidden:
-        ax.annotate(SUPPRESSED_LABEL, (0, 0), ha="center", va="bottom", color="#555")
-    ax.set_title(item["indicator_name"], color=PRIMARY, fontweight="600")
-    if item.get("unit"):
-        ax.set_ylabel(item["unit"])
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    return fig
+        plot = (
+            f'<div class="cha-plot" id="{_esc(chart_id)}" role="group" tabindex="0" '
+            f'aria-label="{_esc(alt)}"{described}>{_bars_html(item, rows)}</div>'
+        )
+    else:
+        spec = html.escape(
+            json.dumps(_plotly_spec(item, rows), ensure_ascii=False, separators=(",", ":")),
+            quote=True,
+        )
+        plot = (
+            f'<div class="cha-plot" id="{_esc(chart_id)}" data-cha-plotly="{spec}" '
+            f'role="group" tabindex="0" aria-label="{_esc(alt)}"{described}>'
+            f"{_bars_html(item, rows)}</div>"
+        )
+    block = f'<div class="cha-viz">{plot}{legend}{table}</div>'
+    if standalone:
+        return f'<figure class="cha-figure">{block}{caption}</figure>'
+    return block
+
+
+def table(data, number):
+    """Render a comparison table for Quarto to caption with tbl-cap."""
+    item = _pick(data, number, "table")
+    return _Html(_table_html(item, standalone=False), _generated_alt(item))
+
+
+def figure(data, number):
+    """Render a Plotly comparison chart plus its data table for Quarto to caption with fig-cap."""
+    item = _pick(data, number, "figure")
+    return _Html(_figure_html(item, standalone=False), alt_text_for(item))
+
+
+def sample_banner():
+    """A banner when county-config.yml sets sample_data: true. Empty otherwise."""
+    if not _config().get("sample_data"):
+        return ""
+    return (
+        '<p class="cha-sample" role="note"><strong>Sample data.</strong> '
+        "These figures are a preview of the template. They are not official "
+        "county statistics. Replace them before publishing.</p>"
+    )
+
+
+def _stat_card(item, kicker, href):
+    shown = _shown(item)
+    unit = _unit(item)
+    sentence = _difference_sentence(item)
+    year = item.get("year")
+    year_html = f" · {_esc(year)}" if year not in (None, "") else ""
+    value_html = _esc(shown)
+    unit_html = f' <span class="cha-stat-unit">{_esc(unit)}</span>' if unit and shown != SUPPRESSED_LABEL else ""
+    inner = (
+        f'<p class="cha-stat-kicker">{_esc(kicker)}{year_html}</p>'
+        f'<p class="cha-stat-value"><span class="cha-stat-num">{value_html}</span>{unit_html}</p>'
+        f'<p class="cha-stat-name">{_esc(item.get("indicator_name") or "")}</p>'
+        f'<p class="cha-stat-delta">{_esc(sentence)}</p>'
+        f'<p class="cha-stat-place">{_esc(item.get("geography") or "")}</p>'
+    )
+    if href:
+        return f'<a class="cha-stat" href="{_esc(href)}">{inner}</a>'
+    return f'<article class="cha-stat">{inner}</article>'
+
+
+def stat_row(data, href="", limit=3):
+    """Big-number cards for the first indicators in a chapter."""
+    picked = []
+    for item in data:
+        if len(picked) >= limit:
+            break
+        picked.append(item)
+    if not picked:
+        return ""
+    cards = "".join(_stat_card(item, "At a glance", href or "#") for item in picked)
+    return f'<div class="cha-stats">{cards}</div>'
+
+
+def render_chapter(chapter, href=""):
+    """Every indicator in a chapter, in file order. For chapters without hand-written cells."""
+    data = load(chapter)
+    parts = [sample_banner(), stat_row(data, href=href or f"{chapter}.html", limit=3)]
+    for item in data:
+        name = str(item.get("indicator_name") or "Indicator")
+        kind = item.get("type")
+        anchor = _esc(f'{chapter}-{kind}-{item.get("number")}')
+        if kind == "figure":
+            body = _figure_html(item, standalone=True)
+        else:
+            body = _table_html(item, standalone=True)
+        readout = _esc(_difference_sentence(item))
+        parts.append(
+            f'<section class="cha-indicator" id="{anchor}">'
+            f"<h2>{_esc(name)}</h2>"
+            f'<p class="cha-readout">{readout}</p>'
+            f"{body}</section>"
+        )
+    return "\n".join(parts)
+
+
+def _fmt_date(value):
+    text = str(value or "").strip()
+    parts = text.split("-")
+    months = ["January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December"]
+    if len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit() and parts[2].isdigit():
+        month = int(parts[1])
+        if 1 <= month <= 12:
+            return f"{months[month - 1]} {int(parts[2])}, {parts[0]}", text
+    return text, ""
+
+
+def _spotlight_cards():
+    cards = []
+    for chapter, kicker, href in SPOTLIGHTS:
+        path = JSON_DIR / f"{chapter}.json"
+        if not path.exists():
+            continue
+        data = load(chapter)
+        item = next((row for row in data if row.get("type") == "table" and not _is_suppressed(row)), None)
+        if item is None:
+            item = next((row for row in data if not _is_suppressed(row)), None)
+        if item is None and data:
+            item = data[0]
+        if item is None:
+            continue
+        cards.append(_stat_card(item, kicker, href))
+    if not cards:
+        return ""
+    return f'<div class="cha-stats">{"".join(cards)}</div>'
+
+
+def _chapter_nav():
+    groups = []
+    for section, items in CHAPTERS:
+        cards = []
+        for href, number, title, desc in items:
+            cards.append(
+                f'<a class="cha-chapter" href="{_esc(href)}">'
+                f'<span class="cha-chapter-num">{_esc(number)}</span>'
+                f'<span class="cha-chapter-title">{_esc(title)}</span>'
+                f'<span class="cha-chapter-desc">{_esc(desc)}</span>'
+                "</a>"
+            )
+        groups.append(
+            f'<section class="cha-group"><h2>{_esc(section)}</h2>'
+            f'<div class="cha-chapters">{"".join(cards)}</div></section>'
+        )
+    return "".join(groups)
+
+
+def render_home():
+    """The home page: who the report is for, headline comparisons, and the chapters."""
+    cfg = _config()
+    county = cfg.get("county") or {}
+    department = cfg.get("department") or {}
+    name = str(county.get("name") or "This county")
+    state = str(county.get("state") or "")
+    cycle = str(county.get("cycle") or "")
+    description = str(cfg.get("description") or "")
+    dept = str(department.get("name") or "")
+    website = str(department.get("website") or "")
+    email = str(department.get("contact_email") or "")
+    director = str(department.get("director") or "")
+    director_title = str(department.get("director_title") or "")
+    updated_label, updated_iso = _fmt_date(cfg.get("updated"))
+    place = name if not state else f"{name}, {state}"
+    time = f'<time datetime="{_esc(updated_iso)}">{_esc(updated_label)}</time>' if updated_iso else _esc(updated_label)
+    dept_html = f'<a href="{_esc(website)}">{_esc(dept)}</a>' if website and dept else _esc(dept)
+    email_html = f'<a href="mailto:{_esc(email)}">{_esc(email)}</a>' if email else ""
+    director_html = ""
+    if director:
+        director_html = f'<p class="cha-director">{_esc(director)}'
+        if director_title:
+            director_html += f', {_esc(director_title)}'
+        director_html += "</p>"
+
+    markup = f"""
+<header class="cha-hero">
+  <p class="cha-eyebrow">Community Health Assessment <span aria-hidden="true">·</span> {_esc(cycle)}</p>
+  <h1>{_esc(name)}</h1>
+  <p class="cha-lede">{_esc(description)}</p>
+  <dl class="cha-hero-meta">
+    <div><dt>Prepared by</dt><dd>{dept_html}</dd></div>
+    <div><dt>Place</dt><dd>{_esc(place)}</dd></div>
+    <div><dt>Updated</dt><dd>{time}</dd></div>
+  </dl>
+</header>
+{sample_banner()}
+<section class="cha-section" aria-labelledby="cha-glance">
+  <div class="cha-section-head">
+    <h2 id="cha-glance">At a glance</h2>
+    <p>Each number is the latest year in the data file. The line under it compares this county with the other geography in that row. Higher and lower describe the size of the number, not whether the result is good or bad.</p>
+  </div>
+  {_spotlight_cards()}
+</section>
+<section class="cha-section" aria-labelledby="cha-howto">
+  <h2 id="cha-howto">How to read the charts</h2>
+  <ul class="cha-howto">
+    <li><span class="cha-swatch cha-swatch-solid" aria-hidden="true"></span><span><strong>Solid bars</strong> are this county. <strong>Striped bars</strong> are the comparison, usually the state. The name is written on the chart and in the table, not only by color. Point at a bar to see the value, the comparison, and the year.</span></li>
+    <li><span class="cha-howto-mark" aria-hidden="true">vs</span><span><strong>Higher and lower</strong> mean this county's number is larger or smaller than the comparison. They are not a grade.</span></li>
+    <li><span class="cha-howto-mark" aria-hidden="true">*</span><span><strong>Suppressed</strong> means the count is too small to show, which protects privacy. It is not zero.</span></li>
+  </ul>
+</section>
+<nav class="cha-toc" aria-label="Chapters">
+  {_chapter_nav()}
+</nav>
+<footer class="cha-contact">
+  <h2>Contact</h2>
+  {director_html}
+  <p>{dept_html}</p>
+  <p>{email_html}</p>
+</footer>
+"""
+    # Left-align every line. A 4-space indent makes Pandoc treat the line as code.
+    return "\n".join(line.lstrip() for line in markup.strip().splitlines())

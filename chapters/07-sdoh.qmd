@@ -1,5 +1,18 @@
 ---
-title: "sdoh"
+title: "Social determinants of health"
+description: "Conditions where people live, work, learn, and age."
 ---
 
-*Content for this chapter goes here.*
+Income, insurance, housing costs, and internet access shape health before a person ever sees a doctor. The charts use one year per indicator. Replace this narrative with the county's chapter text.
+
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("07-sdoh"))
+```
+
+::: {.key-takeaway}
+**Key takeaway:** Sample reading only: check housing cost and insurance first when the real county file replaces this preview.
+:::

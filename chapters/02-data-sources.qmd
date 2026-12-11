@@ -1,5 +1,16 @@
 ---
-title: "data sources"
+title: "Data sources"
+description: "Where the numbers come from, and how to read a comparison."
 ---
 
-*Content for this chapter goes here.*
+Each table and chart names its source and year underneath the numbers. A row is one indicator, for one geography, for one year, optionally next to one comparison geography such as the state.
+
+**Higher** and **lower** mean this county's number is larger or smaller than the comparison. They are not a grade. A death rate that is higher is a different kind of finding from a graduation rate that is higher, and the report does not color either one red or green.
+
+**Suppressed** means the count is too small to show. That protects privacy. A suppressed cell is not a zero.
+
+**No comparison reported** means the data file left the comparison blank. The chart shows the county alone instead of inventing a benchmark.
+
+::: {.cha-placeholder}
+**Replace this page.** List the real systems the county uses (vital records, hospital discharge, BRFSS, Census, and local surveys) and who to email with a question about a number.
+:::
