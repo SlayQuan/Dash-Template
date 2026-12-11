@@ -9,6 +9,10 @@ description: "What the department does, and how to reach it."
 - Web: [{{< meta department.website >}}]({{< meta department.website >}})
 - Email: [{{< meta department.contact_email >}}](mailto:{{< meta department.contact_email >}})
 
-::: {.cha-placeholder}
-**Replace this page.** Describe the department's programs, the area it serves, and how a resident asks for a record or a speaker. The name, director, and email above are filled from `county-config.yml`.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("04-health-department"))
+```

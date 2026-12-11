@@ -65,8 +65,8 @@ look:
   font_display: "Fraunces"
   font_body: "Source Sans 3"
 
-# sample_data: true shows a banner that the numbers are a template preview.
-sample_data: true
+# The published site does not ship sample numbers. Rows come from Athena.
+sample_data: false
 
 # updated: ISO date (YYYY-MM-DD) shown as "last updated" in the living-document footer.
 updated: "2025-08-05"

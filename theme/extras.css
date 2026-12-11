@@ -410,6 +410,10 @@ a.cha-stat:focus-visible .cha-stat-name { text-decoration: underline; }
 .cha-director { font-family: var(--cha-font-display); font-size: 1.25rem; margin-bottom: 0.3rem; }
 
 /* Sample, takeaway, notes */
+.cha-empty {
+  margin: 0.4rem 0 1.2rem;
+  color: var(--cha-ink);
+}
 .cha-sample,
 .cha-placeholder,
 .cha-letter {

@@ -5,6 +5,10 @@ description: "People and partners who built this assessment."
 
 This assessment is a shared product. Thank the residents who answered surveys, the hospitals and community organizations who sat through the prioritization meetings, and the staff who pulled the numbers together.
 
-::: {.cha-placeholder}
-**Replace this page.** Add the county's real acknowledgments from the chapter text template. Names, agencies, and the years they served belong here.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("00-acknowledgments"))
+```

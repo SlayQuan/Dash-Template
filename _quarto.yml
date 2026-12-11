@@ -2,8 +2,9 @@ project:
   type: website
   output-dir: _site
   # Colors and fonts are generated from county-config.yml.
-  # Do not run scripts/convert.py here. The publish workflow chooses Excel
-  # or Athena before rendering, and convert.py would overwrite Athena JSON.
+  # Do not run scripts/convert.py or scripts/fetch_from_athena.py here.
+  # The publish workflow fetches Athena before rendering. convert.py would
+  # overwrite that JSON with the Excel file.
   pre-render: scripts/build_theme.py
   # Logo, fonts, and chart scripts are linked from CSS and from a small loader,
   # so Quarto will not see those paths unless they are listed here.

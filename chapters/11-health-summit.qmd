@@ -5,6 +5,10 @@ description: "What partners decided when they met to rank priorities."
 
 The summit is where hospitals, community groups, and the health department look at the same numbers and choose a short list. Write down who was invited, who came, and what they chose.
 
-::: {.cha-placeholder}
-**Replace this page** with the date, the attendees, and the priorities the room agreed on.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("11-health-summit"))
+```

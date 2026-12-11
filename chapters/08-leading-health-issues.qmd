@@ -3,7 +3,7 @@ title: "Leading health issues"
 description: "Illnesses and conditions that affect the most residents."
 ---
 
-Diabetes, asthma, mental distress, and childhood lead exposure are the sample indicators for this chapter. One of them is suppressed on purpose, so the template shows what a small count looks like. Replace this narrative with the county's chapter text.
+This chapter lists the illnesses and conditions in the data file for this section. Each figure and table is one indicator from that file.
 
 ```{python}
 #| echo: false
@@ -12,7 +12,3 @@ import sys; sys.path.append("../scripts")
 from render_helpers import render_chapter
 print(render_chapter("08-leading-health-issues"))
 ```
-
-::: {.key-takeaway}
-**Key takeaway:** Sample reading only: these conditions are placeholders until the county's surveillance file is loaded.
-:::

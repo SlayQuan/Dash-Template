@@ -5,6 +5,10 @@ description: "Where the statistics, the summit, and resident voices agree."
 
 A priority is stronger when the rate, the partners, and the residents point at the same problem. This chapter is the place to show that overlap, and to say where they disagree.
 
-::: {.cha-placeholder}
-**Replace this page** with the crosswalk of indicators, summit votes, and community themes.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("13-triangulate-data"))
+```
