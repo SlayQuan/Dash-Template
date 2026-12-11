@@ -25,7 +25,7 @@ website:
         menu:
           - chapters/00-acknowledgments.qmd
           - chapters/01-letter.qmd
-          - chapters/04-ocdoh.qmd
+          - chapters/04-health-department.qmd
       - text: "The Assessment"
         menu:
           - chapters/05-demographics.qmd
@@ -59,7 +59,7 @@ website:
           - chapters/01-letter.qmd
           - chapters/02-data-sources.qmd
           - chapters/03-executive-summary.qmd
-          - chapters/04-ocdoh.qmd
+          - chapters/04-health-department.qmd
       - section: "The Assessment"
         contents:
           - chapters/05-demographics.qmd
@@ -91,5 +91,6 @@ format:
     code-fold: true           # hides Python code by default; reader can expand
     code-tools: false
     css: theme/extras.css
-    # "Ask the data" chat box on every page. Remove this line for a client without the chat.
-    include-after-body: includes/chat.html
+    # "Ask the data" chat is off until the Bedrock chat Lambda is deployed.
+    # includes/chat.html stays in the repo. To turn the widget back on, uncomment:
+    # include-after-body: includes/chat.html

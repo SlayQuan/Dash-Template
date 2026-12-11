@@ -12,6 +12,7 @@ In a chapter .qmd Python cell:
 """
 
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -38,6 +39,32 @@ def _pick(data, number, kind):
     return matches[0]
 
 
+def _blank(value):
+    """True when a JSON field has no text to show (null, NaN, or blank)."""
+    if value is None:
+        return True
+    if isinstance(value, float) and math.isnan(value):
+        return True
+    text = str(value).strip()
+    return text == "" or text.lower() in {"none", "nan"}
+
+
+def caption_for(data, number, kind):
+    """Caption for a table or figure: the row's caption, or its indicator name."""
+    item = _pick(data, number, kind)
+    if _blank(item.get("caption")):
+        return str(item["indicator_name"])
+    return str(item["caption"]).strip()
+
+
+def alt_text_for(data, number, kind):
+    """Alt text for a figure: the row's alt text, or the caption when alt text is blank."""
+    item = _pick(data, number, kind)
+    if _blank(item.get("alt_text")):
+        return caption_for(data, number, kind)
+    return str(item["alt_text"]).strip()
+
+
 SUPPRESSED_LABEL = "Suppressed"   # shown when the value was hidden for a small count
 
 
@@ -56,7 +83,7 @@ def table(data, number):
     if item.get("comparison_value") is not None:
         rows[item.get("comparison_label", "Comparison")] = item["comparison_value"]
     df = pd.DataFrame({item["indicator_name"]: rows})
-    caption = item.get("caption") or f"Table {number}. {item['indicator_name']}"
+    caption = caption_for(data, number, "table")
     return (
         df.style
         .set_caption(caption)
@@ -83,9 +110,11 @@ def figure(data, number):
     ax.bar(labels, values, color=[PRIMARY, SECONDARY][: len(labels)])
     if hidden:
         ax.annotate(SUPPRESSED_LABEL, (0, 0), ha="center", va="bottom", color="#555")
-    ax.set_title(item["indicator_name"], color=PRIMARY, fontweight="600")
+    ax.set_title(item["indicator_name"], color=PRIMARY, fontweight="bold")
     if item.get("unit"):
         ax.set_ylabel(item["unit"])
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
+    # Close so the inline backend does not also emit a second copy of the figure.
+    plt.close(fig)
     return fig

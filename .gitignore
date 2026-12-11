@@ -18,9 +18,13 @@ data/athena/
 
 # Build output (GitHub Actions builds the site; see .github/workflows/publish.yml)
 _site/
+chapters/*.quarto_ipynb
+chapters/mortality-fig-1.png
 .quarto/
 __pycache__/
 *.pyc
 pipeline/lambdas/chat/chat.zip
 pipeline/lambdas/chat/build/
 .DS_Store
+
+/.quarto/

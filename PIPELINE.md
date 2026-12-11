@@ -2,9 +2,71 @@
 
 This adds an optional AWS back end to the template. A client's numbers can live in Athena instead of an Excel file in the repo, CSV drops and Census data flow in automatically, and the site gets a chat box that answers questions from the published numbers.
 
-Nothing here has been deployed. Every AWS step below is one you click through yourself.
-
 **The site works without any of this.** With the repository variable `DATA_SOURCE` unset, the build runs `scripts/convert.py` on the Excel template exactly as before.
+
+## This repository: Orange County, NY
+
+Orange County is the first client. `county-config.yml` is already set:
+
+| Setting | Value |
+|---|---|
+| County | Orange County, New York (`county.name` / `county.state`) |
+| Title | Orange County, NY Community Health Assessment 2025–2030 |
+| Department | Orange County Department of Health (`OCDOH`) |
+| `pipeline.client_id` | `orange-county-ny` |
+| `pipeline.bucket` | `dq-cha-data-2026` |
+| `pipeline.athena_workgroup` | `cha-orange-county-ny` |
+| `pipeline.aws_region` | `us-east-1` |
+| AWS account | `013845942397` |
+
+Athena (already created, do not recreate for this client):
+
+- Workgroup `cha-orange-county-ny`, query results `s3://dq-cha-data-2026/athena-results/orange-county-ny/`
+- Database `cha`, table `cha.indicators`, view `cha.indicators_public`
+- Source table `cha_raw.reference` (all 62 NYS counties, plus state rows)
+- GitHub OIDC role `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`, trusted for this repo's `environment:github-pages` and `refs/heads/main`
+
+Published rows for `orange-county-ny` (each indicator is both a `table` and a `figure`, numbered from 1):
+
+| Chapter | Indicators |
+|---|---|
+| `06-mortality` | 85 |
+| `07-sdoh` | 32 |
+| `08-leading-health-issues` | 164 |
+| `09-health-behaviors` | 25 |
+
+`06-mortality` #1 is "Age-adjusted all cancer mortality rate per 100,000" (2022, Orange County 135.8, New York State 120.5). There is no all-cause mortality indicator. Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. Chapters 07–09 are still stub pages. Their JSON can exist; the build does not read it until those chapters call `table()` / `figure()`. Do not add narrative there until the county writes it.
+
+The chat widget is not included. `includes/chat.html` stays in the repo. Uncomment `include-after-body` in `_quarto.yml` after the Bedrock chat Lambda is deployed (Phase 3).
+
+**Repository variables** (Settings → Secrets and variables → Actions → Variables) must be set or the Athena build never runs:
+
+| Variable | Value |
+|---|---|
+| `DATA_SOURCE` | `athena` |
+| `AWS_ROLE_ARN` | `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny` |
+| `AWS_REGION` | `us-east-1` |
+
+Pages source must be GitHub Actions (Phase 2.4). With `DATA_SOURCE` unset, a push still builds from the Excel template.
+
+## Add a new county
+
+The site stays county-agnostic. Titles, the department header, and the author come from `county-config.yml`. Captions and alt text come from the data rows. Chapter pages must not hard-code a county name. To point this repo at another NYS county:
+
+1. **Config.** In `county-config.yml` set `title`, `author`, `county.name`, `county.state`, `department.name`, and `department.short`. Set `pipeline.client_id` to a slug of lowercase letters, numbers, and dashes (for example `erie-county-ny`). Set `pipeline.athena_workgroup` to `cha-<client_id>`. Leave `pipeline.bucket` as `dq-cha-data-2026` and `pipeline.aws_region` as `us-east-1` while the data stays in this account.
+
+2. **Athena workgroup.** In us-east-1, create workgroup `cha-<client_id>`. Query result location `s3://dq-cha-data-2026/athena-results/<client_id>/`, with **Override client-side settings** on. Orange County's workgroup already exists; do not create it again.
+
+3. **IAM role.** `pipeline/iam/build-role-policy.json` allows one workgroup and one `client=<client_id>` prefix. Create `cha-github-build-<client_id>` with that policy and `pipeline/iam/github-oidc-trust-policy.json`. For a site that stays in this repo, the trust subjects are:
+   - `repo:SlayQuan/Dash-Template:environment:github-pages`
+   - `repo:SlayQuan/Dash-Template:ref:refs/heads/main`
+   The OIDC provider is already in account `013845942397` (Orange County's role uses it). Reusing `cha-github-build-orange-county-ny` only works for `orange-county-ny` and workgroup `cha-orange-county-ny`. One role can serve a different county only if those two places in the policy are edited, and then it no longer covers Orange County. A second county published from this repo needs its own role. The trust can be copied as-is.
+
+4. **Load the indicators.** Open `pipeline/sql/05_indicators_from_reference.sql`. Set `county_name` to the `geographic_area` value in `cha_raw.reference` (Orange County is `Orange County`, not `Orange`) and `client_id` to the slug from step 1. Run it in the new workgroup, database `cha`. It writes `dataset=reference` into `cha.indicators` (latest non-null year, New York State comparison for that same year, chapter mapping and table/figure numbers as in the file). The view `cha.indicators_public` is once per account and already exists. Before running it again for the same client, delete `s3://dq-cha-data-2026/curated/indicators/client=<client_id>/dataset=reference/` so old indicator numbers do not linger.
+
+5. **Repository variables.** Set `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-<client_id>`, `AWS_REGION` = `us-east-1`.
+
+6. **Build.** Push to `main`, or Actions → Publish site → Run workflow. Chapters 07–09 can have rows while their `.qmd` files are still stubs; the render does not fail on unused JSON. Leave the chat include commented out until that county's chat Lambda exists.
 
 ## How the numbers flow
 
@@ -42,10 +104,11 @@ scripts/load_to_athena.py         Excel template -> Athena
 scripts/fetch_from_athena.py      Athena -> data/json/ (replaces convert.py in the build)
 scripts/convert.py                unchanged behaviour; its checks are now shared with the two above
 scripts/render_helpers.py         now shows "Suppressed" for a hidden value instead of failing
-includes/chat.html                the chat box (added to every page by _quarto.yml)
+includes/chat.html                the chat box (left in the repo; include it from _quarto.yml after Phase 3)
 .github/workflows/publish.yml     builds and publishes the site, from Excel or Athena
 requirements.txt
-pipeline/sql/                     table check, the public view, spot check, raw-CSV example
+pipeline/sql/                     table check, the public view, spot check, raw-CSV example,
+                                  reference file → cha.indicators (any NYS county)
 pipeline/iam/                     policies: GitHub build role, loader Lambdas, chat Lambda
 pipeline/lambdas/csv_loader/      CSV drops in S3
 pipeline/lambdas/acs_loader/      Census ACS numbers
@@ -54,6 +117,8 @@ pipeline/csv-template/            example CSV and mapping file
 ```
 
 ## Placeholders
+
+In this repo the Orange County values above already replace `example-client`, the bucket name, and the build role. The table is the legend for the next county and for the IAM files, which stay templates.
 
 | Placeholder | Where | Replace with |
 |---|---|---|
@@ -183,6 +248,8 @@ quarto preview
 - Settings > Pages > Build and deployment > Source: **GitHub Actions**. (This replaces `quarto publish gh-pages`.)
 - Settings > Secrets and variables > Actions > Variables: `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = the build role's ARN, `AWS_REGION` = `us-east-1`.
 
+For this repo those variables are `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`, `AWS_REGION` = `us-east-1`. See "This repository: Orange County, NY" above. They are not set by a commit; someone with repo admin has to save them under Actions variables.
+
 **2.5 Run it.** Push to main, or Actions tab > Publish site > Run workflow.
 *Done looks like:* a green run and the live site showing the client's numbers. It also runs every Monday, so new CSV and Census loads reach the site within a week.
 
@@ -214,8 +281,8 @@ If the build fails at "Get the numbers from Athena", the log says why (no rows f
 
 **3.6 Open it to the site.** Configuration > Function URL > Create: auth type **NONE**; CORS allow origin = the site's address (`pipeline.chat_allowed_origin`), methods `POST`, headers `content-type`. Copy the Function URL into `includes/chat.html` (`API_URL`) and `pipeline.chat_api_url`.
 
-**3.7 Publish.** Commit and push.
-*Done looks like:* an "Ask the data" button on every page that answers with numbers matching the charts. For a client without the chat, delete the `include-after-body` line in `_quarto.yml`.
+**3.7 Publish.** Put the Function URL in `includes/chat.html` (`API_URL`) and `pipeline.chat_api_url`, then uncomment `include-after-body: includes/chat.html` in `_quarto.yml` and push.
+*Done looks like:* an "Ask the data" button on every page that answers with numbers matching the charts. Until that Lambda exists, leave the include commented out (that is how this repo is set now). The HTML file stays in the repo.
 
 **3.8 Spot-check the answers.** Ask five or six questions you know the answers to, including one about a suppressed number and one the assessment doesn't cover.
 
