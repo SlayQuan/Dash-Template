@@ -1,5 +1,10 @@
 ---
-title: "community input"
+title: "Community input"
+description: "What residents said matters to their health."
 ---
 
-*Content for this chapter goes here.*
+Surveys, listening sessions, and interviews are a source of their own, not a decoration on the tables. Quote residents in their words, and say how many people you heard from.
+
+::: {.cha-placeholder}
+**Replace this page** with the questions you asked, who answered, and the themes that came up more than once.
+:::

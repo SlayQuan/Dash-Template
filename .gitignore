@@ -28,3 +28,7 @@ pipeline/lambdas/chat/build/
 .DS_Store
 
 /.quarto/
+**/*.quarto_ipynb
+
+# Copied from the installed plotly package during pre-render.
+assets/js/plotly.min.js

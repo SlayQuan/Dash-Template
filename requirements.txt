@@ -6,3 +6,6 @@ matplotlib
 jinja2>=3.1.6
 pyyaml
 jupyter
+# Interactive chapter charts. The publish workflow installs this file
+# before quarto render, and pre-render copies plotly.min.js into assets/js.
+plotly>=5.24

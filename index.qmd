@@ -1,8 +1,13 @@
 ---
-# Title comes from county-config.yml (via metadata-files).
-# Do NOT use title: "{{< meta title >}}" here — that causes infinite recursion.
+number-sections: false
+title-block-style: none
 ---
 
-{{< meta description >}}
-
-*Acknowledgments and opening content go here — pulled from the county's text templates.*
+```{python}
+#| echo: false
+#| output: asis
+import sys
+sys.path.append("scripts")
+from render_helpers import render_home
+print(render_home())
+```

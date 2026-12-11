@@ -23,8 +23,9 @@ we know where they go (e.g. `ch06-fig01-population-pyramid.png`). Include a
 caption, a source, and **alt text** for every image (required for accessibility).
 
 ## Step 5 — Choose your look
-Send us your brand: primary color, secondary color, accent color, and a logo
-file. We'll show you a live preview to approve.
+Send us three colors (primary, secondary, accent) and a logo file. Those colors
+and two font names go in `county-config.yml`, and the next render rebrands the
+whole site, including the charts. We'll show you a live preview to approve.
 
 ## Step 6 — Review the preview
 We build the site and send you a private preview link. You review and mark up

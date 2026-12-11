@@ -1,5 +1,6 @@
 ---
 title: "Mortality"
+description: "How long residents live, and the leading causes of death."
 ---
 
 <!--
@@ -14,9 +15,25 @@ title: "Mortality"
 ```{python}
 #| echo: false
 import sys; sys.path.append("../scripts")
-from render_helpers import load, table, figure, caption_for, alt_text_for
+from render_helpers import load, table, figure, caption_for, alt_text_for, sample_banner, stat_row
 data = load("06-mortality")
 ```
+
+```{python}
+#| echo: false
+#| output: asis
+print(sample_banner())
+```
+
+Deaths are counted as rates so a larger county is not automatically "worse" than a smaller one. The comparisons below use the latest year in the data file. Replace this narrative with the county's chapter text.
+
+```{python}
+#| echo: false
+#| output: asis
+print(stat_row(data))
+```
+
+## All causes
 
 The first mortality indicator in this chapter: `{python} caption_for(data, 1, "table")`
 
@@ -36,20 +53,65 @@ table(data, number=1)
 See @tbl-mortality-1. Figure 1 uses the first figure row
 (`{python} caption_for(data, 1, "figure")`).
 
+::: {#fig-mortality-1}
+
 ```{python}
 #| echo: false
-#| output: asis
-#| warning: false
-from pathlib import Path
-
-fig = figure(data, number=1)
-dest = Path("mortality-fig-1.png")
-fig.savefig(dest, bbox_inches="tight")
-cap = caption_for(data, 1, "figure").replace("\n", " ").replace("]", ")")
-alt = alt_text_for(data, 1, "figure").replace("\n", " ").replace('"', "'")
-print(f"![{cap}]({dest.as_posix()}){{#fig-mortality-1 fig-alt=\"{alt}\"}}")
+figure(data, number=1)
 ```
 
+`{python} caption_for(data, 1, "figure")`
+
+:::
+
+## Other measures
+
+Premature death counts years of life lost before age 75. Cancer is shown as its own rate. Suicide deaths in this sample are suppressed, and the overdose rate has no state comparison, so both of those states are visible in the template.
+
+::: {#tbl-mortality-2}
+
+```{python}
+#| echo: false
+table(data, number=2)
+```
+
+`{python} caption_for(data, 2, "table")`
+
+:::
+
+::: {#fig-mortality-2}
+
+```{python}
+#| echo: false
+figure(data, number=2)
+```
+
+`{python} caption_for(data, 2, "figure")`
+
+:::
+
+::: {#fig-mortality-3}
+
+```{python}
+#| echo: false
+figure(data, number=3)
+```
+
+`{python} caption_for(data, 3, "figure")`
+
+:::
+
+::: {#tbl-mortality-3}
+
+```{python}
+#| echo: false
+table(data, number=3)
+```
+
+`{python} caption_for(data, 3, "table")`
+
+:::
+
 ::: {.key-takeaway}
-**Key takeaway:** *(County writes a one-line summary of what this chapter shows.)*
+**Key takeaway:** In this sample, the age-adjusted mortality rate is higher than the comparison geography. Confirm the direction with the county's own vital statistics before publishing. Replace this sentence with the county's one-line summary of the chapter.
 :::

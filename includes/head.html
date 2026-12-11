@@ -1,0 +1,16 @@
+<!-- Chart loader + reading progress. Paths use Quarto's page offset so
+     project sites (GitHub Pages) and chapter pages resolve the same files. -->
+<script>
+  document.documentElement.classList.add("cha-js");
+  document.addEventListener("DOMContentLoaded", () => {
+    // The home page draws its own h1. Drop Quarto's title block so the
+    // document does not contain two headings with the same id.
+    if (!document.querySelector(".cha-hero")) return;
+    document.querySelectorAll("#title-block-header").forEach((el) => el.remove());
+  });
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.getAttribute("content") || "";
+  const url = new URL(offset + "assets/js/site.js", document.baseURI);
+  import(url.href);
+</script>

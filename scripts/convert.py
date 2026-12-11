@@ -67,10 +67,12 @@ def validate(df, allow_blank_value=None):
     for i, row in df.iterrows():
         line = i + 2  # +2 = header row + 1-indexing, matches Excel row numbers
 
+        suppressed = "suppressed" in df.columns and _truthy(row.get("suppressed"))
+        blank_ok = suppressed or (allow_blank_value is not None and bool(allow_blank_value.get(i, False)))
         for col in REQUIRED:
-            if col == "value" and allow_blank_value is not None and bool(allow_blank_value.get(i, False)):
+            if col == "value" and blank_ok:
                 continue
-            if pd.isna(row[col]) or str(row[col]).strip() == "":
+            if _missing(row[col]) or str(row[col]).strip() == "":
                 problems.append(f"Row {line}: missing '{col}'")
 
         t = str(row.get("type", "")).strip().lower()
@@ -87,14 +89,36 @@ def validate(df, allow_blank_value=None):
     return problems
 
 
+def _missing(value):
+    """True when a cell is blank. pd.isna(None) is True; strings are not."""
+    if value is None:
+        return True
+    try:
+        return bool(pd.isna(value))
+    except (TypeError, ValueError):
+        return False
+
+
+def _truthy(value):
+    """Excel/CSV flags such as TRUE, yes, 1. Blanks are false."""
+    if _missing(value):
+        return False
+    return str(value).strip().lower() in {"true", "1", "yes", "y"}
+
+
 def _clean(value):
     """JSON-safe value: blanks become null instead of NaN (NaN isn't valid JSON)."""
-    if value is None:
-        return None
-    if isinstance(value, float) and math.isnan(value):
+    if _missing(value):
         return None
     if hasattr(value, "item"):          # numpy scalar -> plain Python
-        value = value.item()
+        try:
+            value = value.item()
+        except (ValueError, AttributeError):
+            pass
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
     return value
 
 
@@ -103,9 +127,22 @@ def write_chapter_json(df, out_dir=OUT_DIR, extra_cols=()):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     all_cols = REQUIRED + [c for c in OPTIONAL if c in df.columns] + [c for c in extra_cols if c in df.columns]
+    # `suppressed` is computed by the Athena view, not stored as its own column
+    # on cha.indicators, so it stays out of OPTIONAL (that list is the Athena
+    # column order). When a file already has the flag, keep it in the JSON.
+    if "suppressed" in df.columns and "suppressed" not in all_cols:
+        all_cols.append("suppressed")
     written = 0
     for chapter, group in df.groupby("chapter"):
-        records = [{c: _clean(v) for c, v in rec.items()} for rec in group[all_cols].to_dict("records")]
+        records = []
+        for rec in group[all_cols].to_dict("records"):
+            cleaned = {}
+            for key, value in rec.items():
+                if key == "suppressed":
+                    cleaned[key] = _truthy(value)
+                else:
+                    cleaned[key] = _clean(value)
+            records.append(cleaned)
         out = out_dir / f"{str(chapter).strip()}.json"
         out.write_text(json.dumps(records, indent=2, default=str))
         written += 1

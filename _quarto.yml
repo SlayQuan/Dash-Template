@@ -1,9 +1,14 @@
 project:
   type: website
   output-dir: _site
-  # Run scripts/convert.py before every render so JSON is always fresh.
-  # (Uncomment once your converter is set up.)
-  # pre-render: scripts/convert.py
+  # Colors and fonts are generated from county-config.yml.
+  # Do not run scripts/convert.py here. The publish workflow chooses Excel
+  # or Athena before rendering, and convert.py would overwrite Athena JSON.
+  pre-render: scripts/build_theme.py
+  # Logo, fonts, and chart scripts are linked from CSS and from a small loader,
+  # so Quarto will not see those paths unless they are listed here.
+  resources:
+    - assets
 
 # ── County-specific values are pulled in from county-config.yml ──
 # This keeps _quarto.yml identical across every county you build.
@@ -11,13 +16,22 @@ metadata-files:
   - county-config.yml
 
 website:
-  # title/description/favicon come from county-config.yml (see that file)
+  # title/description come from county-config.yml (see that file)
+  favicon: assets/logos/favicon.svg
   search: true
   page-navigation: true          # prev/next buttons at the bottom of each page
   reader-mode: true
+  back-to-top-navigation: true
+  page-footer:
+    left: "{{< meta department.name >}}"
+    center: "Updated {{< meta updated >}}"
+    right:
+      - text: "Contact"
+        href: "mailto:health@example-county.gov"
 
   navbar:
-    logo: assets/logos/county-logo.png
+    logo: assets/logos/county-logo.svg
+    logo-alt: "Community Health Assessment, home"
     left:
       - text: "Home"
         href: index.qmd
@@ -43,14 +57,11 @@ website:
         menu:
           - chapters/14-improvement-foundation.qmd
           - chapters/15-appendices.qmd
-    right:
-      - text: "Download PDF"
-        href: cha.pdf   # optional: only if you also render a PDF
-        target: _blank
 
   sidebar:
     style: floating
     collapse-level: 2
+    title: "Contents"
     contents:
       - index.qmd
       - section: "About"
@@ -80,17 +91,30 @@ website:
 
 format:
   html:
+    # Full width for charts and tables. Prose is capped in theme/extras.css.
+    # Sidebar and the on-this-page column stay narrow; the center track fills the rest.
+    page-layout: full
+    grid:
+      sidebar-width: 212px
+      margin-width: 168px
+      gutter-width: 0.65rem
     theme:
-      - cosmo                 # a Quarto base theme
-      - theme/custom.scss     # your brand overrides sit on top
+      light: [cosmo, theme/custom.scss]
+      dark: [cosmo, theme/dark.scss]
+    respect-user-color-scheme: true
     toc: true
     toc-depth: 3
+    toc-title: "On this page"
     number-sections: true
     fig-cap-location: bottom
     tbl-cap-location: top
     code-fold: true           # hides Python code by default; reader can expand
     code-tools: false
-    css: theme/extras.css
+    css:
+      - theme/fonts.css
+      - theme/tokens.css
+      - theme/extras.css
+    include-in-header: includes/head.html
     # "Ask the data" chat is off until the Bedrock chat Lambda is deployed.
     # includes/chat.html stays in the repo. To turn the widget back on, uncomment:
     # include-after-body: includes/chat.html

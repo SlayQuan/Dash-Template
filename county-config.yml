@@ -38,21 +38,35 @@ department:
   short: "OCDOH"
   director: "Jane Doe, MPH"
   director_title: "Director of Public Health"
-  logo: "assets/logos/county-logo.png"
+  logo: "assets/logos/county-logo.svg"
   website: "https://www.example-county.gov/health"
   contact_email: "health@example-county.gov"
 
 # --- Brand colors (hex) ---
 # Named "colors" (not "brand") because Quarto reserves `brand` for its own schema.
-# Also mirror these into theme/custom.scss so charts, links, and UI match.
+# This is the rebrand. scripts/build_theme.py derives link, chart, navbar, and
+# dark-mode colors from these three values and checks WCAG 2.1 AA contrast.
 # Reference in chapters: {{< meta colors.primary >}}
-# primary:   Main brand color (headers, links, primary buttons).
-# secondary: Supporting color (accents, secondary charts series).
-# accent:    Highlight color (callouts, tertiary series, emphasis).
+# primary:   Main brand color (navigation, county series, links).
+# secondary: Supporting color (rules, secondary highlights).
+# accent:    Comparison series and small labels. Pick a hue that is not just
+#            a lighter version of primary, so the two chart series stay distinct.
 colors:
-  primary: "#1f5c99"      # e.g. navy / county blue
-  secondary: "#3a9d8f"    # e.g. teal
-  accent: "#e8a13a"       # e.g. gold / amber
+  primary: "#0C3C5C"      # deep navy
+  secondary: "#0E6B62"    # teal
+  accent: "#9A4518"       # copper
+
+# --- Type ---
+# Key is `look`, not `theme`: Quarto reserves `theme` for its own HTML themes.
+# Shipped font files (OFL): Fraunces and Source Sans 3.
+# Any other CSS family name is used with a system fallback. To self-host a
+# different family, add the woff2 files and an @font-face rule in theme/fonts.css.
+look:
+  font_display: "Fraunces"
+  font_body: "Source Sans 3"
+
+# sample_data: true shows a banner that the numbers are a template preview.
+sample_data: true
 
 # updated: ISO date (YYYY-MM-DD) shown as "last updated" in the living-document footer.
 updated: "2025-08-05"

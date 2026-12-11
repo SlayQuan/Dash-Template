@@ -1,5 +1,18 @@
 ---
-title: "health behaviors"
+title: "Health behaviors"
+description: "Smoking, physical activity, drinking, and weight."
 ---
 
-*Content for this chapter goes here.*
+Behaviors are self-reported in most state surveys, so read the source line under each figure before comparing them. Obesity in this sample has no state comparison. Replace this narrative with the county's chapter text.
+
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("09-health-behaviors"))
+```
+
+::: {.key-takeaway}
+**Key takeaway:** Sample reading only: treat these rates as layout preview, then swap in the county's BRFSS or equivalent file.
+:::

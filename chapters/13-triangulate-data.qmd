@@ -1,5 +1,10 @@
 ---
-title: "triangulate data"
+title: "Bringing the data together"
+description: "Where the statistics, the summit, and resident voices agree."
 ---
 
-*Content for this chapter goes here.*
+A priority is stronger when the rate, the partners, and the residents point at the same problem. This chapter is the place to show that overlap, and to say where they disagree.
+
+::: {.cha-placeholder}
+**Replace this page** with the crosswalk of indicators, summit votes, and community themes.
+:::
