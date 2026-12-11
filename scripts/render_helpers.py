@@ -23,6 +23,7 @@ not a grade.
 
 import html
 import json
+import math
 from pathlib import Path
 
 import yaml
@@ -40,7 +41,7 @@ CHAPTERS = [
         ("chapters/01-letter.html", "01", "Letter from the director", "Why this assessment matters, in the director's words."),
         ("chapters/02-data-sources.html", "02", "Data sources", "Where the numbers come from and how to read them."),
         ("chapters/03-executive-summary.html", "03", "Executive summary", "The county's health story in a few pages."),
-        ("chapters/04-ocdoh.html", "04", "The health department", "What the department does, and how to reach it."),
+        ("chapters/04-health-department.html", "04", "The health department", "What the department does, and how to reach it."),
     ]),
     ("The assessment", [
         ("chapters/05-demographics.html", "05", "Demographics", "Who lives here."),
@@ -149,6 +150,16 @@ def fmt_number(value):
     return f"{number:,.1f}"
 
 
+def _blank(value):
+    """True when a JSON field has no text to show (null, NaN, or blank)."""
+    if value is None:
+        return True
+    if isinstance(value, float) and math.isnan(value):
+        return True
+    text = str(value).strip()
+    return text == "" or text.lower() in {"none", "nan"}
+
+
 def _shown(item):
     """The value to display: the number, or the suppressed label."""
     if _is_suppressed(item):
@@ -207,27 +218,27 @@ def _with_unit(shown, item):
     return f"{shown} {unit}".strip() if unit else shown
 
 
-def caption_for(item):
-    """Visible caption from the data row. The indicator name is only a fallback."""
-    text = str(item.get("caption") or "").strip()
-    if text and text.lower() not in {"nan", "none"}:
-        return text
-    return str(item.get("indicator_name") or "Figure").strip()
+def _as_item(data, number, kind):
+    """caption_for(data, number, kind) or caption_for(item) from inside a helper."""
+    if number is None and isinstance(data, dict):
+        return data
+    return _pick(data, number, kind)
 
 
-def alt_text_for(item):
-    """Accessible name from the row's alt_text, completed when that cell is empty."""
-    generated = _generated_alt(item)
-    provided = str(item.get("alt_text") or "").strip()
-    if not provided or provided.lower() in {"nan", "none"}:
-        return generated
-    lowered = provided.lower()
-    if "suppress" in lowered:
-        return provided
-    value = fmt_number(item.get("value"))
-    if value and value.split(".")[0].replace(",", "") in provided.replace(",", ""):
-        return provided
-    return f"{provided} {generated}"
+def caption_for(data, number=None, kind=None):
+    """Caption from the data row: caption, or the indicator name when caption is blank."""
+    item = _as_item(data, number, kind)
+    if _blank(item.get("caption")):
+        return str(item.get("indicator_name") or "Figure")
+    return str(item["caption"]).strip()
+
+
+def alt_text_for(data, number=None, kind=None):
+    """Alt text from the data row. A blank alt_text falls back to a description of that row."""
+    item = _as_item(data, number, kind)
+    if _blank(item.get("alt_text")):
+        return _generated_alt(item)
+    return str(item["alt_text"]).strip()
 
 
 def _generated_alt(item):

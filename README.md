@@ -61,6 +61,20 @@ and Census data loading automatically), and the site can carry a chat box that
 answers questions from the published numbers. Set-up, per client, is in
 **[PIPELINE.md](PIPELINE.md)**. Without it, everything above works as before.
 
+This copy is the Orange County, NY site (`pipeline.client_id` `orange-county-ny`,
+bucket `dq-cha-data-2026`, workgroup `cha-orange-county-ny`, region `us-east-1`).
+The GitHub Actions variables have to be set on the repo (a commit cannot set them):
+
+- `DATA_SOURCE` = `athena`
+- `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`
+- `AWS_REGION` = `us-east-1`
+
+Another NYS county is a config change plus the SQL in
+`pipeline/sql/05_indicators_from_reference.sql`. Steps are in
+**[PIPELINE.md](PIPELINE.md)** under "Add a new county". County names in the
+site come from `county-config.yml` or from the data rows, not from the chapter
+files. The chat include stays commented out until that county's chat Lambda exists.
+
 ## Notes
 - `convert.py` **refuses to write bad data** (missing fields, duplicate
   figure numbers, wrong types) so broken tables never reach the site.

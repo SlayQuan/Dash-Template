@@ -7,15 +7,21 @@ description: "How long residents live, and the leading causes of death."
   This chapter is the PATTERN every content chapter follows:
   1. Write narrative text in markdown (the county provides this).
   2. Drop in tables/figures by calling helpers that read the JSON.
-  Nothing is hardcoded — change the data, the visuals update.
+  Captions and alt text come from each data row (caption, or the indicator
+  name when caption is blank). Do not hard-code a county name or an indicator
+  title here — county-config.yml and the data rows are the source.
 -->
 
 ```{python}
 #| echo: false
-#| output: asis
 import sys; sys.path.append("../scripts")
-from render_helpers import load, table, figure, sample_banner, stat_row
-data = load("06-mortality")   # reads data/json/06-mortality.json
+from render_helpers import load, table, figure, caption_for, alt_text_for, sample_banner, stat_row
+data = load("06-mortality")
+```
+
+```{python}
+#| echo: false
+#| output: asis
 print(sample_banner())
 ```
 
@@ -29,55 +35,83 @@ print(stat_row(data))
 
 ## All causes
 
+The first mortality indicator in this chapter: `{python} caption_for(data, 1, "table")`
+
+*(County writes narrative text here — this comes from the chapter text template.)*
+
+::: {#tbl-mortality-1}
+
 ```{python}
 #| echo: false
-#| label: tbl-mortality-1
-#| tbl-cap: "Age-adjusted mortality rate, county vs. state."
 table(data, number=1)
 ```
 
-See @tbl-mortality-1 for the headline rate. The figure below shows the same
-comparison visually for the leading cause in this sample.
+`{python} caption_for(data, 1, "table")`
+
+:::
+
+See @tbl-mortality-1. Figure 1 uses the first figure row
+(`{python} caption_for(data, 1, "figure")`).
+
+::: {#fig-mortality-1}
 
 ```{python}
 #| echo: false
-#| label: fig-mortality-1
-#| fig-cap: "Leading causes of death, county vs. state."
 figure(data, number=1)
 ```
+
+`{python} caption_for(data, 1, "figure")`
+
+:::
 
 ## Other measures
 
 Premature death counts years of life lost before age 75. Cancer is shown as its own rate. Suicide deaths in this sample are suppressed, and the overdose rate has no state comparison, so both of those states are visible in the template.
 
+::: {#tbl-mortality-2}
+
 ```{python}
 #| echo: false
-#| label: tbl-mortality-2
-#| tbl-cap: "Years of potential life lost before age 75, county vs. state."
 table(data, number=2)
 ```
 
+`{python} caption_for(data, 2, "table")`
+
+:::
+
+::: {#fig-mortality-2}
+
 ```{python}
 #| echo: false
-#| label: fig-mortality-2
-#| fig-cap: "Cancer mortality rate, county vs. state."
 figure(data, number=2)
 ```
 
+`{python} caption_for(data, 2, "figure")`
+
+:::
+
+::: {#fig-mortality-3}
+
 ```{python}
 #| echo: false
-#| label: fig-mortality-3
-#| fig-cap: "Suicide mortality rate."
 figure(data, number=3)
 ```
 
+`{python} caption_for(data, 3, "figure")`
+
+:::
+
+::: {#tbl-mortality-3}
+
 ```{python}
 #| echo: false
-#| label: tbl-mortality-3
-#| tbl-cap: "Unintentional drug overdose death rate."
 table(data, number=3)
 ```
 
+`{python} caption_for(data, 3, "table")`
+
+:::
+
 ::: {.key-takeaway}
-**Key takeaway:** In this sample, the county's age-adjusted mortality rate is higher than the state's. Confirm the direction with the county's own vital statistics before publishing.
+**Key takeaway:** In this sample, the age-adjusted mortality rate is higher than the comparison geography. Confirm the direction with the county's own vital statistics before publishing. Replace this sentence with the county's one-line summary of the chapter.
 :::

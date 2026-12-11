@@ -3,6 +3,7 @@
 pandas
 openpyxl
 matplotlib
+jinja2>=3.1.6
 pyyaml
 jupyter
 # Interactive chapter charts. The publish workflow installs this file

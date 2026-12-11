@@ -3,25 +3,25 @@
 #  Edit these values, drop in the logo, and the whole site re-brands.
 #
 #  Reference custom fields in chapters with: {{< meta path.to.field >}}
-#  Example: {{< meta county.name >}} → "Example County"
+#  Example: {{< meta county.name >}} → the county name from this file
 # ══════════════════════════════════════════════════════════════════
 
 # --- Used by Quarto directly (these keys are special) ---
 # title:       Full document/site title shown in the browser tab and homepage.
-title: "Example County Community Health Assessment 2025–2030"
+title: "Orange County, NY Community Health Assessment 2025–2030"
 
 # description: One-sentence summary used for SEO / social previews and the homepage lead.
 description: "A living, data-driven assessment of the community's health status, priorities, and conditions."
 
 # author: Publishing organization (usually the health department name).
-author: "Example County Department of Health"
+author: "Orange County Department of Health"
 
 # --- County identity ---
 # name:  County name as it should appear in narrative text (e.g. "Orange County").
 # state: Full state name (e.g. "New York").
 # cycle: CHA / CHIP planning cycle years, en-dash preferred (e.g. "2025–2030").
 county:
-  name: "Example County"
+  name: "Orange County"
   state: "New York"
   cycle: "2025–2030"
 
@@ -34,8 +34,8 @@ county:
 # website:        Public health department homepage URL.
 # contact_email:  General inquiry email shown in footers / contact spots.
 department:
-  name: "Example County Department of Health"
-  short: "ECDOH"
+  name: "Orange County Department of Health"
+  short: "OCDOH"
   director: "Jane Doe, MPH"
   director_title: "Director of Public Health"
   logo: "assets/logos/county-logo.svg"
@@ -81,10 +81,13 @@ updated: "2025-08-05"
 # athena_workgroup:     one per client, so query results stay separate.
 # chat_api_url:         the chat Lambda's Function URL. Paste it into includes/chat.html too.
 # chat_allowed_origin:  the site's address, for the chat Lambda's CORS setting.
+# Orange County, NY is filled in below. Another county: change client_id (and the
+# workgroup name), the county/department fields above, then follow
+# "Add a new county" in PIPELINE.md. The bucket and region stay with the account.
 pipeline:
-  client_id: "example-client"
+  client_id: "orange-county-ny"
   aws_region: "us-east-1"
-  bucket: "YOUR-BUCKET-NAME"
-  athena_workgroup: "cha-example-client"
+  bucket: "dq-cha-data-2026"
+  athena_workgroup: "cha-orange-county-ny"
   chat_api_url: "https://YOUR-FUNCTION-URL.lambda-url.us-east-1.on.aws/"
   chat_allowed_origin: "https://YOUR-ORG.github.io"
