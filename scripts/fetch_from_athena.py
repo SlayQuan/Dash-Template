@@ -12,7 +12,9 @@ convert.py writes. Chapters and render_helpers.py don't change.
 Rows whose value the view hid (small counts) arrive with value null and
 "suppressed": true; render_helpers.py shows them as suppressed.
 The build stops if Athena returns no rows or the rows fail the checks, so a
-broken query never publishes an empty or half-built site.
+broken query never publishes an empty or half-built site. Any chapter JSON
+already on disk is deleted before the query, so a failed fetch cannot leave
+sample rows for quarto render to pick up.
 """
 
 import argparse
@@ -61,11 +63,22 @@ def tidy(rows):
     return rows
 
 
+def clear_chapter_json(out_dir):
+    """Drop previously written chapter files before a fetch, including sample JSON."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json"):
+        old.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from-csv", default=None, help="Read rows from this CSV instead of Athena (for testing)")
     parser.add_argument("--out-dir", default=str(convert.OUT_DIR))
     args = parser.parse_args()
+
+    out_dir = Path(args.out_dir)
+    clear_chapter_json(out_dir)
 
     cfg = pipeline_config.load()
     if args.from_csv:
@@ -92,9 +105,6 @@ def main():
             print("  •", p.replace("Row ", "Result row "))
         convert.fail(f"{len(problems)} issue(s) in the published rows. Nothing was built.")
 
-    out_dir = Path(args.out_dir)
-    for old in out_dir.glob("*.json"):
-        old.unlink()   # so a chapter removed from the data doesn't linger
     written = convert.write_chapter_json(rows, out_dir, extra_cols=["suppressed"])
     print(f"\n✅  Done. Wrote {written} chapter file(s) to {out_dir}")
 

@@ -5,6 +5,10 @@ description: "What residents said matters to their health."
 
 Surveys, listening sessions, and interviews are a source of their own, not a decoration on the tables. Quote residents in their words, and say how many people you heard from.
 
-::: {.cha-placeholder}
-**Replace this page** with the questions you asked, who answered, and the themes that came up more than once.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("12-community-input"))
+```

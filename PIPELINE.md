@@ -1,8 +1,8 @@
 # Data pipeline (Athena) and "Ask the data" chat
 
-This adds an optional AWS back end to the template. A client's numbers can live in Athena instead of an Excel file in the repo, CSV drops and Census data flow in automatically, and the site gets a chat box that answers questions from the published numbers.
+A client's numbers live in Athena. CSV drops and Census data flow in automatically, and the site can carry a chat box that answers questions from the published numbers.
 
-**The site works without any of this.** With the repository variable `DATA_SOURCE` unset, the build runs `scripts/convert.py` on the Excel template exactly as before.
+**Published numbers come only from Athena.** `scripts/fetch_from_athena.py` runs on every build. If it fails, the job fails. It does not fall back to `scripts/convert.py` or to any JSON committed in the repo.
 
 ## This repository: Orange County, NY
 
@@ -35,7 +35,7 @@ Published rows for `orange-county-ny` (each indicator is both a `table` and a `f
 | `08-leading-health-issues` | 164 |
 | `09-health-behaviors` | 25 |
 
-`06-mortality` #1 is "Age-adjusted all cancer mortality rate per 100,000" (2022, Orange County 135.8, New York State 120.5). There is no all-cause mortality indicator. Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. Chapters 07–09 are still stub pages. Their JSON can exist; the build does not read it until those chapters call `table()` / `figure()`. Do not add narrative there until the county writes it.
+Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. Every chapter page draws whatever rows the fetch writes for that chapter slug. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of those values in the repo.
 
 The chat widget is not included. `includes/chat.html` stays in the repo. Uncomment `include-after-body` in `_quarto.yml` after the Bedrock chat Lambda is deployed (Phase 3).
 
@@ -43,11 +43,10 @@ The chat widget is not included. `includes/chat.html` stays in the repo. Uncomme
 
 | Variable | Value |
 |---|---|
-| `DATA_SOURCE` | `athena` |
 | `AWS_ROLE_ARN` | `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny` |
 | `AWS_REGION` | `us-east-1` |
 
-Pages source must be GitHub Actions (Phase 2.4). With `DATA_SOURCE` unset, a push still builds from the Excel template.
+Pages source must be GitHub Actions (Phase 2.4). The workflow always fetches from Athena. `DATA_SOURCE` is no longer a switch.
 
 ## Add a new county
 
@@ -64,7 +63,7 @@ The site stays county-agnostic. Titles, the department header, and the author co
 
 4. **Load the indicators.** Open `pipeline/sql/05_indicators_from_reference.sql`. Set `county_name` to the `geographic_area` value in `cha_raw.reference` (Orange County is `Orange County`, not `Orange`) and `client_id` to the slug from step 1. Run it in the new workgroup, database `cha`. It writes `dataset=reference` into `cha.indicators` (latest non-null year, New York State comparison for that same year, chapter mapping and table/figure numbers as in the file). The view `cha.indicators_public` is once per account and already exists. Before running it again for the same client, delete `s3://dq-cha-data-2026/curated/indicators/client=<client_id>/dataset=reference/` so old indicator numbers do not linger.
 
-5. **Repository variables.** Set `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-<client_id>`, `AWS_REGION` = `us-east-1`.
+5. **Repository variables.** Set `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-<client_id>` and `AWS_REGION` = `us-east-1`. The build always reads Athena.
 
 6. **Build.** Push to `main`, or Actions → Publish site → Run workflow. Chapters 07–09 can have rows while their `.qmd` files are still stubs; the render does not fail on unused JSON. Leave the chat include commented out until that county's chat Lambda exists.
 
@@ -246,9 +245,9 @@ quarto preview
 
 **2.4 Repo settings.** In the client site's GitHub repo:
 - Settings > Pages > Build and deployment > Source: **GitHub Actions**. (This replaces `quarto publish gh-pages`.)
-- Settings > Secrets and variables > Actions > Variables: `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = the build role's ARN, `AWS_REGION` = `us-east-1`.
+- Settings > Secrets and variables > Actions > Variables: `AWS_ROLE_ARN` = the build role's ARN, `AWS_REGION` = `us-east-1`.
 
-For this repo those variables are `DATA_SOURCE` = `athena`, `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`, `AWS_REGION` = `us-east-1`. See "This repository: Orange County, NY" above. They are not set by a commit; someone with repo admin has to save them under Actions variables.
+For this repo those variables are `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny` and `AWS_REGION` = `us-east-1`. See "This repository: Orange County, NY" above. They are not set by a commit; someone with repo admin has to save them under Actions variables.
 
 **2.5 Run it.** Push to main, or Actions tab > Publish site > Run workflow.
 *Done looks like:* a green run and the live site showing the client's numbers. It also runs every Monday, so new CSV and Census loads reach the site within a week.

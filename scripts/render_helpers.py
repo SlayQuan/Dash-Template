@@ -84,10 +84,19 @@ class _Html:
         return self._text or self._html
 
 
+EMPTY_NOTE = "No data loaded for this chapter yet."
+
+
+def _empty_note():
+    return f'<p class="cha-empty" role="note">{EMPTY_NOTE}</p>'
+
+
 def load(chapter):
-    """Load a chapter's indicator list from JSON."""
+    """Load a chapter's indicator list from JSON written by fetch_from_athena.py."""
     path = JSON_DIR / f"{chapter}.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8")) or []
 
 
 def _config():
@@ -141,7 +150,7 @@ def _number(value):
 
 
 def fmt_number(value):
-    """Display a measure without trailing float noise (712.400000)."""
+    """Display a measure without trailing float noise (12.500000)."""
     number = _number(value)
     if number is None:
         return None
@@ -671,9 +680,11 @@ def stat_row(data, href="", limit=3):
 
 
 def render_chapter(chapter, href=""):
-    """Every indicator in a chapter, in file order. For chapters without hand-written cells."""
+    """Every indicator in a chapter, in file order. Empty when Athena wrote no rows."""
     data = load(chapter)
-    parts = [sample_banner(), stat_row(data, href=href or f"{chapter}.html", limit=3)]
+    if not data:
+        return _empty_note()
+    parts = [stat_row(data, href=href or f"{chapter}.html", limit=3)]
     for item in data:
         name = str(item.get("indicator_name") or "Indicator")
         kind = item.get("type")
@@ -724,6 +735,19 @@ def _spotlight_cards():
     return f'<div class="cha-stats">{"".join(cards)}</div>'
 
 
+def _glance_parts():
+    """(prose under the heading, stat cards). Cards are empty when Athena wrote nothing."""
+    cards = _spotlight_cards()
+    if not cards:
+        return _empty_note(), ""
+    prose = (
+        "<p>Each number is the latest year in the data file. The line under it "
+        "compares this county with the other geography in that row. Higher and "
+        "lower describe the size of the number, not whether the result is good or bad.</p>"
+    )
+    return prose, cards
+
+
 def _chapter_nav():
     groups = []
     for section, items in CHAPTERS:
@@ -769,6 +793,7 @@ def render_home():
             director_html += f', {_esc(director_title)}'
         director_html += "</p>"
 
+    glance_prose, glance_cards = _glance_parts()
     markup = f"""
 <header class="cha-hero">
   <p class="cha-eyebrow">Community Health Assessment <span aria-hidden="true">·</span> {_esc(cycle)}</p>
@@ -780,13 +805,12 @@ def render_home():
     <div><dt>Updated</dt><dd>{time}</dd></div>
   </dl>
 </header>
-{sample_banner()}
 <section class="cha-section" aria-labelledby="cha-glance">
   <div class="cha-section-head">
     <h2 id="cha-glance">At a glance</h2>
-    <p>Each number is the latest year in the data file. The line under it compares this county with the other geography in that row. Higher and lower describe the size of the number, not whether the result is good or bad.</p>
+    {glance_prose}
   </div>
-  {_spotlight_cards()}
+  {glance_cards}
 </section>
 <section class="cha-section" aria-labelledby="cha-howto">
   <h2 id="cha-howto">How to read the charts</h2>

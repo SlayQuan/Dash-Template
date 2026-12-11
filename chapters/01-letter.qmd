@@ -9,5 +9,13 @@ description: "Why this assessment matters, in the director's words."
 ::: {.cha-letter}
 This assessment is a picture of health in {{< meta county.name >}} for {{< meta county.cycle >}}. It is written for residents, for the partners who deliver care, and for the people who decide where the next dollar goes.
 
-The numbers in this preview are sample data. Replace this letter with one on department letterhead, signed by your director, before you publish.
+Replace this letter with one on department letterhead, signed by the director, before you publish.
 :::
+
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("01-letter"))
+```

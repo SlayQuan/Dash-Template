@@ -11,6 +11,10 @@ Each table and chart names its source and year underneath the numbers. A row is 
 
 **No comparison reported** means the data file left the comparison blank. The chart shows the county alone instead of inventing a benchmark.
 
-::: {.cha-placeholder}
-**Replace this page.** List the real systems the county uses (vital records, hospital discharge, BRFSS, Census, and local surveys) and who to email with a question about a number.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("02-data-sources"))
+```

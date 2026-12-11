@@ -5,6 +5,10 @@ description: "Methods, extra tables, and the data dictionary."
 
 Use the appendices for methods, a glossary, and any long table that would break the flow of a chapter.
 
-::: {.cha-placeholder}
-**Replace this page** with the county's methods note and links to downloadable files in `assets/files/`.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("15-appendices"))
+```

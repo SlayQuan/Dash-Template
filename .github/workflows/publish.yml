@@ -1,11 +1,10 @@
 # Build this site in GitHub and publish it to GitHub Pages.
 #
-# Where the numbers come from is set by one repository variable, DATA_SOURCE
-# (Settings > Secrets and variables > Actions > Variables):
-#   excel   (or unset)  scripts/convert.py reads data/source/cha-data-template.xlsx
-#   athena              scripts/fetch_from_athena.py reads this client's rows from Athena
+# Numbers come only from Athena (cha.indicators_public), via
+# scripts/fetch_from_athena.py. There is no Excel fallback: if the fetch
+# fails, this job fails and the site is not published.
 #
-# For athena, also set:
+# Set:
 #   AWS_ROLE_ARN  arn:aws:iam::<AWS_ACCOUNT_ID>:role/cha-github-build-<client_id>   (PIPELINE.md 2.4)
 #   AWS_REGION    the client's region, e.g. us-east-1
 #
@@ -50,22 +49,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          if [ "${{ vars.DATA_SOURCE }}" = "athena" ]; then pip install awswrangler==3.18.0; fi
+          pip install awswrangler==3.18.0
 
       - name: Sign in to AWS (read-only build role)
-        if: ${{ vars.DATA_SOURCE == 'athena' }}
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
 
       - name: Get the numbers from Athena
-        if: ${{ vars.DATA_SOURCE == 'athena' }}
         run: python scripts/fetch_from_athena.py
-
-      - name: Get the numbers from the Excel template
-        if: ${{ vars.DATA_SOURCE != 'athena' }}
-        run: python scripts/convert.py
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2

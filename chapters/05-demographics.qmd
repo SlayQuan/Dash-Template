@@ -5,6 +5,10 @@ description: "Who lives here: age, race, ethnicity, language, and households."
 
 Population counts explain every rate in the later chapters. A county that is younger, or that speaks more languages at home, needs a different plan than the state average.
 
-::: {.cha-placeholder}
-**This chapter is ready for data.** Add one row per table or figure to the data file with `chapter` set to `05-demographics`, then call `table()` and `figure()` the same way the mortality chapter does. The theme and the comparison layout come along automatically.
-:::
+```{python}
+#| echo: false
+#| output: asis
+import sys; sys.path.append("../scripts")
+from render_helpers import render_chapter
+print(render_chapter("05-demographics"))
+```
