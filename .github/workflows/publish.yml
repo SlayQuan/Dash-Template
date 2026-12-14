@@ -10,6 +10,11 @@
 #
 # Before the first run: Settings > Pages > Build and deployment > Source: GitHub Actions.
 # (This replaces `quarto publish gh-pages`; use one or the other, not both.)
+#
+# Upload and deploy are separate jobs. deploy-pages only sees the github-pages
+# artifact after the job that uploaded it has finished. Both jobs use the
+# github-pages environment so the AWS role trust (OIDC sub
+# repo:SlayQuan/Dash-Template:environment:github-pages) still matches the build.
 name: Publish site
 
 on:
@@ -29,10 +34,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -70,10 +74,18 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload the site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
