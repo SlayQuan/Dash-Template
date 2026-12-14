@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import reliability  # noqa: E402
 import render_helpers  # noqa: E402
+from pipeline.loaders.acs import CensusKeyRequired  # noqa: E402
 from pipeline.loaders.acs import build_indicators as build_acs  # noqa: E402
 from pipeline.loaders.chapter_map_io import append_mappings, choose_title  # noqa: E402
 from pipeline.loaders.chr import _scale, build_indicators as build_chr, event_count  # noqa: E402
@@ -39,21 +40,15 @@ def _place():
 
 
 class RegionTests(unittest.TestCase):
-    def test_workflows_and_loaders_do_not_name_a_region(self):
-        roots = [ROOT / ".github" / "workflows", ROOT / "pipeline" / "loaders"]
-        for folder in roots:
-            for path in folder.glob("*.yml"):
-                text = path.read_text(encoding="utf-8")
-                self.assertNotIn("us-east-1", text, path.name)
-                self.assertNotIn("us-east-2", text, path.name)
-            for path in folder.glob("*.py"):
-                text = path.read_text(encoding="utf-8")
-                self.assertNotIn("us-east-1", text, path.name)
-                self.assertNotIn("us-east-2", text, path.name)
-        for relative in ("scripts/pipeline_config.py", "pipeline/lambdas/chat/lambda_function.py"):
-            text = (ROOT / relative).read_text(encoding="utf-8")
-            self.assertNotIn("us-east-1", text, relative)
-            self.assertNotIn("us-east-2", text, relative)
+    def test_workflows_fall_back_to_us_east_1(self):
+        for name in ("publish.yml", "load-public-sources.yml"):
+            text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+            self.assertIn("vars.AWS_REGION || 'us-east-1'", text, name)
+            self.assertNotIn("us-east-2", text, name)
+        for path in (ROOT / "pipeline" / "loaders").glob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("us-east-1", text, path.name)
+            self.assertNotIn("us-east-2", text, path.name)
 
     def test_place_reads_fips_and_region_from_config(self):
         import yaml
@@ -62,8 +57,22 @@ class RegionTests(unittest.TestCase):
         self.assertEqual(place.fips, "36071")
         self.assertEqual(place.state_abbr, "NY")
         self.assertEqual(place.comparison_label, "New York State")
-        self.assertEqual(place.region, data["pipeline"]["aws_region"])
-        self.assertTrue(place.region)
+        self.assertEqual(data["pipeline"]["aws_region"], "us-east-1")
+        self.assertEqual(place.region, "us-east-1")
+
+    def test_missing_census_key_skips_acs_without_failing(self):
+        import pipeline.loaders.run as run_mod
+
+        def missing(_place):
+            raise CensusKeyRequired("need a key")
+
+        original = run_mod.load_acs
+        run_mod.load_acs = missing
+        try:
+            code = run_mod.main(["--dry-run", "--sources", "acs"])
+        finally:
+            run_mod.load_acs = original
+        self.assertEqual(code, 0)
 
 
 class SchemaTests(unittest.TestCase):

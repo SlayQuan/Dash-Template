@@ -108,9 +108,10 @@ def fetch_variables(year: int, variables: list[str], geo_for: str, geo_in: str |
 
 def _key_message() -> str:
     return (
-        "The Census API asked for a key. Add a repository secret named CENSUS_API_KEY "
-        "(a free key from https://api.census.gov/data/key_signup.html). "
-        "The loader still tries without a key first."
+        "The Census API asked for a key. "
+        "Add a repository secret named CENSUS_API_KEY "
+        "(a free key from https://api.census.gov/data/key_signup.html) to load ACS. "
+        "The other sources still load."
     )
 
 

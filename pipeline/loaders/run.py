@@ -11,7 +11,8 @@ Athena DDL (new columns, the public view, and the partitions) with the
 current AWS credentials. The region is pipeline.aws_region, or AWS_REGION
 when that variable is set.
 
-Exit code 1 if a requested source fails. Other sources are still written.
+Exit code 1 if a requested source fails. A missing Census API key skips ACS
+with a warning and does not fail the run. Other sources are still written.
 """
 
 from __future__ import annotations
@@ -76,6 +77,7 @@ def main(argv=None):
     used = set()
     results = []
     failures = []
+    skipped_acs = False
     for key in selected:
         dataset, loader, source_label, suffix = LOADERS[key]
         try:
@@ -86,8 +88,8 @@ def main(argv=None):
             results.append(result)
             print(result["detail"])
         except CensusKeyRequired as exc:
-            failures.append(f"acs: {exc}")
-            print(f"ACS was not loaded. {exc}", file=sys.stderr)
+            skipped_acs = True
+            print(f"Warning: ACS was skipped. {exc}", file=sys.stderr)
         except Exception as exc:
             failures.append(f"{key}: {exc}")
             print(f"{key} failed: {exc}", file=sys.stderr)
@@ -126,7 +128,7 @@ def main(argv=None):
     if failures:
         print("Failed: " + "; ".join(failures), file=sys.stderr)
         return 1
-    if not results:
+    if not results and not skipped_acs:
         print("No sources produced indicators.", file=sys.stderr)
         return 1
     return 0

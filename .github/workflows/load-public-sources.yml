@@ -1,10 +1,11 @@
 # Load CDC PLACES, County Health Rankings, and ACS into this client's
 # cha.indicators partitions, then apply the Athena DDL in pipeline/sql/.
 #
-# The region is the repository variable AWS_REGION. Set it to the same value
-# as pipeline.aws_region in county-config.yml. This file does not name a region.
+# The region is the repository variable AWS_REGION. When that variable is
+# unset, this workflow uses us-east-1 (pipeline.aws_region for this account).
 #
-# Optional secret CENSUS_API_KEY: the Census data API asks for a key.
+# Optional secret CENSUS_API_KEY. If it is missing, ACS is skipped with a
+# warning and the job still succeeds. The key is never printed.
 # The workflow uses environment github-pages so the existing OIDC trust matches.
 # It does not deploy GitHub Pages and it does not share the publish job's
 # concurrency group.
@@ -50,20 +51,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyarrow boto3
 
-      - name: Require the AWS region variable
-        env:
-          AWS_REGION: ${{ vars.AWS_REGION }}
-        run: |
-          if [ -z "${AWS_REGION}" ]; then
-            echo "Set the Actions variable AWS_REGION to the same value as pipeline.aws_region in county-config.yml."
-            exit 1
-          fi
-
       - name: Sign in to AWS
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
 
       - name: Load public sources and apply Athena DDL
         env:

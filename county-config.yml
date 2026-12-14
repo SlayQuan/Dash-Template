@@ -95,8 +95,9 @@ updated: "2025-08-05"
 # Values in CAPITALS are placeholders. See PIPELINE.md for what each one is.
 # client_id:            lowercase letters, numbers and dashes. Every row in Athena is
 #                       tagged with it, and this site only ever reads its own rows.
-# aws_region:           where the client's AWS resources live. The Actions variable
-#                       AWS_REGION must be this same value. Workflows do not name a region.
+# aws_region:           where the client's AWS resources live. For this account
+#                       that is us-east-1. The Actions variable AWS_REGION should
+#                       match. If it is unset, the workflows use us-east-1.
 # bucket:               the S3 bucket holding the data (one per AWS account).
 # athena_workgroup:     one per client, so query results stay separate.
 # chat_api_url:         the chat Lambda's Function URL. Paste it into includes/chat.html too.
@@ -106,7 +107,7 @@ updated: "2025-08-05"
 # "Add a new county" in PIPELINE.md. The bucket and region stay with the account.
 pipeline:
   client_id: "orange-county-ny"
-  aws_region: "us-east-2"
+  aws_region: "us-east-1"
   bucket: "dq-cha-data-2026"
   athena_workgroup: "cha-orange-county-ny"
   chat_api_url: "https://YOUR-FUNCTION-URL/"
