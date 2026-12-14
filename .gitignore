@@ -6,6 +6,7 @@ data/json/*.json
 data/athena/
 *.csv
 !pipeline/csv-template/*.csv
+!data/indicator-chapter-map.csv
 *.xlsx
 !client-materials/cha-data-template.xlsx
 *.parquet

@@ -37,6 +37,7 @@ main.content,
 .cha-readout,
 .cha-notes,
 .cha-meta,
+.cha-methods p,
 .cha-sample,
 .cha-placeholder,
 .cha-letter,
@@ -456,7 +457,52 @@ a.cha-stat:focus-visible .cha-stat-name { text-decoration: underline; }
 }
 .cha-readout { font-size: 1.08rem; margin-top: 0; }
 .cha-indicator { margin: 2rem 0 2.4rem; }
-.cha-indicator h2 { margin-bottom: 0.35rem; }
+.cha-indicator h2,
+.cha-indicator h3 { margin-bottom: 0.35rem; }
+.cha-subsection { margin: 2.5rem 0 0.4rem; }
+.cha-methods { margin: 1.25rem 0 1.75rem; }
+.cha-reliability {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  max-width: 16rem;
+}
+.cha-badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.cha-badge-reportable {
+  color: var(--cha-badge-reportable-fg);
+  background: var(--cha-badge-reportable-bg);
+}
+.cha-badge-caution {
+  color: var(--cha-badge-caution-fg);
+  background: var(--cha-badge-caution-bg);
+}
+.cha-badge-suppress {
+  color: var(--cha-badge-suppress-fg);
+  background: var(--cha-badge-suppress-bg);
+}
+.cha-badge-unknown {
+  color: var(--cha-badge-unknown-fg);
+  background: var(--cha-badge-unknown-bg);
+}
+.cha-reliability-reason {
+  color: var(--cha-ink);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+  white-space: normal;
+}
+.cha-stat-rating { margin: 0.35rem 0 0; }
 
 .cha-meta, .cha-notes {
   margin: 0.55rem 0 0;

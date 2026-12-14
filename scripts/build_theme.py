@@ -197,6 +197,31 @@ $headings-line-height: 1.15;
 """
 
 
+# Badge text on badge fill. Checked below so a palette edit cannot ship
+# a rating that is color without a passing contrast pair.
+BADGE_COLORS = {
+    "light": {
+        "reportable": ("#083C30", "#D8F3E8"),
+        "caution": ("#5C3200", "#FDE7C2"),
+        "suppress": ("#6A1F16", "#F8D9D2"),
+        "unknown": ("#243044", "#E7E1D6"),
+    },
+    "dark": {
+        "reportable": ("#D8F3E8", "#0A3F32"),
+        "caution": ("#FDE7C2", "#4A2800"),
+        "suppress": ("#F8D9D2", "#5C1A14"),
+        "unknown": ("#E8EEF5", "#1E2A3A"),
+    },
+}
+
+
+def _with_badges(tokens, mode):
+    for name, (fg, bg) in BADGE_COLORS[mode].items():
+        tokens[f"badge_{name}_fg"] = fg
+        tokens[f"badge_{name}_bg"] = bg
+    return tokens
+
+
 def _css_block(selector, tokens, display_stack, body_stack):
     lines = [f"{selector} {{"]
     mapping = {
@@ -215,6 +240,14 @@ def _css_block(selector, tokens, display_stack, body_stack):
         "accent": "--cha-accent",
         "secondary": "--cha-secondary",
         "focus": "--cha-focus",
+        "badge_reportable_fg": "--cha-badge-reportable-fg",
+        "badge_reportable_bg": "--cha-badge-reportable-bg",
+        "badge_caution_fg": "--cha-badge-caution-fg",
+        "badge_caution_bg": "--cha-badge-caution-bg",
+        "badge_suppress_fg": "--cha-badge-suppress-fg",
+        "badge_suppress_bg": "--cha-badge-suppress-bg",
+        "badge_unknown_fg": "--cha-badge-unknown-fg",
+        "badge_unknown_bg": "--cha-badge-unknown-bg",
     }
     for key, var in mapping.items():
         lines.append(f"  {var}: {tokens[key]};")
@@ -248,6 +281,8 @@ def build(config_path=CONFIG):
     display = str(theme.get("font_display") or DEFAULT_DISPLAY)
     body = str(theme.get("font_body") or DEFAULT_BODY)
     light, dark = derive(primary, secondary, accent)
+    _with_badges(light, "light")
+    _with_badges(dark, "dark")
     display_stack, body_stack = _scss_fonts(display, body)
 
     THEME.mkdir(parents=True, exist_ok=True)
@@ -279,6 +314,10 @@ def build(config_path=CONFIG):
         ("county bar", light["series_a"], light["bg"], 3.0),
         ("comparison bar", light["series_b"], light["bg"], 3.0),
         ("focus", light["focus"], light["bg"], 3.0),
+        ("reportable badge", light["badge_reportable_fg"], light["badge_reportable_bg"], 4.5),
+        ("caution badge", light["badge_caution_fg"], light["badge_caution_bg"], 4.5),
+        ("suppress badge", light["badge_suppress_fg"], light["badge_suppress_bg"], 4.5),
+        ("not assessed badge", light["badge_unknown_fg"], light["badge_unknown_bg"], 4.5),
     ])
     _report("dark", [
         ("body text", dark["ink"], dark["bg"], 4.5),
@@ -291,6 +330,10 @@ def build(config_path=CONFIG):
         ("county bar", dark["series_a"], dark["bg"], 3.0),
         ("comparison bar", dark["series_b"], dark["bg"], 3.0),
         ("focus", dark["focus"], dark["bg"], 3.0),
+        ("reportable badge", dark["badge_reportable_fg"], dark["badge_reportable_bg"], 4.5),
+        ("caution badge", dark["badge_caution_fg"], dark["badge_caution_bg"], 4.5),
+        ("suppress badge", dark["badge_suppress_fg"], dark["badge_suppress_bg"], 4.5),
+        ("not assessed badge", dark["badge_unknown_fg"], dark["badge_unknown_bg"], 4.5),
     ])
     return light, dark
 

@@ -53,7 +53,10 @@ _templates/         Chapter text templates counties fill in.
 ## How data flows
 Athena `cha.indicators_public` → `fetch_from_athena.py` (validates, replaces
 `data/json/*.json`) → `render_helpers.py` draws tables and Plotly charts →
-chapters render them. A chapter with no rows says "No data loaded for this
+chapters render them. Fetch overrides the keyword chapter stored in Athena
+with `data/indicator-chapter-map.csv` (keyword rules remain the fallback for
+a title the lookup does not list) and writes a reliability rating on every
+row. A chapter with no rows says "No data loaded for this
 chapter yet." A failed fetch stops the GitHub Actions job before `quarto render`,
 and it deletes any chapter JSON already on disk so an older file cannot be published.
 

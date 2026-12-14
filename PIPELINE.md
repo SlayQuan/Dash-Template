@@ -35,7 +35,9 @@ Published rows for `orange-county-ny` (each indicator is both a `table` and a `f
 | `08-leading-health-issues` | 164 |
 | `09-health-behaviors` | 25 |
 
-Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. Every chapter page draws whatever rows the fetch writes for that chapter slug. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of those values in the repo.
+Those counts are the chapters stored by the keyword rules in `pipeline/sql/05_indicators_from_reference.sql` (any title with mortality or death lands in `06-mortality`, which is why Demographics was empty). The site does not publish that assignment. `scripts/fetch_from_athena.py` overrides it with `data/indicator-chapter-map.csv` and leaves the keyword chapter only for a title the lookup does not list. Rows flagged `needs_review` in that file were keyword-matched or guessed. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of the indicator values in the repo.
+
+`cha.indicators_public` can pass `numerator` through (see `pipeline/sql/02_create_indicators_public_view.sql`). The site uses it, with any standard error or 95% confidence interval columns on the view, to rate each county estimate. Thresholds live in `county-config.yml` under `reliability`. A row with none of those inputs is rated Not assessed.
 
 The chat widget is not included. `includes/chat.html` stays in the repo. Uncomment `include-after-body` in `_quarto.yml` after the Bedrock chat Lambda is deployed (Phase 3).
 

@@ -30,11 +30,14 @@
 --   * "Latest" is the period whose last year is greatest. A single year
 --     (2022) wins over a range that ends in the same year (2020-2022).
 --   * The New York State rate for that same period, when the state file has one.
---   * Chapter, in this order:
+--   * Chapter stored on the row, from keyword rules (the fallback):
 --       indicator title contains mortality or death     -> 06-mortality
 --       topic is Health Status and Social Determinants  -> 07-sdoh
 --       topic is Tobacco and Alcohol, Obesity, or Oral Health -> 09-health-behaviors
 --       anything else                                   -> 08-leading-health-issues
+--     The site does not publish this chapter as-is. fetch_from_athena.py
+--     overrides it with data/indicator-chapter-map.csv. These rules apply
+--     only to an indicator the lookup does not list.
 --   * One table row and one figure row, numbered from 1 inside each chapter.
 --     Order is the CHIRS topic order, then the indicator name. For Orange County
 --     that makes 06-mortality #1 "Age-adjusted all cancer mortality rate per

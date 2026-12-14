@@ -28,6 +28,8 @@ from pathlib import Path
 
 import yaml
 
+import reliability
+
 ROOT = Path(__file__).resolve().parent.parent
 JSON_DIR = ROOT / "data" / "json"
 CONFIG_PATH = ROOT / "county-config.yml"
@@ -118,15 +120,27 @@ def _esc(value):
     return html.escape(str(value), quote=True)
 
 
+def _blank_reason(value):
+    if value is None:
+        return ""
+    if isinstance(value, float) and math.isnan(value):
+        return ""
+    text = str(value).strip()
+    if text.lower() in {"", "none", "nan"}:
+        return ""
+    return text
+
+
+def reliability_of(item):
+    """Stored rating from fetch, or a fresh rating when the row still has inputs."""
+    stored = _blank_reason(item.get("reliability"))
+    if stored in reliability.LABELS:
+        return reliability.Rating(stored, _blank_reason(item.get("reliability_reason")))
+    return reliability.rate_estimate(item, _config())
+
+
 def _is_suppressed(item):
-    flag = item.get("suppressed")
-    if isinstance(flag, str):
-        flagged = flag.strip().lower() in {"true", "1", "yes", "y"}
-    else:
-        flagged = bool(flag)
-    if flagged:
-        return True
-    return item.get("value") is None
+    return reliability_of(item).label == "Suppress"
 
 
 def _number(value):
@@ -170,16 +184,14 @@ def _blank(value):
 
 
 def _shown(item):
-    """The value to display: the number, or the suppressed label."""
+    """The value to display: the number, or a withheld / missing label."""
     if _is_suppressed(item):
         return SUPPRESSED_LABEL
     shown = fmt_number(item.get("value"))
-    return shown if shown is not None else SUPPRESSED_LABEL
+    return shown if shown is not None else "Not available"
 
 
 def _comparison_number(item):
-    if _is_suppressed(item):
-        return None
     return _number(item.get("comparison_value"))
 
 
@@ -221,8 +233,8 @@ def _unit(item):
 
 
 def _with_unit(shown, item):
-    if shown == SUPPRESSED_LABEL:
-        return SUPPRESSED_LABEL
+    if shown in {SUPPRESSED_LABEL, "Not available"}:
+        return shown
     unit = _unit(item)
     return f"{shown} {unit}".strip() if unit else shown
 
@@ -247,7 +259,11 @@ def alt_text_for(data, number=None, kind=None):
     item = _as_item(data, number, kind)
     if _blank(item.get("alt_text")):
         return _generated_alt(item)
-    return str(item["alt_text"]).strip()
+    text = str(item["alt_text"]).strip()
+    rating = reliability_of(item).label
+    if "Reliability:" not in text:
+        text = f"{text} Reliability: {rating}."
+    return text
 
 
 def _generated_alt(item):
@@ -256,9 +272,11 @@ def _generated_alt(item):
     year_bit = f" in {year}" if year not in (None, "") else ""
     place = str(item.get("geography") or "The county").strip()
     if _is_suppressed(item):
+        reason = reliability_of(item).reason
+        detail = f" {reason}" if reason else ""
         return (
-            f"{name}{year_bit} is suppressed for {place} because the count "
-            "is too small to show. A suppressed value is not zero."
+            f"{name}{year_bit} is suppressed for {place}.{detail} "
+            "A suppressed value is not zero. Reliability: Suppress."
         )
     county = _with_unit(_shown(item), item)
     sentence = f"{name}{year_bit}. {place}: {county}."
@@ -269,6 +287,7 @@ def _generated_alt(item):
         sentence += " " + _difference_sentence(item)
     else:
         sentence += " No comparison was reported."
+    sentence += f" Reliability: {reliability_of(item).label}."
     return sentence
 
 
@@ -290,6 +309,23 @@ def _meta_html(item):
     if notes and str(notes).strip() and str(notes).strip().lower() not in {"nan", "none"}:
         notes_html = f'<p class="cha-notes"><span class="cha-meta-label">Notes</span> {_esc(notes)}</p>'
     return html_bits + notes_html
+
+
+def _reliability_html(item):
+    """Text label plus color. The reason is in the cell, not only in the color."""
+    rating = reliability_of(item)
+    slug = {
+        "Reportable": "reportable",
+        "Caution": "caution",
+        "Suppress": "suppress",
+        "Not assessed": "unknown",
+    }[rating.label]
+    reason = f'<span class="cha-reliability-reason">{_esc(rating.reason)}</span>' if rating.reason else ""
+    return (
+        f'<span class="cha-reliability">'
+        f'<span class="cha-badge cha-badge-{slug}">{_esc(rating.label)}</span>'
+        f"{reason}</span>"
+    )
 
 
 def _rows(item):
@@ -344,12 +380,14 @@ def _table_html(item, standalone, charted=False, region_id="", caption_text=None
         unit = _unit(item)
         unit_sr = f' <span class="visually-hidden">in {_esc(unit)}</span>' if unit else ""
         head.append(f"<th scope=\"col\">Difference{unit_sr}</th>")
+    head.append('<th scope="col">Reliability</th>')
     head.append("</tr></thead>")
 
-    def cell(label, text):
+    def cell(label, text, markup=False):
+        content = text if markup else _esc(text)
         return (
             f'<td><span class="cha-cell-label" aria-hidden="true">{_esc(label)}</span>'
-            f'<span class="cha-cell-value">{text}</span></td>'
+            f'<span class="cha-cell-value">{content}</span></td>'
         )
 
     place_cell = _esc(_with_unit(rows[0]["text"], item))
@@ -364,6 +402,7 @@ def _table_html(item, standalone, charted=False, region_id="", caption_text=None
     elif not _is_suppressed(item):
         # Keep a single explicit statement so a missing comparison is not a blank cell.
         pass
+    body.append(cell("Reliability", _reliability_html(item), markup=True))
     body.append("</tr></tbody>")
 
     region = _esc(f"{name} data")
@@ -372,8 +411,8 @@ def _table_html(item, standalone, charted=False, region_id="", caption_text=None
         note = '<p class="cha-notes">No comparison was reported for this indicator.</p>'
     if _is_suppressed(item):
         note = (
-            '<p class="cha-notes">Suppressed means the count is too small to show, '
-            "which protects privacy. It is not a value of zero.</p>"
+            '<p class="cha-notes">Suppressed withholds this number. '
+            "It is not a value of zero.</p>"
         )
     id_attr = f' id="{_esc(region_id)}"' if region_id else ""
     return (
@@ -401,11 +440,18 @@ def _legend_html(rows):
 
 def _bars_html(item, rows):
     """HTML bars are the chart when JavaScript is off. Plot replaces them when it loads."""
-    if _is_suppressed(item) or not any(row["value"] is not None for row in rows):
+    if _is_suppressed(item):
+        reason = reliability_of(item).reason or "The number is withheld."
         return (
             '<div class="cha-suppressed" role="note">'
-            "<p><strong>Suppressed.</strong> This number is hidden because the count "
-            "is too small to protect privacy. It is not zero.</p>"
+            f"<p><strong>Suppressed.</strong> {_esc(reason)} "
+            "It is not zero.</p>"
+            "</div>"
+        )
+    if not rows or rows[0]["value"] is None:
+        return (
+            '<div class="cha-suppressed" role="note">'
+            "<p><strong>Not available.</strong> This estimate was not published.</p>"
             "</div>"
         )
     values = [row["value"] for row in rows if row["value"] is not None]
@@ -484,6 +530,7 @@ def _plotly_spec(item, rows):
 
     light = _series_colors()
     font = _chart_font()
+    rating_label = reliability_of(item).label
     plotted = [row for row in rows if row["value"] is not None]
     labels = [row["label"] for row in plotted]
     values = [row["value"] for row in plotted]
@@ -498,7 +545,7 @@ def _plotly_spec(item, rows):
     for row in plotted:
         kind = "striped bar" if row["pattern"] == "stripe" else "solid bar"
         shown = _with_unit(row["text"], item)
-        customdata.append([shown, comparison, year, kind])
+        customdata.append([shown, comparison, year, kind, rating_label])
         series.append("b" if row["pattern"] == "stripe" else "a")
         shapes.append("/" if row["pattern"] == "stripe" else "")
         solidity.append(0.42 if row["pattern"] == "stripe" else 0)
@@ -508,7 +555,8 @@ def _plotly_spec(item, rows):
         "<b>%{y}</b> (%{customdata[3]})<br>"
         "Value: %{customdata[0]}<br>"
         "Comparison: %{customdata[1]}<br>"
-        "Year: %{customdata[2]}<extra></extra>"
+        "Year: %{customdata[2]}<br>"
+        "Reliability: %{customdata[4]}<extra></extra>"
     )
     fig = go.Figure(go.Bar(
         orientation="h",
@@ -601,7 +649,7 @@ def _figure_html(item, standalone):
     )
     legend = "" if _is_suppressed(item) else _legend_html(rows)
     described = f' aria-describedby="{_esc(table_id)}"'
-    hidden = _is_suppressed(item) or not any(row["value"] is not None for row in rows)
+    hidden = _is_suppressed(item) or not rows or rows[0]["value"] is None
     if hidden:
         plot = (
             f'<div class="cha-plot" id="{_esc(chart_id)}" role="group" tabindex="0" '
@@ -658,6 +706,7 @@ def _stat_card(item, kicker, href):
         f'<p class="cha-stat-kicker">{_esc(kicker)}{year_html}</p>'
         f'<p class="cha-stat-value"><span class="cha-stat-num">{value_html}</span>{unit_html}</p>'
         f'<p class="cha-stat-name">{_esc(item.get("indicator_name") or "")}</p>'
+        f'<p class="cha-stat-rating">{_reliability_html(item)}</p>'
         f'<p class="cha-stat-delta">{_esc(sentence)}</p>'
         f'<p class="cha-stat-place">{_esc(item.get("geography") or "")}</p>'
     )
@@ -669,9 +718,14 @@ def _stat_card(item, kicker, href):
 def stat_row(data, href="", limit=3):
     """Big-number cards for the first indicators in a chapter."""
     picked = []
+    seen = set()
     for item in data:
         if len(picked) >= limit:
             break
+        name = str(item.get("indicator_name") or "")
+        if name in seen:
+            continue
+        seen.add(name)
         picked.append(item)
     if not picked:
         return ""
@@ -679,28 +733,60 @@ def stat_row(data, href="", limit=3):
     return f'<div class="cha-stats">{cards}</div>'
 
 
+def _indicator_groups(data):
+    """One group per indicator name, in file order. Figure is preferred for display."""
+    groups = []
+    index = {}
+    for item in data:
+        name = str(item.get("indicator_name") or "")
+        if name not in index:
+            index[name] = len(groups)
+            groups.append([])
+        groups[index[name]].append(item)
+    return groups
+
+
 def render_chapter(chapter, href=""):
-    """Every indicator in a chapter, in file order. Empty when Athena wrote no rows."""
+    """Every indicator in a chapter, in file order. Empty when Athena wrote no rows.
+
+    Each indicator is stored as a table and a figure. The figure already
+    includes the data table, so the page shows the figure once.
+    """
     data = load(chapter)
     if not data:
         return _empty_note()
     parts = [stat_row(data, href=href or f"{chapter}.html", limit=3)]
-    for item in data:
+    current_sub = None
+    for items in _indicator_groups(data):
+        sub = next((_blank_reason(item.get("subsection")) for item in items if _blank_reason(item.get("subsection"))), "")
+        if sub and sub != current_sub:
+            parts.append(f'<h2 class="cha-subsection">{_esc(sub)}</h2>')
+            current_sub = sub
+        figure = next((item for item in items if item.get("type") == "figure"), None)
+        table_row = next((item for item in items if item.get("type") == "table"), None)
+        item = figure or table_row or items[0]
         name = str(item.get("indicator_name") or "Indicator")
-        kind = item.get("type")
+        kind = item.get("type") or "figure"
         anchor = _esc(f'{chapter}-{kind}-{item.get("number")}')
-        if kind == "figure":
-            body = _figure_html(item, standalone=True)
+        if figure is not None:
+            body = _figure_html(figure, standalone=True)
         else:
             body = _table_html(item, standalone=True)
+        heading = "h3" if sub else "h2"
         readout = _esc(_difference_sentence(item))
         parts.append(
             f'<section class="cha-indicator" id="{anchor}">'
-            f"<h2>{_esc(name)}</h2>"
+            f"<{heading}>{_esc(name)}</{heading}>"
             f'<p class="cha-readout">{readout}</p>'
             f"{body}</section>"
         )
     return "\n".join(parts)
+
+
+def reliability_note():
+    """Methods note for the data-sources chapter. Thresholds come from county config."""
+    paragraphs = "".join(f"<p>{_esc(text)}</p>" for text in reliability.methods_paragraphs(_config()))
+    return f'<section class="cha-methods" aria-label="Reliability rules">{paragraphs}</section>'
 
 
 def _fmt_date(value):
@@ -817,7 +903,7 @@ def render_home():
   <ul class="cha-howto">
     <li><span class="cha-swatch cha-swatch-solid" aria-hidden="true"></span><span><strong>Solid bars</strong> are this county. <strong>Striped bars</strong> are the comparison, usually the state. The name is written on the chart and in the table, not only by color. Point at a bar to see the value, the comparison, and the year.</span></li>
     <li><span class="cha-howto-mark" aria-hidden="true">vs</span><span><strong>Higher and lower</strong> mean this county's number is larger or smaller than the comparison. They are not a grade.</span></li>
-    <li><span class="cha-howto-mark" aria-hidden="true">*</span><span><strong>Suppressed</strong> means the count is too small to show, which protects privacy. It is not zero.</span></li>
+    <li><span class="cha-howto-mark" aria-hidden="true">*</span><span><strong>Reliability</strong> is Reportable, Caution, Suppress, or Not assessed. The word is written on the table. Suppress is not plotted, and it is not zero. The rules are in Data sources.</span></li>
   </ul>
 </section>
 <nav class="cha-toc" aria-label="Chapters">

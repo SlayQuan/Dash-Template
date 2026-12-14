@@ -7,7 +7,12 @@ fetch_from_athena.py — build data/json/ from Athena instead of the Excel file.
 
 Reads only the view cha.indicators_public, only for this site's client_id, runs
 convert.py's checks and writes the same data/json/<chapter>.json files that
-convert.py writes. Chapters and render_helpers.py don't change.
+convert.py writes.
+
+Chapters stored on the view come from keyword rules. This script overrides
+them with data/indicator-chapter-map.csv. An indicator that is not in the
+lookup keeps the keyword chapter. Each row also gets a reliability rating
+(Reportable, Caution, Suppress, or Not assessed) from county-config.yml.
 
 Rows whose value the view hid (small counts) arrive with value null and
 "suppressed": true; render_helpers.py shows them as suppressed.
@@ -24,17 +29,49 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chapter_map  # noqa: E402
 import convert  # noqa: E402
 import pipeline_config  # noqa: E402
+import reliability  # noqa: E402
 
-QUERY = """
-SELECT indicator_name, chapter, type, number, source, year, geography, value,
-       comparison_value, comparison_label, unit, notes, caption, alt_text,
-       suppressed, dataset, loaded_at
-FROM cha.indicators_public
-WHERE client = ?
-ORDER BY chapter, type, number
-"""
+BASE_COLUMNS = [
+    "indicator_name", "chapter", "type", "number", "source", "year", "geography",
+    "value", "comparison_value", "comparison_label", "unit", "notes", "caption",
+    "alt_text", "suppressed", "dataset", "loaded_at",
+]
+# Present only after the public view is rebuilt to pass them through.
+# Names are an allow-list: they are never taken from the query result.
+OPTIONAL_COLUMNS = [
+    "numerator", "events", "topic_area",
+    "se", "standard_error", "std_error", "standard_error_value",
+    "ci_lower", "ci_upper", "ci_low", "ci_high",
+    "lower_ci", "upper_ci", "lower_95", "upper_95",
+    "ci_95_lower", "ci_95_upper", "lci", "uci",
+]
+
+
+def _query(columns):
+    chosen = ", ".join(columns)
+    return (
+        f"SELECT {chosen} FROM cha.indicators_public "
+        "WHERE client = ? ORDER BY chapter, type, number"
+    )
+
+
+def _view_columns(cfg, wr):
+    """Column names on cha.indicators_public, lowercased. Empty if the listing fails."""
+    try:
+        listed = wr.athena.read_sql_query(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema = 'cha' AND table_name = 'indicators_public'",
+            database="cha",
+            workgroup=cfg["athena_workgroup"],
+            ctas_approach=False,
+        )
+    except Exception as exc:
+        print(f"Could not list view columns ({exc}). Using the standard column list.")
+        return set()
+    return {str(name).strip().lower() for name in listed["column_name"].tolist()}
 
 
 def read_athena(cfg):
@@ -42,14 +79,35 @@ def read_athena(cfg):
     import boto3
 
     boto3.setup_default_session(region_name=cfg["aws_region"])
+    available = _view_columns(cfg, wr)
+    columns = list(BASE_COLUMNS)
+    if available:
+        columns += [name for name in OPTIONAL_COLUMNS if name in available and name not in columns]
     return wr.athena.read_sql_query(
-        QUERY,
+        _query(columns),
         database="cha",
         workgroup=cfg["athena_workgroup"],
         params=[cfg["client_id"]],
         paramstyle="qmark",
         ctas_approach=False,
     )
+
+
+def _county_config():
+    import yaml
+    path = pipeline_config.CONFIG
+    if not path.exists():
+        return {}
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def place_and_rate(rows):
+    """Override keyword chapters, then rate each estimate."""
+    config = _county_config()
+    records = chapter_map.assign_rows(rows.to_dict("records"))
+    for record in records:
+        reliability.apply_to_row(record, config)
+    return pd.DataFrame(records)
 
 
 def tidy(rows):
@@ -92,6 +150,10 @@ def main():
         convert.fail(f"Athena returned no rows for client={cfg['client_id']}. Nothing was built. "
                      "Check pipeline.client_id and that the data was loaded.")
     rows = tidy(rows)
+    try:
+        rows = place_and_rate(rows)
+    except (FileNotFoundError, ValueError) as exc:
+        convert.fail(str(exc))
 
     copy = Path("data/athena/indicators_public.csv")
     copy.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +167,11 @@ def main():
             print("  •", p.replace("Row ", "Result row "))
         convert.fail(f"{len(problems)} issue(s) in the published rows. Nothing was built.")
 
-    written = convert.write_chapter_json(rows, out_dir, extra_cols=["suppressed"])
+    written = convert.write_chapter_json(
+        rows,
+        out_dir,
+        extra_cols=["suppressed", "subsection", "reliability", "reliability_reason"],
+    )
     print(f"\n✅  Done. Wrote {written} chapter file(s) to {out_dir}")
 
 

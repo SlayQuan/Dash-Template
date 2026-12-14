@@ -42,6 +42,9 @@ SELECT
   caption,
   alt_text,
   COALESCE(numerator IS NOT NULL AND numerator < 10, false) AS suppressed,              -- PLACEHOLDER 10
+  -- Counts under 10 stay off this view. Larger numerators let the site flag
+  -- unstable rates (county-config.yml reliability.unstable_events).
+  CASE WHEN numerator IS NOT NULL AND numerator < 10 THEN NULL ELSE numerator END AS numerator,  -- PLACEHOLDER 10
   loaded_at,
   client,
   dataset

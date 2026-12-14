@@ -1,0 +1,191 @@
+"""
+chapter_map.py — put each indicator in the chapter the lookup names.
+
+The Athena load still stores a keyword chapter (mortality/death in the title,
+then topic area). See the CASE in pipeline/sql/05_indicators_from_reference.sql.
+That chapter is a fallback. fetch_from_athena.py overrides it with
+data/indicator-chapter-map.csv before the site is written.
+
+Rows in the lookup with needs_review=yes were placed by a keyword match that
+could not be confirmed, or by a judgment call (an alternate chapter, a generic
+title, or no CHA section citation). Those rows are still used. The flag is for
+data-quality review, and it is not shown on the site.
+"""
+
+import csv
+import re
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MAP_PATH = ROOT / "data" / "indicator-chapter-map.csv"
+
+_CHAPTER_SLUG = re.compile(r"^\d{2}-[a-z0-9-]+$")
+_MORTALITY = re.compile(r"mortality|death", re.IGNORECASE)
+_BEHAVIOR_TOPIC = re.compile(r"Tobacco and Alcohol|Obesity|Oral Health")
+
+
+def normalize_title(value):
+    return " ".join(str(value or "").replace("\u00a0", " ").split())
+
+
+def keyword_chapter(indicator_name, topic_area="", current=""):
+    """Same rules as the Athena load. Used only when the lookup has no row.
+
+    Without a topic area, a title that does not mention mortality or death
+    keeps `current`, which is the chapter the load already stored.
+    """
+    name = str(indicator_name or "")
+    topic = str(topic_area or "").strip()
+    if _MORTALITY.search(name):
+        return "06-mortality"
+    if topic == "Health Status and Social Determinants of Health":
+        return "07-sdoh"
+    if topic and _BEHAVIOR_TOPIC.search(topic):
+        return "09-health-behaviors"
+    if topic:
+        return "08-leading-health-issues"
+    stored = str(current or "").strip()
+    return stored or "08-leading-health-issues"
+
+
+def _blank(value):
+    text = str(value or "").strip()
+    return text == "" or text.lower() in {"nan", "none"}
+
+
+def _needs_review(value):
+    return str(value or "").strip().lower() in {"yes", "y", "true", "1"}
+
+
+def _secondary_chapter(also_cite):
+    """A real chapter slug in also_cite_in is a second placement.
+
+    Values that start with 'alt:' are an alternate someone should review,
+    not a second copy on the site.
+    """
+    text = str(also_cite or "").strip()
+    if not text or text.lower().startswith("alt:"):
+        return ""
+    slug = text.split()[0].strip()
+    if _CHAPTER_SLUG.match(slug):
+        return slug
+    return ""
+
+
+def load_lookup(path=MAP_PATH):
+    """Title -> placement. Duplicate titles in the file must share a chapter."""
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"Missing indicator chapter lookup at {path}")
+    exact = {}
+    folded = {}
+    with path.open(newline="", encoding="utf-8") as handle:
+        for index, row in enumerate(csv.DictReader(handle)):
+            title = normalize_title(row.get("indicator_title"))
+            if not title:
+                continue
+            chapter = str(row.get("chapter") or "").strip()
+            if not chapter:
+                raise ValueError(f"{path}: '{title}' has no chapter")
+            placement = {
+                "chapter": chapter,
+                "subsection": str(row.get("subsection") or "").strip(),
+                "also_cite_in": str(row.get("also_cite_in") or "").strip(),
+                "secondary": _secondary_chapter(row.get("also_cite_in")),
+                "needs_review": _needs_review(row.get("needs_review")),
+                "review_reason": str(row.get("review_reason") or "").strip(),
+                "order": index,
+            }
+            key = title.casefold()
+            previous = folded.get(key)
+            if previous and previous["chapter"] != chapter:
+                raise ValueError(f"{path}: '{title}' maps to more than one chapter")
+            if previous:
+                continue
+            exact[title] = placement
+            folded[key] = placement
+    if not exact:
+        raise ValueError(f"{path} has no indicator rows")
+    return exact, folded
+
+
+def _lookup(exact, folded, title):
+    found = exact.get(title)
+    if found:
+        return found
+    return folded.get(title.casefold())
+
+
+def _clean_copy(row):
+    out = {}
+    for key, value in row.items():
+        if isinstance(value, str) and value.strip().lower() in {"nan", "none"}:
+            out[key] = ""
+        else:
+            out[key] = value
+    return out
+
+
+def assign_rows(rows, path=MAP_PATH):
+    """Return rows with chapters from the lookup, keyword chapter otherwise.
+
+    An also_cite_in chapter slug copies the indicator into that chapter as
+    well (leading-cause deaths stay with their disease and are also listed
+    under mortality). Copies follow the chapter's own rows.
+    Table and figure numbers are reassigned from 1 inside each chapter so
+    two indicators cannot share a number after they move.
+    """
+    exact, folded = load_lookup(path)
+    prepared = []
+    for row in rows:
+        item = _clean_copy(row)
+        title = normalize_title(item.get("indicator_name") or item.get("indicator_title"))
+        item["indicator_name"] = title or item.get("indicator_name")
+        found = _lookup(exact, folded, title) if title else None
+        if found:
+            item["chapter"] = found["chapter"]
+            item["subsection"] = found["subsection"]
+            item["_order"] = found["order"]
+            item["_cite_rank"] = 0
+            prepared.append(item)
+            if found["secondary"] and found["secondary"] != found["chapter"]:
+                copy = dict(item)
+                copy["chapter"] = found["secondary"]
+                note = found["also_cite_in"]
+                if "leading-cause" in note.lower():
+                    copy["subsection"] = "Leading causes of death"
+                copy["_order"] = found["order"]
+                copy["_cite_rank"] = 1
+                prepared.append(copy)
+        else:
+            item["chapter"] = keyword_chapter(
+                title,
+                item.get("topic_area") or "",
+                item.get("chapter") or "",
+            )
+            if _blank(item.get("subsection")):
+                item["subsection"] = ""
+            item["_order"] = 10**9
+            item["_cite_rank"] = 0
+            prepared.append(item)
+
+    prepared.sort(key=lambda item: (
+        str(item.get("chapter") or ""),
+        int(item.get("_cite_rank") or 0),
+        int(item.get("_order") or 0),
+        str(item.get("indicator_name") or "").casefold(),
+        0 if str(item.get("type") or "").strip().lower() == "figure" else 1,
+    ))
+
+    counters = defaultdict(int)
+    output = []
+    for item in prepared:
+        kind = str(item.get("type") or "").strip().lower()
+        item["type"] = kind
+        counters[(item["chapter"], kind)] += 1
+        item["number"] = counters[(item["chapter"], kind)]
+        item.pop("_order", None)
+        item.pop("_cite_rank", None)
+        output.append(item)
+    return output

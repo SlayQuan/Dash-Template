@@ -7,7 +7,7 @@ Each table and chart names its source and year underneath the numbers. A row is 
 
 **Higher** and **lower** mean this county's number is larger or smaller than the comparison. They are not a grade. A death rate that is higher is a different kind of finding from a graduation rate that is higher, and the report does not color either one red or green.
 
-**Suppressed** means the count is too small to show. That protects privacy. A suppressed cell is not a zero.
+**Reliability** sits on the county estimate in every table. The label is Reportable, Caution, Suppress, or Not assessed. Color repeats the word. It does not replace it.
 
 **No comparison reported** means the data file left the comparison blank. The chart shows the county alone instead of inventing a benchmark.
 
@@ -15,6 +15,7 @@ Each table and chart names its source and year underneath the numbers. A row is 
 #| echo: false
 #| output: asis
 import sys; sys.path.append("../scripts")
-from render_helpers import render_chapter
+from render_helpers import reliability_note, render_chapter
+print(reliability_note())
 print(render_chapter("02-data-sources"))
 ```
