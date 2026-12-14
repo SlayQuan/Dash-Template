@@ -1,0 +1,77 @@
+# Load CDC PLACES, County Health Rankings, and ACS into this client's
+# cha.indicators partitions, then apply the Athena DDL in pipeline/sql/.
+#
+# The region is the repository variable AWS_REGION. Set it to the same value
+# as pipeline.aws_region in county-config.yml. This file does not name a region.
+#
+# Optional secret CENSUS_API_KEY: the Census data API asks for a key.
+# The workflow uses environment github-pages so the existing OIDC trust matches.
+# It does not deploy GitHub Pages and it does not share the publish job's
+# concurrency group.
+
+name: Load public sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: Which sources to load
+        default: all
+        type: choice
+        options:
+          - all
+          - places
+          - chr
+          - acs
+  schedule:
+    - cron: "0 16 8 * *"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  load:
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyarrow boto3
+
+      - name: Require the AWS region variable
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          if [ -z "${AWS_REGION}" ]; then
+            echo "Set the Actions variable AWS_REGION to the same value as pipeline.aws_region in county-config.yml."
+            exit 1
+          fi
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Load public sources and apply Athena DDL
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          REQUESTED: ${{ github.event.inputs.sources }}
+        run: |
+          sources="${REQUESTED}"
+          if [ -z "${sources}" ] || [ "${sources}" = "all" ]; then
+            sources="places,chr,acs"
+          fi
+          python -m pipeline.loaders.run --upload --sources "${sources}"

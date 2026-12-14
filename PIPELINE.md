@@ -16,7 +16,7 @@ Orange County is the first client. `county-config.yml` is already set:
 | `pipeline.client_id` | `orange-county-ny` |
 | `pipeline.bucket` | `dq-cha-data-2026` |
 | `pipeline.athena_workgroup` | `cha-orange-county-ny` |
-| `pipeline.aws_region` | `us-east-1` |
+| `pipeline.aws_region` | `us-east-2` (this account's Free plan is locked to Ohio) |
 | AWS account | `013845942397` |
 
 Athena (already created, do not recreate for this client):
@@ -46,7 +46,7 @@ The chat widget is not included. `includes/chat.html` stays in the repo. Uncomme
 | Variable | Value |
 |---|---|
 | `AWS_ROLE_ARN` | `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny` |
-| `AWS_REGION` | `us-east-1` |
+| `AWS_REGION` | the same value as `pipeline.aws_region` (`us-east-2` for this account) |
 
 Pages source must be GitHub Actions (Phase 2.4). The workflow always fetches from Athena. `DATA_SOURCE` is no longer a switch.
 
@@ -54,9 +54,9 @@ Pages source must be GitHub Actions (Phase 2.4). The workflow always fetches fro
 
 The site stays county-agnostic. Titles, the department header, and the author come from `county-config.yml`. Captions and alt text come from the data rows. Chapter pages must not hard-code a county name. To point this repo at another NYS county:
 
-1. **Config.** In `county-config.yml` set `title`, `author`, `county.name`, `county.state`, `department.name`, and `department.short`. Set `pipeline.client_id` to a slug of lowercase letters, numbers, and dashes (for example `erie-county-ny`). Set `pipeline.athena_workgroup` to `cha-<client_id>`. Leave `pipeline.bucket` as `dq-cha-data-2026` and `pipeline.aws_region` as `us-east-1` while the data stays in this account.
+1. **Config.** In `county-config.yml` set `title`, `author`, `county.name`, `county.state`, `department.name`, and `department.short`. Set `county.fips` (and `state_fips` / `county_fips` if you set them) and `county.comparison_label`. Set `pipeline.client_id` to a slug of lowercase letters, numbers, and dashes (for example `erie-county-ny`). Set `pipeline.athena_workgroup` to `cha-<client_id>`. Leave `pipeline.bucket` as `dq-cha-data-2026` and `pipeline.aws_region` as the account's region (`us-east-2` for this account) while the data stays in this account.
 
-2. **Athena workgroup.** In us-east-1, create workgroup `cha-<client_id>`. Query result location `s3://dq-cha-data-2026/athena-results/<client_id>/`, with **Override client-side settings** on. Orange County's workgroup already exists; do not create it again.
+2. **Athena workgroup.** In the region from `pipeline.aws_region`, create workgroup `cha-<client_id>`. Query result location `s3://dq-cha-data-2026/athena-results/<client_id>/`, with **Override client-side settings** on. Orange County's workgroup already exists; do not create it again.
 
 3. **IAM role.** `pipeline/iam/build-role-policy.json` allows one workgroup and one `client=<client_id>` prefix. Create `cha-github-build-<client_id>` with that policy and `pipeline/iam/github-oidc-trust-policy.json`. For a site that stays in this repo, the trust subjects are:
    - `repo:SlayQuan/Dash-Template:environment:github-pages`
@@ -65,7 +65,7 @@ The site stays county-agnostic. Titles, the department header, and the author co
 
 4. **Load the indicators.** Open `pipeline/sql/05_indicators_from_reference.sql`. Set `county_name` to the `geographic_area` value in `cha_raw.reference` (Orange County is `Orange County`, not `Orange`) and `client_id` to the slug from step 1. Run it in the new workgroup, database `cha`. It writes `dataset=reference` into `cha.indicators` (latest non-null year, New York State comparison for that same year, chapter mapping and table/figure numbers as in the file). The view `cha.indicators_public` is once per account and already exists. Before running it again for the same client, delete `s3://dq-cha-data-2026/curated/indicators/client=<client_id>/dataset=reference/` so old indicator numbers do not linger.
 
-5. **Repository variables.** Set `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-<client_id>` and `AWS_REGION` = `us-east-1`. The build always reads Athena.
+5. **Repository variables.** Set `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-<client_id>` and `AWS_REGION` to the same value as `pipeline.aws_region`. The build always reads Athena.
 
 6. **Build.** Push to `main`, or Actions → Publish site → Run workflow. Chapters 07–09 can have rows while their `.qmd` files are still stubs; the render does not fail on unused JSON. Leave the chat include commented out until that county's chat Lambda exists.
 
@@ -74,8 +74,39 @@ The site stays county-agnostic. Titles, the department header, and the author co
 ```
 Excel template ──load_to_athena.py──┐
 CSV drop in S3 ──csv_loader Lambda──┼──> cha.indicators ──> cha.indicators_public (view) ──┬──> fetch_from_athena.py ──> data/json/ ──> site
-Census API ─────acs_loader Lambda───┘     (one table, every client)   (newest row wins,    └──> chat Lambda ──> chat box
+Public sources ─Load public sources─┘     (one table, every client)   (newest row wins,    └──> chat Lambda ──> chat box
                                                                         small counts hidden)
+```
+
+## Public sources (CDC PLACES, County Health Rankings, ACS)
+
+`python -m pipeline.loaders.run` reads the county from `county-config.yml` (`county.fips`, `county.comparison_label`) and the region from `pipeline.aws_region` (or `AWS_REGION` when that variable is set). It does not name a region in code.
+
+- **CDC PLACES** county model-based estimates, age-adjusted when that type is published, with the 95% interval from PLACES. A state comparison is the BRFSS direct estimate for the same year when the question lines up. PLACES does not publish a numerator, so the badge uses the interval.
+- **County Health Rankings** uses the latest national analytic CSV linked from the rankings documentation page (not the trends file and not the supplemental file). Proportions become percents. Provider ratios become a rate per 100,000. A numerator and an interval are kept when the file has them.
+- **ACS 5-year** is the newest vintage whose metadata exists. Census margins of error are 90% margins. Stored standard error is that margin divided by 1.645, and the stored interval is the 95% interval. Data queries currently require a key. Set the repository secret `CENSUS_API_KEY` (a free key from the Census key signup). The loader does not print the key.
+
+Each indicator is a table row and a figure row. Numbers start at 11000 (PLACES), 21000 (County Health Rankings), and 31000 (ACS) so they do not replace the reference load's numbers. New titles are appended to `data/indicator-chapter-map.csv` with `needs_review` set to yes. The workflow does not edit that file.
+
+Partitions, under `s3://<bucket>/curated/indicators/client=<client_id>/`:
+
+| Dataset | Source |
+|---|---|
+| `cdc-places` | CDC PLACES |
+| `county-health-rankings` | County Health Rankings & Roadmaps |
+| `acs` | American Community Survey 5-year |
+
+The workflow **Load public sources** (`.github/workflows/load-public-sources.yml`) runs on the 8th of each month and on demand. It uses environment `github-pages`, assumes `vars.AWS_ROLE_ARN`, and sets the region from `vars.AWS_REGION`. After the Parquet upload it applies `pipeline/sql/06_add_reliability_columns.sql` (only columns that are missing), `pipeline/sql/02_create_indicators_public_view.sql`, and `pipeline/sql/07_register_public_source_partitions.sql`. Nobody has to paste those statements into the Athena console.
+
+The build role's read policy does not allow those writes. Add `pipeline/iam/public-loader-policy.json` as a second inline policy on `cha-github-build-<client_id>` if the first run is denied. It writes only the three dataset prefixes, updates `cha.indicators` (add columns and partitions), and creates or replaces `cha.indicators_public`. It does not delete `cha.indicators`. Fill `<AWS_REGION>` from `pipeline.aws_region`, and the other placeholders the same way as `pipeline/iam/build-role-policy.json`.
+
+`pipeline/lambdas/acs_loader` still writes `dataset=acs`, two variables, and no margin of error. If that schedule is still enabled it replaces the full ACS file. Disable it once this workflow is in use. The Lambda code stays in the repo.
+
+A local check writes Parquet under `data/athena/public/` and does not call AWS:
+
+```bash
+python -m pipeline.loaders.run --dry-run
+python -m pipeline.loaders.run --dry-run --update-map
 ```
 
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
@@ -91,10 +122,10 @@ Each is marked `PLACEHOLDER` (or `YOUR-...`) wherever it shows up.
    - **One account (yours) for every client** is simpler to run. Each site and chat can only read its own client's rows (the IAM files are scoped to one client), but you hold every client's data and pay every bill.
    Either way, check each client's data use agreement before loading anything that isn't already public.
 2. **This repo is public.** Anyone can read and copy the template right now. If it's the product you sell, you may want it private. GitHub Pages from a private repo needs a paid GitHub plan, or each client site can live in its own repo.
-3. **Suppression threshold.** `cha.indicators_public` hides a value when its `numerator` is under **10**. That's a placeholder, not a decision. Set it from the data use agreement in `pipeline/sql/02_create_indicators_public_view.sql` (four places). Rows with no numerator are never hidden. One threshold applies to every client in an AWS account.
+3. **Suppression threshold.** `cha.indicators_public` hides a value when its `numerator` is under **10**. That's a placeholder, not a decision. Set it from the data use agreement in `pipeline/sql/02_create_indicators_public_view.sql` (every `numerator < 10` test, including the standard error and the interval, and the "fewer than 10" note). Rows with no numerator are never hidden. One threshold applies to every client in an AWS account.
 4. **AI use of the data.** Confirm each client allows their published numbers to be sent to an AI model. Claude runs inside AWS (Amazon Bedrock), and the chat only ever reads `cha.indicators_public` for that one client.
 5. **Chat question logs.** The chat writes each question to CloudWatch Logs (`LOG_QUESTIONS=true`). Decide how long to keep them (step 3.4 sets 30 days) or turn them off.
-6. **Region.** Everything assumes `us-east-1`, where Claude on Bedrock runs.
+6. **Region.** Data resources use `pipeline.aws_region`. For this account that is `us-east-2` (Ohio): the account is on the Free plan and is locked there. The Actions variable `AWS_REGION` must match. Workflows read that variable and do not name a region. The chat Lambda uses the region it is deployed in (`AWS_REGION` on the function). Bedrock model access is separate from the data region.
 
 ## What's where
 
@@ -111,8 +142,12 @@ requirements.txt
 pipeline/sql/                     table check, the public view, spot check, raw-CSV example,
                                   reference file → cha.indicators (any NYS county)
 pipeline/iam/                     policies: GitHub build role, loader Lambdas, chat Lambda
+pipeline/loaders/                 CDC PLACES, County Health Rankings, and ACS
+.github/workflows/load-public-sources.yml
+                                  writes those partitions and applies the Athena DDL
 pipeline/lambdas/csv_loader/      CSV drops in S3
-pipeline/lambdas/acs_loader/      Census ACS numbers
+pipeline/lambdas/acs_loader/      older two-variable Census load; do not leave it scheduled
+                                  once Load public sources writes dataset=acs
 pipeline/lambdas/chat/            the chat assistant
 pipeline/csv-template/            example CSV and mapping file
 ```
@@ -126,7 +161,7 @@ In this repo the Orange County values above already replace `example-client`, th
 | `example-client` | `county-config.yml` → `pipeline.client_id` | A short id for the client: lowercase letters, numbers, dashes |
 | `YOUR-BUCKET-NAME` / `<BUCKET>` | `county-config.yml`, `pipeline/iam/*.json`, Lambda settings | Your bucket name (S3 names are global, so pick a unique one) |
 | `<AWS_ACCOUNT_ID>` | `pipeline/iam/*.json` | The 12-digit account ID |
-| `<AWS_REGION>` | `pipeline/iam/*.json` | `us-east-1`, or your region |
+| `<AWS_REGION>` | `pipeline/iam/*.json` | The value of `pipeline.aws_region` |
 | `<CLIENT_ID>` | `pipeline/iam/*.json`, `pipeline/sql/*.sql` | Same as `pipeline.client_id` |
 | `<ATHENA_WORKGROUP>` | `pipeline/iam/*.json` | `cha-<client_id>` |
 | `<GITHUB_ORG>/<REPO>` | `pipeline/iam/github-oidc-trust-policy.json` | The client site's repo, e.g. `SlayQuan/example-county-cha` |
@@ -153,12 +188,12 @@ If you're signed in as the account's root user (the email you signed up with), d
 - Bookmark the **AWS access portal URL** from the dashboard. Sign in there from now on, not as root.
 *Done looks like:* the portal shows the account with an AdministratorAccess link.
 
-**0.4 Pick the region** in the console's top bar: **US East (N. Virginia) us-east-1**. Keep it for every step.
+**0.4 Pick the region** in the console's top bar: the region in `pipeline.aws_region`. For this account that is **US East (Ohio) us-east-2**. Keep it for every data step. The console login you usually use may be a different AWS account; the role and the bucket are in account `013845942397`.
 
 **0.5 AWS CLI on your computer** (Phase 1 runs a script locally):
 ```bash
 # install: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
-aws configure sso          # paste the portal URL, region us-east-1, AdministratorAccess, profile name cha
+aws configure sso          # paste the portal URL, the region in pipeline.aws_region, AdministratorAccess, profile name cha
 aws sts get-caller-identity --profile cha
 ```
 *Done looks like:* the last command prints the account ID.
@@ -169,7 +204,7 @@ aws sts get-caller-identity --profile cha
 
 Steps marked **(once per account)** are skipped for the second client in the same account.
 
-**1.1 Create the bucket (once per account).** S3 > Create bucket > your name, region us-east-1. Keep **Block all public access** on and default encryption on. Create folders `raw/`, `curated/`, `athena-results/`.
+**1.1 Create the bucket (once per account).** S3 > Create bucket > your name, region from `pipeline.aws_region` (`us-east-2` for this account). Keep **Block all public access** on and default encryption on. Create folders `raw/`, `curated/`, `athena-results/`.
 
 **1.2 Create the databases (once per account).** Search "Glue" > Data Catalog > Databases > Add database: `cha`. Add a second one: `cha_raw` (for big CSVs that aren't one row per table or figure).
 
@@ -220,15 +255,7 @@ python pipeline/lambdas/csv_loader/lambda_function.py --local my_file.csv       
 ```
 *Done looks like:* after an upload, the function's CloudWatch log ends with `"loaded"` and the table it went to.
 
-**1.10 Census numbers (optional, per client).**
-- Lambda > Create function > `cha-acs-loader`, Python 3.12, role `cha-loader-role`. Paste `pipeline/lambdas/acs_loader/lambda_function.py`, add the **AWSSDKPandas-Python312** layer, memory 1024 MB, timeout 2 minutes, environment variable `BUCKET`. (Once per account.)
-- Per client: EventBridge > Schedules > Create schedule > every 30 days > target the Lambda, with this input:
-  ```json
-  {"client_id": "<client_id>", "county_fips": "071", "state_fips": "36", "acs_year": "2023"}
-  ```
-- Each Census variable becomes one table (county value vs. state value), numbered from 101 so it doesn't clash with hand-numbered ones. By default: total population in `05-demographics` and median household income in `07-sdoh`. Add `"tables": {...}` to the input to choose others (see `DEFAULT_TABLES` in the code).
-- To show one on the site, add `table(data, number=101)` to that chapter.
-*Done looks like:* a test run with the same input prints `loaded_rows: 2`.
+**1.10 Public sources (CDC PLACES, County Health Rankings, ACS).** Use Actions → Load public sources → Run workflow. It writes the three partitions and applies the DDL. See "Public sources" above. The older `cha-acs-loader` Lambda loads two Census variables into `dataset=acs` and would replace that file. Leave its schedule disabled once the workflow is in use.
 
 ---
 
@@ -247,9 +274,9 @@ quarto preview
 
 **2.4 Repo settings.** In the client site's GitHub repo:
 - Settings > Pages > Build and deployment > Source: **GitHub Actions**. (This replaces `quarto publish gh-pages`.)
-- Settings > Secrets and variables > Actions > Variables: `AWS_ROLE_ARN` = the build role's ARN, `AWS_REGION` = `us-east-1`.
+- Settings > Secrets and variables > Actions > Variables: `AWS_ROLE_ARN` = the build role's ARN, `AWS_REGION` = the value of `pipeline.aws_region`.
 
-For this repo those variables are `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny` and `AWS_REGION` = `us-east-1`. See "This repository: Orange County, NY" above. They are not set by a commit; someone with repo admin has to save them under Actions variables.
+For this repo those variables are `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny` and `AWS_REGION` = `us-east-2` (the same value as `pipeline.aws_region`). See "This repository: Orange County, NY" above. They are not set by a commit; someone with repo admin has to save them under Actions variables.
 
 **2.5 Run it.** Push to main, or Actions tab > Publish site > Run workflow.
 *Done looks like:* a green run and the live site showing the client's numbers. It also runs every Monday, so new CSV and Census loads reach the site within a week.

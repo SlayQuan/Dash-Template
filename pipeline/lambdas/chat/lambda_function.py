@@ -36,7 +36,9 @@ from anthropic import AnthropicBedrockMantle, BetaFallbackState, BetaRefusalFall
 
 CLIENT = os.environ["CHA_CLIENT"]
 SITE_NAME = os.environ.get("SITE_NAME", "Community Health Assessment")
-REGION = os.environ.get("AWS_REGION", "us-east-1")          # set by Lambda itself
+REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+if not REGION:
+    raise RuntimeError("Set AWS_REGION. Lambda sets it from the function's region.")
 WORKGROUP = os.environ.get("ATHENA_WORKGROUP", f"cha-{CLIENT}")
 MODEL = os.environ.get("MODEL_ID", "anthropic.claude-opus-5-5")
 FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL_ID", "anthropic.claude-opus-4-8")

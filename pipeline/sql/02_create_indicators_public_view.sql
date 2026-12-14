@@ -8,11 +8,14 @@
 --
 -- ===================================================================================
 -- PLACEHOLDER: SUPPRESSION THRESHOLD = 10.
--- Not decided. Replace 10 in all four places below with the number your data use
--- agreement or the data owner sets, then re-run this whole statement.
--- It only applies to rows that have a numerator (the count behind a rate). Rows with
--- no numerator pass through unchanged. If clients in this account need different
--- thresholds, ask before changing this: it would need a per-client setting.
+-- Not decided. Every `numerator < 10` test below, and the "fewer than 10 events"
+-- note, is that threshold. Change them together. The Load public sources workflow
+-- runs this statement after it adds any missing columns. Rows with no numerator
+-- pass through unchanged, including their standard error and confidence interval.
+-- When a numerator is under the threshold, the value, the count, the standard
+-- error, and the interval are all removed so a small count cannot be read back
+-- from the interval. If clients in this account need different thresholds, ask
+-- before changing this: it would need a per-client setting.
 -- ===================================================================================
 
 CREATE OR REPLACE VIEW cha.indicators_public AS
@@ -45,6 +48,10 @@ SELECT
   -- Counts under 10 stay off this view. Larger numerators let the site flag
   -- unstable rates (county-config.yml reliability.unstable_events).
   CASE WHEN numerator IS NOT NULL AND numerator < 10 THEN NULL ELSE numerator END AS numerator,  -- PLACEHOLDER 10
+  CASE WHEN numerator IS NOT NULL AND numerator < 10 THEN NULL ELSE standard_error END AS standard_error,  -- PLACEHOLDER 10
+  CASE WHEN numerator IS NOT NULL AND numerator < 10 THEN NULL ELSE ci_lower END AS ci_lower,  -- PLACEHOLDER 10
+  CASE WHEN numerator IS NOT NULL AND numerator < 10 THEN NULL ELSE ci_upper END AS ci_upper,  -- PLACEHOLDER 10
+  source_url,
   loaded_at,
   client,
   dataset

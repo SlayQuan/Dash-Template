@@ -6,7 +6,7 @@
 #
 # Set:
 #   AWS_ROLE_ARN  arn:aws:iam::<AWS_ACCOUNT_ID>:role/cha-github-build-<client_id>   (PIPELINE.md 2.4)
-#   AWS_REGION    the client's region, e.g. us-east-1
+#   AWS_REGION    the same value as pipeline.aws_region in county-config.yml
 #
 # Before the first run: Settings > Pages > Build and deployment > Source: GitHub Actions.
 # (This replaces `quarto publish gh-pages`; use one or the other, not both.)
@@ -51,11 +51,20 @@ jobs:
           pip install -r requirements.txt
           pip install awswrangler==3.18.0
 
+      - name: Require the AWS region variable
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          if [ -z "${AWS_REGION}" ]; then
+            echo "Set the Actions variable AWS_REGION to the same value as pipeline.aws_region in county-config.yml."
+            exit 1
+          fi
+
       - name: Sign in to AWS (read-only build role)
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          aws-region: ${{ vars.AWS_REGION }}
 
       - name: Get the numbers from Athena
         run: python scripts/fetch_from_athena.py

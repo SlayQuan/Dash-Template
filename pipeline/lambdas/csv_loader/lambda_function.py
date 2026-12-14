@@ -50,11 +50,15 @@ CHUNK_ROWS = int(os.environ.get("CHUNK_ROWS", "200000"))
 
 # Same columns as scripts/load_to_athena.py (keep the two in step).
 REQUIRED = ["indicator_name", "chapter", "type", "number", "source", "year", "geography", "value"]
-OPTIONAL = ["comparison_value", "comparison_label", "unit", "notes", "caption", "alt_text", "numerator"]
+OPTIONAL = [
+    "comparison_value", "comparison_label", "unit", "notes", "caption", "alt_text",
+    "numerator", "standard_error", "ci_lower", "ci_upper", "source_url",
+]
 COLUMNS = REQUIRED + OPTIONAL + ["loaded_at"]
 ATHENA_TYPES = {c: "string" for c in COLUMNS}
 ATHENA_TYPES.update({"number": "int", "value": "double", "comparison_value": "double",
-                     "numerator": "double", "loaded_at": "timestamp"})
+                     "numerator": "double", "standard_error": "double", "ci_lower": "double",
+                     "ci_upper": "double", "loaded_at": "timestamp"})
 
 KEY_RE = re.compile(r"^raw/([a-z0-9][a-z0-9-]{1,39})/([A-Za-z0-9_-]{1,80})\.csv$")
 RESERVED = {"template", "acs"}
@@ -120,7 +124,7 @@ def standardize(df: pd.DataFrame, mapping: dict, where: str) -> pd.DataFrame:
     out = df.copy()
     out["type"] = df["type"].str.lower()
     out["number"] = number.astype("Int32")
-    for col in ("value", "comparison_value", "numerator"):
+    for col in ("value", "comparison_value", "numerator", "standard_error", "ci_lower", "ci_upper"):
         cleaned = df[col].str.replace(",", "", regex=False).str.replace("$", "", regex=False).str.rstrip("%")
         out[col] = pd.to_numeric(cleaned, errors="coerce").astype("float64")
 

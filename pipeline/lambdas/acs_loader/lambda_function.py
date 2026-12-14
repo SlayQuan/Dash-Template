@@ -19,8 +19,13 @@ Settings: from the schedule's input JSON first, then environment variables:
   acs_year        last year of the 5-year span, e.g. 2023 (ACS_YEAR)
   tables          which variables, and where each shows (ACS_TABLES, JSON).
                   Default: DEFAULT_TABLES below.
-  CENSUS_API_KEY  optional (environment only). Without a key the Census API allows
-                  a small number of calls a day, enough for a monthly schedule.
+  CENSUS_API_KEY  optional (environment only). Census data queries currently
+                  answer without a key with a Missing Key page. The GitHub
+                  workflow "Load public sources" is the full ACS load (margins
+                  of error, standard errors, and the demographic set). This
+                  Lambda writes dataset=acs and would replace that file with
+                  these two variables if its schedule is still enabled. Turn
+                  that schedule off once the workflow is in use.
 """
 
 from __future__ import annotations
@@ -48,10 +53,11 @@ DEFAULT_TABLES = {
 
 COLUMNS = ["indicator_name", "chapter", "type", "number", "source", "year", "geography", "value",
            "comparison_value", "comparison_label", "unit", "notes", "caption", "alt_text",
-           "numerator", "loaded_at"]
+           "numerator", "standard_error", "ci_lower", "ci_upper", "source_url", "loaded_at"]
 ATHENA_TYPES = {c: "string" for c in COLUMNS}
 ATHENA_TYPES.update({"number": "int", "value": "double", "comparison_value": "double",
-                     "numerator": "double", "loaded_at": "timestamp"})
+                     "numerator": "double", "standard_error": "double", "ci_lower": "double",
+                     "ci_upper": "double", "loaded_at": "timestamp"})
 
 
 def setting(event: dict, key: str, env: str, default=None):
@@ -109,11 +115,15 @@ def build_rows(client: str, year: int, tables: dict, county: dict, state: dict) 
             "caption": spec.get("caption") or f"{name}, {county_name} vs. {state_name}, {period}.",
             "alt_text": spec.get("alt_text") or f"{name} for {county_name} compared with {state_name}.",
             "numerator": None,
+            "standard_error": None,
+            "ci_lower": None,
+            "ci_upper": None,
+            "source_url": None,
             "loaded_at": now,
         })
     df = pd.DataFrame(rows, columns=COLUMNS)
     df["number"] = df["number"].astype("Int32")
-    for col in ("value", "comparison_value", "numerator"):
+    for col in ("value", "comparison_value", "numerator", "standard_error", "ci_lower", "ci_upper"):
         df[col] = df[col].astype("float64")
     df["client"] = client
     df["dataset"] = "acs"

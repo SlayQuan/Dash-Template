@@ -30,14 +30,17 @@ DATABASE = "cha"
 TABLE = "indicators"
 
 # The Athena table's columns, in order. Partition columns (client, dataset) come last.
-COLUMNS = convert.REQUIRED + convert.OPTIONAL + ["numerator", "loaded_at"]
+COLUMNS = convert.REQUIRED + convert.OPTIONAL + [
+    "numerator", "standard_error", "ci_lower", "ci_upper", "source_url", "loaded_at",
+]
 PARTITIONS = ["client", "dataset"]
 ATHENA_TYPES = {
     "indicator_name": "string", "chapter": "string", "type": "string", "number": "int",
     "source": "string", "year": "string", "geography": "string", "value": "double",
     "comparison_value": "double", "comparison_label": "string", "unit": "string",
     "notes": "string", "caption": "string", "alt_text": "string",
-    "numerator": "double", "loaded_at": "timestamp",
+    "numerator": "double", "standard_error": "double", "ci_lower": "double",
+    "ci_upper": "double", "source_url": "string", "loaded_at": "timestamp",
 }
 
 
@@ -50,7 +53,7 @@ def to_table(df, client, dataset):
     out["chapter"] = out["chapter"].astype(str).str.strip()
     out["number"] = pd.to_numeric(out["number"], errors="raise").astype("Int32")
     out["year"] = out["year"].map(lambda y: None if pd.isna(y) else (str(int(y)) if isinstance(y, float) and y.is_integer() else str(y)))
-    for col in ("value", "comparison_value", "numerator"):
+    for col in ("value", "comparison_value", "numerator", "standard_error", "ci_lower", "ci_upper"):
         out[col] = pd.to_numeric(out[col], errors="coerce").astype("float64")
     for col, kind in ATHENA_TYPES.items():
         if kind == "string" and col not in ("type", "chapter", "year"):
