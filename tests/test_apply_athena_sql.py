@@ -51,7 +51,34 @@ class ApplySqlTests(unittest.TestCase):
         self.assertLess(account, apply)
         self.assertLess(apply, fetch)
         region_lines = [line for line in text.splitlines() if "aws-region:" in line]
-        self.assertEqual(region_lines, ["          aws-region: ${{ vars.AWS_REGION }}"])
+        self.assertEqual(
+            region_lines,
+            ["          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}"],
+        )
+        apply_step = text[text.index("- name: Apply idempotent Athena SQL"):fetch]
+        self.assertIn("continue-on-error: true", apply_step)
+        self.assertIn("aws sts get-caller-identity --query Account --output text", apply_step)
+
+    def test_failed_apply_warns_and_does_not_stop(self):
+        cfg = {"aws_region": "us-east-1", "athena_workgroup": "cha-orange-county-ny"}
+        planned = apply_athena_sql.plan(ROOT / "pipeline" / "sql")
+
+        def denied(statement, loaded):
+            raise RuntimeError("not authorized to perform: glue:UpdateTable")
+
+        import io
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = apply_athena_sql.run_plan(cfg, planned, apply=denied)
+        text = buf.getvalue()
+        self.assertEqual(code, 0)
+        self.assertIn("::warning::", text)
+        self.assertIn("glue:CreateTable", text)
+        self.assertIn("glue:UpdateTable", text)
+        self.assertIn("existing view", text)
+        self.assertIn("Skipped 01_check_table.sql", text)
 
 
 if __name__ == "__main__":

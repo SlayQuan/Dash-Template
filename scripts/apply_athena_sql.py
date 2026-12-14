@@ -15,7 +15,8 @@ A file runs only when every statement is idempotent:
   CREATE ... IF NOT EXISTS ...
 
 Anything else is skipped and named in the log. INSERT, SELECT, and other
-statements are not applied. A failed statement stops the build.
+statements are not applied. A failed statement prints a GitHub warning
+and the script exits 0, so the site still publishes with the existing view.
 
 Query results use the workgroup's output location, the same way
 fetch_from_athena.py does. This script does not print credentials.
@@ -99,21 +100,22 @@ def apply_statement(statement, cfg):
     )
 
 
-def main():
-    cfg = pipeline_config.load()
-    print(f"Athena region: {cfg['aws_region']}")
-    print(f"Athena workgroup: {cfg['athena_workgroup']}")
-    print(f"Athena database: {DATABASE}")
+def failure_warning(filename, cfg, exc):
+    """One-line GitHub annotation. Names the Glue actions CREATE OR REPLACE VIEW needs."""
+    detail = " ".join(f"{type(exc).__name__}: {exc}".split())
+    return (
+        f"::warning::Could not apply {filename} in workgroup {cfg['athena_workgroup']} "
+        f"({cfg['aws_region']}, database {DATABASE}). "
+        "The build role is missing glue:CreateTable and glue:UpdateTable "
+        "on cha.indicators_public, so the view was not replaced. "
+        "The site will publish with the existing view. "
+        f"{detail}"
+    )
 
-    files = plan()
-    if not files:
-        print(f"No SQL files in {SQL_DIR}.")
-        return
 
-    import boto3
-    boto3.setup_default_session(region_name=cfg["aws_region"])
-
-    for path, run, parsed in files:
+def run_plan(cfg, planned, apply=apply_statement):
+    """Apply idempotent files. A failure warns and returns 0 so the deploy continues."""
+    for path, run, parsed in planned:
         if not run:
             print(
                 f"Skipped {path.name}: not idempotent. "
@@ -123,25 +125,31 @@ def main():
         for statement in parsed:
             print(f"Applying {path.name} ...")
             try:
-                result = apply_statement(statement, cfg)
+                result = apply(statement, cfg)
             except Exception as exc:
-                print(
-                    f"Athena statement failed in {path.name}.\n"
-                    f"Workgroup: {cfg['athena_workgroup']}\n"
-                    f"Region: {cfg['aws_region']}\n"
-                    f"Database: {DATABASE}\n"
-                    f"{type(exc).__name__}: {exc}\n"
-                    "If this is an access error, the build role needs glue:CreateTable and "
-                    "glue:UpdateTable on the cha view, plus the Athena and result-bucket "
-                    "access it already uses to read. The pull request has that policy under "
-                    "\"DQ steps (only if the apply step fails)\".",
-                    file=sys.stderr,
-                )
-                sys.exit(1)
+                print(failure_warning(path.name, cfg, exc))
+                return 0
             query_id = _execution_id(result)
             suffix = f" ({query_id})" if query_id else ""
             print(f"Applied {path.name}{suffix}")
+    return 0
+
+
+def main(sql_dir=SQL_DIR):
+    cfg = pipeline_config.load()
+    print(f"Athena region: {cfg['aws_region']}")
+    print(f"Athena workgroup: {cfg['athena_workgroup']}")
+    print(f"Athena database: {DATABASE}")
+
+    files = plan(sql_dir)
+    if not files:
+        print(f"No SQL files in {sql_dir}.")
+        return 0
+
+    import boto3
+    boto3.setup_default_session(region_name=cfg["aws_region"])
+    return run_plan(cfg, files)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

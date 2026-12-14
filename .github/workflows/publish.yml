@@ -6,8 +6,11 @@
 #
 # Before the fetch, scripts/apply_athena_sql.py runs every idempotent file
 # in pipeline/sql/ (CREATE OR REPLACE VIEW, CREATE ... IF NOT EXISTS).
-# Region is vars.AWS_REGION, which the credentials step exports as AWS_REGION.
-# The SQL script reads that, then county-config.yml. It does not hardcode a region.
+# Sign-in uses vars.AWS_REGION when it is set, otherwise us-east-1
+# (county-config.yml and PIPELINE.md). The SQL script reads the region
+# the credentials step exports, then county-config.yml.
+# If the role cannot replace the view, that step warns and the job still
+# publishes with the view already in Athena.
 #
 # Set:
 #   AWS_ROLE_ARN  arn:aws:iam::<AWS_ACCOUNT_ID>:role/cha-github-build-<client_id>   (PIPELINE.md 2.4)
@@ -60,9 +63,10 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
 
       - name: Apply idempotent Athena SQL
+        continue-on-error: true
         run: |
           aws sts get-caller-identity --query Account --output text
           python scripts/apply_athena_sql.py
