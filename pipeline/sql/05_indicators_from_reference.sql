@@ -56,7 +56,7 @@
 --
 -- Run it in the client's Athena workgroup, database cha. The workgroup's IAM
 -- user needs to read cha_raw.reference and write cha.indicators. The GitHub
--- build role only reads the public view; it does not run this statement.
+-- build does not run this file: it is an INSERT, not an idempotent CREATE.
 
 INSERT INTO cha.indicators (
   indicator_name, chapter, type, number, source, year, geography, value,
