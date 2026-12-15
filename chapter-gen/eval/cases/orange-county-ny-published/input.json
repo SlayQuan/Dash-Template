@@ -1,0 +1,1481 @@
+{
+  "county": "Orange County",
+  "state": "NY",
+  "population": 403840,
+  "indicators": [
+    {
+      "id": "oc001",
+      "name": "Demographic Summary by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc002",
+      "name": "Population by Municipality, 1970–2020",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc003",
+      "name": "Population Growth by Municipality, 2000–2020",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc004",
+      "name": "Population and Housing Unit Density by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc005",
+      "name": "Population of Municipalities by Sex and Age, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex, place"
+    },
+    {
+      "id": "oc006",
+      "name": "Median Age by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc007",
+      "name": "Population of Municipalities by Race and Ethnicity, 2020",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, place"
+    },
+    {
+      "id": "oc008",
+      "name": "Employed Civilians by Industry and Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc009",
+      "name": "Employed Civilian Occupations by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc010",
+      "name": "All-Cause Mortality, Rate per 100,000 Population by Age, ZIP Code, Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc011",
+      "name": "All-Cause Mortality, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc012",
+      "name": "All-Cause Mortality, Rate per 100,000 Population by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc013",
+      "name": "All-Cause Mortality, Age-Adjusted Rate per 100,000 Population by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc014",
+      "name": "Top Five Leading Causes of Death, by Count and Age-Adjusted Rate per 100,000 Population, 2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc015",
+      "name": "Number of Deaths from Leading Causes by Sex, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc016",
+      "name": "Percentage of Premature Deaths Under 65 Years, by Minor Civil Division, 2019–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc017",
+      "name": "Percentage of Deaths that are Premature, by Race and Ethnicity, 2018–2020",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc018",
+      "name": "Household Median Income, Poverty Status, and GINI Index by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc019",
+      "name": "Poverty Threshold by Size of Family and Number of Related Children Under 18 Years, 2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc020",
+      "name": "Population Living in Poverty by Age Group, Race and Ethnicity, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex"
+    },
+    {
+      "id": "oc021",
+      "name": "Population in Poverty, 2019–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc022",
+      "name": "Percentage of Individual Poverty Status in the Past 12 Months, by Race and Ethnicity, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc023",
+      "name": "Percentage of Poverty Status of Families in the Past 12 Months, by Race and Ethnicity, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc024",
+      "name": "Percentage of Children Living Below the Poverty Threshold, 2019–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc025",
+      "name": "Employment Status by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc026",
+      "name": "Percentage of Labor Force Unemployed, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc027",
+      "name": "Demographic Profile and Graduation Rates by Public School District, 2023–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc028",
+      "name": "Educational Attainment of Persons 25 years and Over, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc029",
+      "name": "High School Graduation Rate, by Race and Ethnicity, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc030",
+      "name": "Language Spoken at Home by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc031",
+      "name": "English Language Learners, Economically Disadvantaged, and Students with Disabilities by Public School District, 2023–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc032",
+      "name": "Potentially Preventable Hospitalizations, Age-Adjusted Rate per 10,000 Adults by ZIP Code, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc033",
+      "name": "Percentage of Uninsured Civilian Noninstitutionalized Population, by Race and Ethnicity, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc034",
+      "name": "Vehicles Available per Household by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc035",
+      "name": "Commuting to Work by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc036",
+      "name": "Housing Tenure and Vacancy Status by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc037",
+      "name": "Housing Unit Ages by Municipality, 202",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc038",
+      "name": "Selected Housing Characteristics for Homeowners by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc039",
+      "name": "Owner Occupied Housing Units as a Percentage of Occupied Housing Units, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc040",
+      "name": "Selected Housing Characteristics for Renters by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc041",
+      "name": "Renter Occupied Housing Units as a Percentage of Occupied Housing Units, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc042",
+      "name": "Owner versus Renter Occupancy Per Room by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc043",
+      "name": "Owner and Renter Occupied Units with >1 Occupant per Room, Orange County and Selected Cities, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc044",
+      "name": "Incidence of Confirmed High Blood Lead Level, Rate per 1,000 Tested Children Aged < 72 Months, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc045",
+      "name": "Type of Internet Access per Household by Municipality, 2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc046",
+      "name": "Population Served by Orange County Department of Social Services, 2022–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc047",
+      "name": "Diseases of the Circulatory System Mortality, Case Counts and Rates per 100,000 Population by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc048",
+      "name": "Diseases of the Circulatory System Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc049",
+      "name": "Diseases of the Circulatory System Mortality, Rate per 100,000 Population by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc050",
+      "name": "Diseases of the Circulatory System Mortality, Rate per 100,000 Population by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc051",
+      "name": "Diseases of the Circulatory System Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc052",
+      "name": "Heart Disease Mortality, Case Counts and Rates per 100,000 Population by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc053",
+      "name": "Diseases of the Heart Mortality, Age-Adjusted Rate per 100,000,2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc054",
+      "name": "Diseases of the Heart Mortality, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc055",
+      "name": "Diseases of the Heart Mortality, Rate per 100,000 Population by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc056",
+      "name": "Diseases of the Heart Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc057",
+      "name": "Cerebrovascular Disease Hospitalizations, Age-Adjusted Rate per 10,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc058",
+      "name": "Cerebrovascular Disease Mortality, Case Counts and Rates per 100,000 Population by Age, Sex, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc059",
+      "name": "Cerebrovascular Disease Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc060",
+      "name": "Cerebrovascular Disease Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc061",
+      "name": "Other Diseases of the Circulatory System Mortality, Case Counts and Rates per 100,000 Population by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc062",
+      "name": "Other Diseases of the Circulatory System Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc063",
+      "name": "Other Diseases of the Circulatory System Mortality, Rate per 100,000 by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc064",
+      "name": "Circulatory System Disease Mortality, Rate per 100,000 by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc065",
+      "name": "Circulatory System Disease Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc066",
+      "name": "Chronic Lower Respiratory Disease Hospitalization, Age-Adjusted Rate per 10,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc067",
+      "name": "Chronic Lower Respiratory Disease Mortality, Case Counts and Rates per 100,000 Population by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc068",
+      "name": "Chronic Lower Respiratory Disease Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc069",
+      "name": "Chronic Lower Respiratory Disease Mortality, Rate per 100,000 Population by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc070",
+      "name": "Asthma Hospitalization, Age-Adjusted Rate per 10,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc071",
+      "name": "Asthma Hospitalization, Age-Adjusted Rate per 10,000, Aged 0–17 Years Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc072",
+      "name": "Potentially Preventable Asthma Admissions, Crude Rate per 10,000 Children Aged 2–17 Years, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc073",
+      "name": "Potentially Preventable Community Acquired Pneumonia Admissions, Age-Adjusted Rate per 10,000 Adults, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc074",
+      "name": "Pneumonia and Influenza Mortality, Case Counts and Rates per 100,000 Population by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc075",
+      "name": "Pneumonia and Influenza Mortality, Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc076",
+      "name": "Pneumonia and Influenza Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc077",
+      "name": "Diabetes Hospitalizations as Any Diagnosis, Age-Adjusted Rate per 10,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc078",
+      "name": "Diabetes Hospitalizations as Primary Diagnosis, Age-Adjusted Rate per 10,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc079",
+      "name": "Diabetes Mortality, Case Counts and Rates per 100,000 Population by Age, and Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc080",
+      "name": "Diabetes Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc081",
+      "name": "Diabetes Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc082",
+      "name": "Percentage of Adults Overweight or Obese, 2013–2014, 2016, 2018, 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc083",
+      "name": "Percentage of Adults who are Obese, 2013–2014, 2016, 2018, and 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc084",
+      "name": "Percentage of Children and Adolescents with Obesity, by School District, 2022–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc085",
+      "name": "Liver Disease and Cirrhosis Mortality, Case Counts and Rates per 100,000 Population by Age, and Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc086",
+      "name": "Liver Disease and Cirrhosis Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc087",
+      "name": "Liver Disease and Cirrhosis Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc088",
+      "name": "Chronic Kidney Disease Emergency Department Visits, Age-Adjusted Rate per 10,000 Population, 2017–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc089",
+      "name": "Chronic Kidney Disease Hospitalization, Rate per 10,000, 2017–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc090",
+      "name": "All Sites Combined Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc091",
+      "name": "All Sites Combined Cancer Incidence, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc092",
+      "name": "Malignant Neoplasm Mortality, Case Counts and Rates per 100,000 Population by Age, and Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc093",
+      "name": "Malignant Neoplasms Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc094",
+      "name": "Malignant Neoplasm Mortality, Rate per 100,000 Population by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc095",
+      "name": "Malignant Neoplasm Mortality, Rate per 100,000 Population by ZIP Code, 2022–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc096",
+      "name": "Malignant Neoplasms Mortality, Age-Adjusted Rate per 100,000 by Sex, 2022–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc097",
+      "name": "All Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2017–2020",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc098",
+      "name": "All Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc099",
+      "name": "All Cancer Incidence, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc100",
+      "name": "Lung and Bronchus Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2017–2020",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc101",
+      "name": "Lung and Bronchus Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc102",
+      "name": "Lung and Bronchus Cancer Incidence, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc103",
+      "name": "Lung and Bronchus Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2017–2020",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc104",
+      "name": "Lung and Bronchus Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc105",
+      "name": "Lung and Bronchus Cancer Mortality, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc106",
+      "name": "Colon and Rectum Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc107",
+      "name": "Colon and Rectum Cance Incidence, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc108",
+      "name": "Colon and Rectum Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc109",
+      "name": "Colon and Rectum Cancer Mortality, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc110",
+      "name": "Female Breast Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2017–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc111",
+      "name": "Female Breast Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc112",
+      "name": "Female Breast Cancer Incidence, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc113",
+      "name": "Female Breast Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2017–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc114",
+      "name": "Female Breast Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc115",
+      "name": "Female Breast Cancer Mortality, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc116",
+      "name": "Cervix Uteri Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2017–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc117",
+      "name": "Cervix Uteri Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc118",
+      "name": "Cervix Uteri Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2017–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc119",
+      "name": "Cervix Uteri Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc120",
+      "name": "Prostate Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2017–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc121",
+      "name": "Prostate Cancer Incidence, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc122",
+      "name": "Prostate Cancer Incidence, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc123",
+      "name": "Prostate Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2017–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc124",
+      "name": "Prostate Cancer Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc125",
+      "name": "Prostate Cancer Mortality, Age-Adjusted Rate per 100,000 Population by Race and Ethnicity, 2018–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc126",
+      "name": "General Communicable Diseases, Case Counts and Rates per 100,000 Residents, 2021–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc127",
+      "name": "Hepatitis A, Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc128",
+      "name": "Chronic Hepatitis B, Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc129",
+      "name": "Acute Hepatitis C, Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc130",
+      "name": "Chronic Hepatitis C, Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc131",
+      "name": "Chlamydia, Case Counts and Infection Rates per 100,000 by Sex, Race and Ethnicity, Age, and ZIP Code, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc132",
+      "name": "Chlamydia, Age-Adjusted Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc133",
+      "name": "Chlamydia, Rate per 100,000 Population by Race and Ethnicity, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc134",
+      "name": "Gonorrhea, Case Counts and Infection Rates per 100,000 by Sex, Race and Ethnicity, Age, and ZIP Code, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc135",
+      "name": "Gonorrhea, Age-Adjusted Case Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc136",
+      "name": "Gonorrhea, Case Rate per 100,000 Population by Race and Ethnicity, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc137",
+      "name": "HIV Prevalence, Rate per 100,000 Population by Race and Ethnicity, Age, and Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex"
+    },
+    {
+      "id": "oc138",
+      "name": "HIV and AIDS Incidence, Age-Adjusted Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc139",
+      "name": "HIV Prevalence by Transmission Category, Count, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc140",
+      "name": "Percentage of HIV Linkage to Care by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc141",
+      "name": "Percentage of PrEP Coverage, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc142",
+      "name": "Syphilis, Case Counts and Infection Rates per 100,000 by Sex, Race and Ethnicity, Age, and ZIP Code, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc143",
+      "name": "Early Syphilis, Age-Adjusted Case Rate per 100,000 Population, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc144",
+      "name": "Syphilis, Case Rate per 100,000 by Race and Ethnicity, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc145",
+      "name": "Fertility, Rate per 1,000 Females Aged 15–44 Years, by Maternal Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc146",
+      "name": "Fertility, Rate per 1,000 Females Aged 15–44 Years, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc147",
+      "name": "Fertility, Rate per 1,000 Females Aged 15–44 Years by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc148",
+      "name": "Fertility, Rate per 1,000 Females Aged 15–44 Years by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc149",
+      "name": "All Births to Mothers 17 Years and Younger, by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc150",
+      "name": "All Births with Medicaid or Self-Pay, by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc151",
+      "name": "Maternal Mortality, Rate per 100,000 Live Births, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc152",
+      "name": "Child and Adolescent Mortality, Rate per 100,000 Population Aged 10–19 Years, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc153",
+      "name": "Infant Mortality, Rate per 1,000 Births by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc154",
+      "name": "All Births with Early Prenatal Care, by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc155",
+      "name": "All Births with Late or No Prenatal Care, by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc156",
+      "name": "Percentage of All Births with Early Prenatal Care, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc157",
+      "name": "Percentage of All Births with Early Prenatal Care, by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc158",
+      "name": "Percent of All Births with Early Prenatal Care, by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc159",
+      "name": "Percentage of All Births with Late or No Prenatal Care, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc160",
+      "name": "Percentage of All Births with Late or No Prenatal Care, by Race and Ethnicity, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc161",
+      "name": "Emergency Department Visits Involving Any Drug Overdose, Age-Adjusted Rate per 100,000 Population, 2019–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc162",
+      "name": "Outpatient ED Visits and Hospital Discharges Involving Opioid Abuse, Dependence and Unspecified Use, Crude Rate per 100,000, 2019–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc163",
+      "name": "Newborns with Neonatal Withdrawal Symptoms and/or Affected by Maternal Use of Drugs of Addiction, Crude Rate per 1,000 Newborn Discharges, 2019–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc164",
+      "name": "Opioid Analgesics Prescriptions, Age-Adjusted Rate per 1,000 Person-Years, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc165",
+      "name": "Percentage of Opioid Naïve Patients Receiving More than a 7-Day Supply, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc166",
+      "name": "Benzodiazepine Prescriptions, Age-Adjusted Rate per 1,000 Person-Years, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc167",
+      "name": "Patients Who Received at Least One Buprenorphine Prescription for Opioid Use Disorder, Age-Adjusted Rate per 100,000 Population, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc168",
+      "name": "Percentage of Patients Receiving Continuous Buprenorphine for Treatment of Opioid Use Disorder, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc169",
+      "name": "Lifetime Use of Substance by Grade",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "school grade"
+    },
+    {
+      "id": "oc170",
+      "name": "Past 30 Day Use of Substance by Grade",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "school grade"
+    },
+    {
+      "id": "oc171",
+      "name": "Percentage of Sources of Marijuana for Those Who Reported Use",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc172",
+      "name": "Percentage Perception of Harm of Substance use, Moderate Risk or Great Risk, 2025",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc173",
+      "name": "Opioid-Related Overdose Fatalities, Rate per 100,000 Population by Age and Sex, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc174",
+      "name": "Opioid-Related Overdose Fatalities, Rate per 100,000 Population, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc175",
+      "name": "Opioid-Related Overdose Fatalities, Rate per 100,000 Population by Age, 2021–2024",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc176",
+      "name": "Sources of Access to Alcohol by Grade",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "school grade"
+    },
+    {
+      "id": "oc177",
+      "name": "Percentage of Adults Binge Drinking During the Past Month, 2016, 2018, and 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc178",
+      "name": "Alcohol Related Motor Vehicle Injuries and Deaths, Rate per 100,000 Population, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc179",
+      "name": "Percentage of Adults Who Are Current Smokers, 2016, 2018, and 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc180",
+      "name": "Unintentional Injury Mortality, Rate per 100,000 Population by Age, Race and Ethnicity, and ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity, age or sex, place"
+    },
+    {
+      "id": "oc181",
+      "name": "Unintentional Injury Hospitalization, Age-Adjusted Rate per 10,000 Population by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc182",
+      "name": "Unintentional Injury Mortality, Age-Adjusted Rate per 100,000, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc183",
+      "name": "Unintentional Injury Mortality, Rate per 100,000 Population by Age, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc184",
+      "name": "Unintentional Injury Mortality, Rate per 100,000 Population by ZIP Code, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "place"
+    },
+    {
+      "id": "oc185",
+      "name": "Unintentional Injury Mortality, Age-Adjusted Rate per 100,000 by Sex, 2020–2023",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "age or sex"
+    },
+    {
+      "id": "oc186",
+      "name": "Falls Hospitalization, Rate per 10,000 Population Aged 65 Years and Older, by Race and Ethnicity, 2020–2022",
+      "source": "",
+      "topic": "",
+      "subgroup": "",
+      "stratifier": "race and ethnicity"
+    },
+    {
+      "id": "oc187",
+      "name": "Self Inflicted Injury Hospitalization, Age-Adjusted Rate per 10,000, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc188",
+      "name": "Self-Inflicted Injury Hospitalization, Rate per 10,000 Aged 15–19 Years, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc189",
+      "name": "Suicide Mortality, Age-Adjusted Rate per 100,000 Population, 2018–2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc190",
+      "name": "Percentage of Adults 50–64 Years Old Who Received a Colorectal Cancer Screening Based on the Most Recent Guidelines, 2016 and 2018",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc191",
+      "name": "Percentage of Women 21–65 Years Old Receiving Cervical Cancer Screening Based on Most Recent Guidelines, 2018",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc192",
+      "name": "Percentage of Women 50–74 Old Years Receiving Breast Cancer Screening Based on the Most Recent Guidelines, 2013–2014, 2016, 2018, and 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc193",
+      "name": "Percentage of Adults with Current Asthma, 2016, 2018, and 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc194",
+      "name": "Percentage of Adults with Physician Diagnosed Prediabetes and Diabetes, 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "oc195",
+      "name": "Percentage of Adults Who Had a Test for High Blood Sugar or Diabetes Within the Past Three Years, 2013–2014, 2016, 2018, and 2021",
+      "source": "",
+      "topic": "",
+      "subgroup": ""
+    }
+  ]
+}

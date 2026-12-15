@@ -91,13 +91,19 @@ def _matches(patterns, text: str) -> bool:
     return any(re.search(p, text) for p in patterns)
 
 
+_BREAKDOWN_PHRASES = (r"\b(by|and)\s+(age|sex|race|ethnicity|zip code|municipality|school district|grade|"
+                      r"minor civil division|maternal age)\b(\s*(,|and)\s*(age|sex|race|ethnicity|zip code)\b)*")
+
+
 def _score_categories(taxonomy: dict, ind: dict, skip_chapters=()) -> list[tuple[float, str, str]]:
     """Rank (score, chapter id, category id) by keyword hits.
 
     A hit in the indicator name counts more than a hit in its topic or
     subgroup, and longer keywords count a little more (they are more
     specific)."""
-    name = ind.get("name", "").lower()
+    # "by Race and Ethnicity", "by ZIP Code" describe the breakdown, not the
+    # topic (SPEC rule 5), so they must not pull a row into Community profile.
+    name = re.sub(_BREAKDOWN_PHRASES, " ", ind.get("name", "").lower())
     context = " ".join([ind.get("topic", ""), ind.get("subgroup", "")]).lower()
     ranked = []
     for order, ch in enumerate(taxonomy["chapters"]):
