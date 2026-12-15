@@ -1,8 +1,6 @@
 # Chapter generator: requirements
 
-Status: draft, 2026-12-15. Defaults below are already built in. Items marked
-**Open** need a decision from DQ; each one is a one-line change in
-`taxonomy.yml` or `SPEC.md`.
+Status: updated 2026-12-15 with DQ's answers. One plan per county.
 
 ## Goal
 
@@ -11,78 +9,92 @@ chapters: chapter names, categories inside each chapter, and the chapter and
 category for every indicator. The plan is a draft for an epidemiologist to
 approve, not a finished site.
 
-## In scope now
+## The standard, and where it comes from
 
-- Input: one JSON file per county (`schema/indicator_list.schema.json`),
-  with `source > topic > subgroup` per indicator to match the Athena layout.
-- Output: one JSON plan (`schema/chapter_plan.schema.json`).
-- A rule checker, an offline keyword baseline, a Claude call (direct API or
-  Bedrock), and a scored test set.
+### Which chapters a CHA has
 
-## Not in scope yet
+The chapter list comes from what a CHA is required to contain, not from how
+many indicators a county happens to have.
 
-- Reading the county's folders from Athena or S3 and building the input file
-  (next phase).
-- Writing `chapters/*.qmd` files and `_quarto.yml` navigation from an
-  approved plan (phase after that).
-- Chapter narrative text.
-- Changing `pipeline/sql/05_indicators_from_reference.sql`. It still uses its
-  own four-chapter mapping until an approved plan replaces it.
-
-## Decisions built in (change any of them)
-
-| # | Question | Default | Where |
+| What the CHA must show | PHAB Measure 1.1.1 | NYS DOH 2025–2030 guidance | Chapter(s) |
 |---|---|---|---|
-| D1 | Train or fine-tune a model? | No. Spec + taxonomy + worked examples + JSON schema + test set. Revisit only with hundreds of reviewed plans. | README |
-| D2 | Fixed chapter list or free-form? | Fixed menu (`taxonomy.yml`, 12 chapters plus a fallback). New chapters only when 5+ indicators share a theme nothing covers. Keeps counties comparable and sites consistent. | `rules.allow_new_chapter_min_indicators` |
-| D3 | Indicator fits two chapters | One primary home, others in `also_relevant_to` (the site can link to it from there). Tie-break order is in SPEC rule 2. | SPEC.md |
-| D4 | Deaths | `separate`: all death measures in a Mortality chapter, by cause (what the Orange County site does). Per county you can switch to `with_condition`. Infant and maternal deaths always stay in Mothers, infants, and children. | `rules.mortality_mode` |
-| D5 | Small counties with thin data | A non-core chapter with fewer than 3 indicators folds into "Other health topics". Community profile and Mortality never fold. | `rules.min_indicators_per_chapter` |
-| D6 | Equity and race/sex/age rows | Stratified rows sit with their topic, never a chapter per group. A Health equity chapter only with 3+ explicit disparity measures (ratios, gaps). | `rules.equity_chapter_min_indicators` |
-| D7 | Social drivers (SDOH) | One chapter, categories follow the Healthy People 2030 domains. Health care access is its own chapter because most CHAs, and NYS Prevention Agenda work, report it separately. | taxonomy.yml |
-| D8 | Naming | Sentence case, 6 words max, plain words, no county name, no "Indicators", only common acronyms (HIV, STI, COVID-19, WIC, ED). | `rules.title_*`, SPEC rule 6 |
-| D9 | Junk rows | Metadata and test rows go to `unassigned` with a reason; real but hard rows are placed with `low` confidence. Nothing is silently dropped. | SPEC rule 8 |
-| D10 | Narrative chapters | Not planned by the generator (letter, methods, Hanlon, community input, next steps stay as template chapters). | SPEC.md |
-| D11 | Which model | Claude Opus 5.5, direct API or Amazon Bedrock (same AWS account as Athena). Output is forced to the JSON schema. | `scripts/chapter_gen.py` |
-| D12 | When is it good enough? | Per test county: 90% of indicators in an acceptable chapter, 80% in the right category, every junk row unassigned, zero rule errors. | `PASS_*` in the script |
+| Who lives here | (d) demographics: race, ethnicity, languages | Community Description: Demographics | Community profile (**required**) |
+| Health status | (e) health challenges: health status | Relevant Health Indicators, with trends and comparisons | Mortality (**required**), plus the health challenge topics |
+| Behaviors | (e) "health status and health behaviors" | Health Challenges and Associated Risk Factors | Health behaviors (**required**) |
+| Why: contributing factors | (f) inequities in SDOH or the built environment | Risk factors: behavioral, environmental, socioeconomic; Prevention Agenda SDOH domains | Social drivers of health (**required**) |
+| Access to care | | Demographics list includes health insurance and access to regular care; Prevention Agenda "Health Care Access and Quality" domain | Health care access and quality (**required**) |
+| Disparities | (e) and (f): differences between subpopulations or areas | Compare by race/ethnicity, age, gender; high-risk populations | Inside every chapter (stratified rows); Health equity chapter only with 3+ disparity measures |
+| Health challenge topics | (e) | Leading health problems | Mothers, infants, and children; Chronic disease; Infectious disease; Mental health and substance use; Injury and violence; Environmental health (**expected**: shown whenever the county has data) |
+| Partners, methods, community input, assets | (a), (b), (c), (g) | Data Sources, Methods, Community Engagement, Assets and Resources | Narrative chapters, already in the template; not planned by the generator |
 
-## Open questions for DQ
+So a plan always has the 5 required chapters, plus each expected chapter the
+county has any data for (up to 11), plus Health equity when rule 5 allows. A
+required chapter with no data stays in the plan, marked `data_gap: true`, so
+the gap is visible before publishing.
 
-1. **Mortality style.** Keep one Mortality chapter for every county (D4), or
-   make `with_condition` the default? Orange County uses a separate chapter
-   today.
-2. **Fold threshold.** Is 3 indicators the right minimum for a chapter? Small
-   rural counties will fold a lot at 3.
-3. **Chapter titles.** Do counties expect HP2030-style names ("Social
-   drivers of health") or their own ("Leading health issues", the current
-   Orange County title)? The taxonomy can carry county-specific titles.
-4. **Mid-Hudson.** A regional CHA covers several counties. Should a plan be
-   per county, or one plan for the region with county breakdowns as
-   stratifiers?
-5. **Test set from real work.** The three test counties are realistic but
-   made up. The strongest next step is to add Orange County's and
-   Mid-Hudson's real indicator lists, with your published chapters as the
-   answer key.
-6. **NYS Prevention Agenda 2025–2030.** Should each chapter also carry the
-   Prevention Agenda priority it maps to, so NY CHAs can cross-walk to the
-   state plan? (Easy to add as a tag in `taxonomy.yml`.)
-7. **Who reviews.** Will a county epidemiologist approve each plan, or only
-   you? That decides whether the plan needs a printable review sheet.
+Sources: [PHAB Measure 1.1.1 via the NACCHO MAPP–PHAB crosswalk](https://www.naccho.org/uploads/downloadable-resources/Programs/Public-Health-Infrastructure/MAPP-and-PHAB-Crosswalk-2024-V2-Final.pdf),
+[NYS DOH 2025–2030 letter and community health planning guidance](https://healthweb-back.health.ny.gov/prevention/prevention_agenda/2025-2030/docs/letter_and_guidance.pdf),
+[Florida DOH CHA minimum criteria](https://www.floridahealth.gov/about/administrative-functions/purchasing/grant-funding-opportunities/RFA23-001_Exhibit_C_CHA_Minimum_Criteria.docx) (same PHAB elements, a second state's reading).
+
+### Where deaths go
+
+**Standard: `with_condition`.** Mortality shows the overall picture (life
+expectancy, all deaths, leading causes, premature death). Each cause-specific
+death rate sits with its condition and is linked from Mortality.
+
+| CHA | What it does |
+|---|---|
+| Orange County 2025–2030 (published) | Mortality chapter = All-Cause Mortality, Leading Causes of Death, Premature Death. Overdose fatalities sit in Health Behaviors > Substance Use. |
+| Mid-Hudson Regional 2025–2030 (published) | Health Indicators opens with Mortality and Premature Death, then each disease section (CLRD, cardiovascular, stroke, coronary heart disease) shows its own hospitalization and mortality rates. Suicide sits in Behavioral Health. |
+| Cook County, IL 2026 | No mortality chapter; all-cause, life expectancy, and YPLL open General Health, and each topic chapter has its own mortality subsection. |
+| Tompkins County, NY 2025–2030 | Organized by the five Prevention Agenda domains; no standalone death chapter. |
+
+The old rule in `pipeline/sql/05_indicators_from_reference.sql` (any title
+with "mortality" or "death" goes to `06-mortality`) does not match your own
+published CHAs. It should switch when an approved plan replaces that mapping.
+A county that wants one death chapter can still set `mortality_mode: separate`.
+
+## Decisions built in
+
+| # | Question | Decision | Where |
+|---|---|---|---|
+| D1 | Train or fine-tune a model? | No. Spec + taxonomy + worked examples + JSON schema + test set. | README |
+| D2 | Fixed chapter list or free-form? | Fixed menu, required/expected/optional per chapter (above). New chapters only when 5+ indicators share a theme nothing covers. | `taxonomy.yml` |
+| D3 | Indicator fits two chapters | One primary home, others in `also_relevant_to`. Tie-break order in SPEC rule 2. | SPEC.md |
+| D4 | Deaths | `with_condition` (above). Infant, child, and maternal deaths always in Mothers, infants, and children. | `rules.mortality_mode` |
+| D5 | Small counties with thin data | No merging. Expected chapters show with even one indicator; required chapters show as data gaps. | SPEC rule 4 |
+| D6 | Equity and race/sex/age rows | Stratified rows sit with their topic. Plan notes say which chapters have them, and warn when none do. Health equity chapter only with 3+ disparity measures. | SPEC rule 5 |
+| D7 | Naming | Sentence case, 6 words max, plain words, no county name, no "Indicators", common acronyms only. | `rules.title_*` |
+| D8 | Junk rows | `unassigned` with a reason; real but hard rows placed with `low` confidence. | SPEC rule 8 |
+| D9 | Scope | One plan per county. Regional plans later. Narrative chapters not planned. | |
+| D10 | Model | Claude Opus 5.5, direct API or Amazon Bedrock. Output forced to the JSON schema. | `scripts/chapter_gen.py` |
+| D11 | Good enough? | Per test county: 90% right chapter, 80% right category, every junk row unassigned, zero rule errors. | `PASS_*` in the script |
+
+## Still open
+
+1. **Chapter titles.** HP2030-style names ("Social drivers of health") or
+   your published ones ("SDOH", "Leading health issues")? The taxonomy can
+   hold either.
+2. **NYS Prevention Agenda tags.** Tag each category with its Prevention
+   Agenda 2025–2030 domain and priority so NY plans cross-walk to the state
+   plan.
+3. **Real test cases.** Add Orange County's indicator list with the
+   published chapters as the answer key, then Mid-Hudson's counties one at a
+   time.
 
 ## Known gaps
 
-- The keyword baseline was tuned on these same test cases, so its scores
-  look better than they would on a new county. Judge the model on new cases.
-- The model may give slightly different plans on repeated runs. The rule
-  checker catches broken plans; the eval shows how often answers drift. Run
-  `eval --engine llm` two or three times before trusting a change.
-- Data suppression (small numbers) is handled by the Athena public view, not
-  here. A chapter can be planned for data that later shows as "Suppressed".
+- The keyword baseline was tuned on these test cases, so its scores look
+  better than they would on a new county.
+- Repeated model runs can differ slightly. The rule checker catches broken
+  plans; run `eval --engine llm` two or three times before trusting a change.
+- Suppression of small numbers is handled by the Athena public view, not
+  here.
 
 ## Next phases
 
-1. Export `cha_raw.reference` (or a county's S3 folders) to the input JSON.
-2. Add real counties to `eval/cases/`.
-3. Turn an approved plan into `chapters/NN-<chapter_id>.qmd` stubs and the
+1. Build the input JSON from `cha_raw.reference` or a county's S3 folders
+   (source > topic > subgroup).
+2. Turn an approved plan into `chapters/NN-<chapter_id>.qmd` stubs and the
    `_quarto.yml` "The Assessment" menu, and use it in place of the chapter
    `CASE` in `05_indicators_from_reference.sql`.

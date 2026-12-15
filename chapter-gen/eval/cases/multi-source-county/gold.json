@@ -143,20 +143,22 @@
       "alt_chapters": []
     },
     "d027": {
-      "chapter": "mortality",
-      "category": "injury-overdose-deaths",
-      "alt_chapters": []
+      "chapter": "injury-violence",
+      "category": "other-injury",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "d028": {
-      "chapter": "mortality",
-      "category": "other-deaths",
+      "chapter": "maternal-child",
+      "category": "child-adolescent-health",
       "alt_chapters": [
-        "maternal-child"
+        "mortality"
       ]
     },
     "d029": {
       "chapter": "mortality",
-      "category": "overall-mortality",
+      "category": "premature-death",
       "alt_chapters": []
     },
     "d030": {

@@ -1,13 +1,14 @@
 {
   "county": "Example County A",
   "taxonomy_version": 1,
-  "mortality_mode": "separate",
+  "mortality_mode": "with_condition",
   "chapters": [
     {
       "chapter_id": "community-profile",
       "title": "Community profile",
       "order": 1,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -25,10 +26,29 @@
       ]
     },
     {
-      "chapter_id": "social-drivers",
-      "title": "Social drivers of health",
+      "chapter_id": "mortality",
+      "title": "Mortality",
       "order": 2,
       "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "overall-mortality",
+          "title": "Life expectancy and all deaths"
+        },
+        {
+          "category_id": "premature-death",
+          "title": "Premature death"
+        }
+      ]
+    },
+    {
+      "chapter_id": "social-drivers",
+      "title": "Social drivers of health",
+      "order": 3,
+      "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -48,8 +68,9 @@
     {
       "chapter_id": "health-care-access",
       "title": "Health care access and quality",
-      "order": 3,
+      "order": 4,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -69,8 +90,9 @@
     {
       "chapter_id": "health-behaviors",
       "title": "Health behaviors",
-      "order": 4,
+      "order": 5,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -90,8 +112,9 @@
     {
       "chapter_id": "maternal-child",
       "title": "Mothers, infants, and children",
-      "order": 5,
+      "order": 6,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -115,8 +138,9 @@
     {
       "chapter_id": "chronic-disease",
       "title": "Chronic disease",
-      "order": 6,
+      "order": 7,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -140,8 +164,9 @@
     {
       "chapter_id": "infectious-disease",
       "title": "Infectious disease",
-      "order": 7,
+      "order": 8,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
@@ -157,13 +182,18 @@
     {
       "chapter_id": "mental-health-substance-use",
       "title": "Mental health and substance use",
-      "order": 8,
+      "order": 9,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
           "category_id": "mental-wellbeing",
           "title": "Mental health"
+        },
+        {
+          "category_id": "suicide-self-harm",
+          "title": "Suicide and self-harm"
         },
         {
           "category_id": "substance-use-overdose",
@@ -174,13 +204,18 @@
     {
       "chapter_id": "injury-violence",
       "title": "Injury and violence",
-      "order": 9,
+      "order": 10,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
           "category_id": "falls",
           "title": "Falls"
+        },
+        {
+          "category_id": "transportation",
+          "title": "Motor vehicle and traffic safety"
         },
         {
           "category_id": "violence-firearms",
@@ -197,40 +232,20 @@
       ]
     },
     {
-      "chapter_id": "mortality",
-      "title": "Mortality",
-      "order": 10,
+      "chapter_id": "environmental-health",
+      "title": "Environmental health",
+      "order": 11,
       "from_taxonomy": true,
+      "data_gap": false,
       "rationale": "",
       "categories": [
         {
-          "category_id": "overall-mortality",
-          "title": "Life expectancy and overall deaths"
+          "category_id": "water",
+          "title": "Drinking water"
         },
         {
-          "category_id": "cancer-deaths",
-          "title": "Cancer deaths"
-        },
-        {
-          "category_id": "heart-stroke-deaths",
-          "title": "Heart disease and stroke deaths"
-        },
-        {
-          "category_id": "injury-overdose-deaths",
-          "title": "Injury, overdose, and suicide deaths"
-        }
-      ]
-    },
-    {
-      "chapter_id": "other-health-topics",
-      "title": "Other health topics",
-      "order": 11,
-      "from_taxonomy": true,
-      "rationale": "Environmental health had only 2 indicators, so it sits here as one category.",
-      "categories": [
-        {
-          "category_id": "environmental-health",
-          "title": "Environmental health"
+          "category_id": "lead-toxics",
+          "title": "Lead and other toxics"
         }
       ]
     }
@@ -262,23 +277,23 @@
     },
     {
       "indicator_id": "a004",
-      "chapter_id": "mortality",
-      "category_id": "cancer-deaths",
+      "chapter_id": "chronic-disease",
+      "category_id": "cancer",
       "also_relevant_to": [
-        "chronic-disease"
+        "mortality"
       ],
       "confidence": "medium",
-      "reason": "death measure, mortality_mode separate; cause is in chronic-disease"
+      "reason": "death measure stays with cancer (mortality_mode with_condition)"
     },
     {
       "indicator_id": "a005",
-      "chapter_id": "mortality",
-      "category_id": "cancer-deaths",
+      "chapter_id": "chronic-disease",
+      "category_id": "cancer",
       "also_relevant_to": [
-        "chronic-disease"
+        "mortality"
       ],
       "confidence": "medium",
-      "reason": "death measure, mortality_mode separate; cause is in chronic-disease"
+      "reason": "death measure stays with cancer (mortality_mode with_condition)"
     },
     {
       "indicator_id": "a006",
@@ -308,13 +323,13 @@
     },
     {
       "indicator_id": "a009",
-      "chapter_id": "mortality",
-      "category_id": "heart-stroke-deaths",
+      "chapter_id": "chronic-disease",
+      "category_id": "heart-disease-stroke",
       "also_relevant_to": [
-        "chronic-disease"
+        "mortality"
       ],
       "confidence": "medium",
-      "reason": "death measure, mortality_mode separate; cause is in chronic-disease"
+      "reason": "death measure stays with heart disease and stroke (mortality_mode with_condition)"
     },
     {
       "indicator_id": "a010",
@@ -382,10 +397,21 @@
         "mortality"
       ],
       "confidence": "high",
-      "reason": "infant death stays in maternal and child health in every mode"
+      "reason": "infant deaths stay with maternal and child health in every mode"
     },
     {
       "indicator_id": "a018",
+      "chapter_id": "maternal-child",
+      "category_id": "infant-health",
+      "also_relevant_to": [
+        "mortality",
+        "health-equity"
+      ],
+      "confidence": "high",
+      "reason": "Black non-Hispanic infant mortality sits beside the county-wide rate"
+    },
+    {
+      "indicator_id": "a019",
       "chapter_id": "maternal-child",
       "category_id": "teen-reproductive-health",
       "also_relevant_to": [],
@@ -393,7 +419,7 @@
       "reason": "teen and reproductive health"
     },
     {
-      "indicator_id": "a019",
+      "indicator_id": "a020",
       "chapter_id": "maternal-child",
       "category_id": "prenatal-care",
       "also_relevant_to": [],
@@ -401,7 +427,7 @@
       "reason": "pregnancy and prenatal care"
     },
     {
-      "indicator_id": "a020",
+      "indicator_id": "a021",
       "chapter_id": "injury-violence",
       "category_id": "falls",
       "also_relevant_to": [],
@@ -409,17 +435,17 @@
       "reason": "falls among older adults"
     },
     {
-      "indicator_id": "a021",
-      "chapter_id": "mortality",
-      "category_id": "injury-overdose-deaths",
+      "indicator_id": "a022",
+      "chapter_id": "injury-violence",
+      "category_id": "transportation",
       "also_relevant_to": [
-        "injury-violence"
+        "mortality"
       ],
       "confidence": "medium",
-      "reason": "death measure, mortality_mode separate; cause is in injury-violence"
+      "reason": "death measure stays with motor vehicle and traffic safety (mortality_mode with_condition)"
     },
     {
-      "indicator_id": "a022",
+      "indicator_id": "a023",
       "chapter_id": "injury-violence",
       "category_id": "violence-firearms",
       "also_relevant_to": [],
@@ -427,27 +453,27 @@
       "reason": "violence and firearms"
     },
     {
-      "indicator_id": "a023",
-      "chapter_id": "mortality",
-      "category_id": "injury-overdose-deaths",
-      "also_relevant_to": [
-        "mental-health-substance-use"
-      ],
-      "confidence": "medium",
-      "reason": "death measure, mortality_mode separate; cause is suicide"
-    },
-    {
       "indicator_id": "a024",
-      "chapter_id": "mortality",
-      "category_id": "injury-overdose-deaths",
+      "chapter_id": "mental-health-substance-use",
+      "category_id": "suicide-self-harm",
       "also_relevant_to": [
-        "mental-health-substance-use"
+        "mortality"
       ],
       "confidence": "medium",
-      "reason": "death measure, mortality_mode separate; cause is in mental-health-substance-use"
+      "reason": "death measure stays with suicide and self-harm (mortality_mode with_condition)"
     },
     {
       "indicator_id": "a025",
+      "chapter_id": "mental-health-substance-use",
+      "category_id": "substance-use-overdose",
+      "also_relevant_to": [
+        "mortality"
+      ],
+      "confidence": "medium",
+      "reason": "death measure stays with drug use and overdose (mortality_mode with_condition)"
+    },
+    {
+      "indicator_id": "a026",
       "chapter_id": "mental-health-substance-use",
       "category_id": "substance-use-overdose",
       "also_relevant_to": [],
@@ -455,7 +481,7 @@
       "reason": "drug use and overdose"
     },
     {
-      "indicator_id": "a026",
+      "indicator_id": "a027",
       "chapter_id": "health-behaviors",
       "category_id": "tobacco-vaping",
       "also_relevant_to": [],
@@ -463,7 +489,7 @@
       "reason": "tobacco and vaping"
     },
     {
-      "indicator_id": "a027",
+      "indicator_id": "a028",
       "chapter_id": "health-behaviors",
       "category_id": "nutrition-activity-weight",
       "also_relevant_to": [],
@@ -471,7 +497,7 @@
       "reason": "nutrition, activity, and weight"
     },
     {
-      "indicator_id": "a028",
+      "indicator_id": "a029",
       "chapter_id": "health-behaviors",
       "category_id": "alcohol",
       "also_relevant_to": [],
@@ -479,7 +505,7 @@
       "reason": "alcohol use"
     },
     {
-      "indicator_id": "a029",
+      "indicator_id": "a030",
       "chapter_id": "health-behaviors",
       "category_id": "nutrition-activity-weight",
       "also_relevant_to": [
@@ -489,7 +515,7 @@
       "reason": "obesity goes with weight; age group links to children"
     },
     {
-      "indicator_id": "a030",
+      "indicator_id": "a031",
       "chapter_id": "health-care-access",
       "category_id": "insurance",
       "also_relevant_to": [],
@@ -497,7 +523,7 @@
       "reason": "health insurance"
     },
     {
-      "indicator_id": "a031",
+      "indicator_id": "a032",
       "chapter_id": "mental-health-substance-use",
       "category_id": "mental-wellbeing",
       "also_relevant_to": [],
@@ -505,7 +531,7 @@
       "reason": "frequent poor mental health days"
     },
     {
-      "indicator_id": "a032",
+      "indicator_id": "a033",
       "chapter_id": "social-drivers",
       "category_id": "economic-stability",
       "also_relevant_to": [],
@@ -513,7 +539,7 @@
       "reason": "income, jobs, and food"
     },
     {
-      "indicator_id": "a033",
+      "indicator_id": "a034",
       "chapter_id": "social-drivers",
       "category_id": "education",
       "also_relevant_to": [
@@ -523,7 +549,7 @@
       "reason": "education"
     },
     {
-      "indicator_id": "a034",
+      "indicator_id": "a035",
       "chapter_id": "social-drivers",
       "category_id": "neighborhood-built-environment",
       "also_relevant_to": [],
@@ -531,18 +557,17 @@
       "reason": "housing, transportation, and neighborhoods"
     },
     {
-      "indicator_id": "a035",
-      "chapter_id": "other-health-topics",
-      "category_id": "environmental-health",
+      "indicator_id": "a036",
+      "chapter_id": "environmental-health",
+      "category_id": "lead-toxics",
       "also_relevant_to": [
-        "environmental-health",
         "maternal-child"
       ],
-      "confidence": "medium",
-      "reason": "childhood lead exposure; Environmental health was too small, folded"
+      "confidence": "high",
+      "reason": "childhood lead exposure"
     },
     {
-      "indicator_id": "a036",
+      "indicator_id": "a037",
       "chapter_id": "community-profile",
       "category_id": "general-health-status",
       "also_relevant_to": [],
@@ -550,7 +575,7 @@
       "reason": "self-rated health describes the whole community"
     },
     {
-      "indicator_id": "a037",
+      "indicator_id": "a038",
       "chapter_id": "community-profile",
       "category_id": "population",
       "also_relevant_to": [],
@@ -558,7 +583,7 @@
       "reason": "population size and growth"
     },
     {
-      "indicator_id": "a038",
+      "indicator_id": "a039",
       "chapter_id": "community-profile",
       "category_id": "age-sex",
       "also_relevant_to": [],
@@ -566,23 +591,23 @@
       "reason": "age and sex"
     },
     {
-      "indicator_id": "a039",
-      "chapter_id": "mortality",
-      "category_id": "overall-mortality",
-      "also_relevant_to": [],
-      "confidence": "high",
-      "reason": "all-cause death measure"
-    },
-    {
       "indicator_id": "a040",
       "chapter_id": "mortality",
       "category_id": "overall-mortality",
       "also_relevant_to": [],
       "confidence": "high",
-      "reason": "all-cause death measure"
+      "reason": "life expectancy and all deaths"
     },
     {
       "indicator_id": "a041",
+      "chapter_id": "mortality",
+      "category_id": "premature-death",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "premature death"
+    },
+    {
+      "indicator_id": "a042",
       "chapter_id": "injury-violence",
       "category_id": "occupational",
       "also_relevant_to": [],
@@ -590,18 +615,17 @@
       "reason": "work-related lung disease"
     },
     {
-      "indicator_id": "a042",
-      "chapter_id": "other-health-topics",
-      "category_id": "environmental-health",
+      "indicator_id": "a043",
+      "chapter_id": "environmental-health",
+      "category_id": "water",
       "also_relevant_to": [
-        "environmental-health",
         "health-care-access"
       ],
-      "confidence": "medium",
-      "reason": "water fluoridation; Environmental health was too small, folded"
+      "confidence": "high",
+      "reason": "water fluoridation; links to oral health"
     },
     {
-      "indicator_id": "a043",
+      "indicator_id": "a044",
       "chapter_id": "health-care-access",
       "category_id": "providers-workforce",
       "also_relevant_to": [],
@@ -609,7 +633,7 @@
       "reason": "doctors and other providers"
     },
     {
-      "indicator_id": "a044",
+      "indicator_id": "a045",
       "chapter_id": "injury-violence",
       "category_id": "other-injury",
       "also_relevant_to": [],
@@ -617,7 +641,7 @@
       "reason": "other injuries"
     },
     {
-      "indicator_id": "a045",
+      "indicator_id": "a046",
       "chapter_id": "mental-health-substance-use",
       "category_id": "substance-use-overdose",
       "also_relevant_to": [],
@@ -627,13 +651,14 @@
   ],
   "unassigned": [
     {
-      "indicator_id": "a046",
+      "indicator_id": "a047",
       "reason": "row count from the source file, not a health measure"
     }
   ],
   "notes": [
-    "Environmental health had 2 indicators (lead, fluoridation), fewer than 3, so it was folded into Other health topics.",
-    "Death measures are in Mortality (mortality_mode separate), except infant mortality, which stays in Mothers, infants, and children.",
-    "a046 'Record count' looks like metadata. Remove it from the source export."
+    "Cause-specific death rates sit with their condition and list mortality in also_relevant_to (mortality_mode with_condition). Mortality holds life expectancy and premature death.",
+    "Only infant mortality is broken down by group (a018, Black non-Hispanic). Mothers, infants, and children should discuss the gap. Other chapters need group breakdowns to meet the disparities requirement.",
+    "Environmental health has only 2 indicators. It stays a chapter because CHAs are expected to cover it.",
+    "a047 'Record count' looks like metadata. Remove it from the source export."
   ]
 }

@@ -13,7 +13,7 @@ thousands of labeled CHAs yet. What works today, and what this folder is:
 | Piece | File | What it does |
 |---|---|---|
 | Instructions | [`SPEC.md`](SPEC.md) | The rules, in plain English, that the model reads every time. |
-| Chapter menu | [`taxonomy.yml`](taxonomy.yml) | The allowed chapters and categories, based on Healthy People 2030, MAPP 2.0, NYS CHIRS topics, and the Orange County and Mid-Hudson CHAs. Also the house rules (how deaths are handled, when small chapters fold). |
+| Chapter menu | [`taxonomy.yml`](taxonomy.yml) | The allowed chapters and categories, based on Healthy People 2030, MAPP 2.0, NYS CHIRS topics, and the Orange County and Mid-Hudson CHAs. Each chapter is marked required, expected, or optional, based on what PHAB and NYS say a CHA must contain. Also the house rules (how deaths are handled, naming). |
 | Worked examples | [`examples/`](examples/) | Two counties with the right answer filled in. The model copies their style. This is "teaching by example" and it replaces training. |
 | Output shape | [`schema/`](schema/) | The exact JSON the model must return, so code can use it. The API is told to follow it. |
 | Answer key + tests | [`eval/cases/`](eval/cases/) | Counties the model has **not** seen, with hand-checked answers. Run them after every change to see if the change helped or hurt. |
@@ -64,21 +64,22 @@ server-side fallback; the script stops with a message instead.
 ```json
 {
   "chapters": [
-    {"chapter_id": "chronic-disease", "title": "Chronic disease", "order": 6,
+    {"chapter_id": "chronic-disease", "title": "Chronic disease", "order": 7, "data_gap": false,
      "categories": [{"category_id": "cancer", "title": "Cancer"}, ...]}
   ],
   "assignments": [
-    {"indicator_id": "a003", "chapter_id": "chronic-disease", "category_id": "cancer",
-     "also_relevant_to": [], "confidence": "high", "reason": "cancer incidence"}
+    {"indicator_id": "a005", "chapter_id": "chronic-disease", "category_id": "cancer",
+     "also_relevant_to": ["mortality"], "confidence": "high",
+     "reason": "death measure stays with cancer (mortality_mode with_condition)"}
   ],
   "unassigned": [{"indicator_id": "a046", "reason": "row count, not a health measure"}],
-  "notes": ["Environmental health had 2 indicators, so it was folded into Other health topics."]
+  "notes": ["Data gap: no indicators for required chapter 'Health care access and quality'."]
 }
 ```
 
 `assignments` is the source of truth. `also_relevant_to` lists other chapters
-that should link to the indicator (prostate cancer deaths live in Mortality
-but Chronic disease links to them).
+that should link to the indicator (prostate cancer deaths live in Chronic
+disease > Cancer, and the Mortality chapter links to them).
 
 ## Input format
 
@@ -88,10 +89,10 @@ One JSON file per county, matching [`schema/indicator_list.schema.json`](schema/
 Building this file straight from Athena is the next phase; for now make it by
 hand or export it from `cha_raw.reference`.
 
-A county can override house rules:
+A county can override house rules, for example to put every death in one Mortality chapter:
 
 ```json
-"settings": {"mortality_mode": "with_condition", "min_indicators_per_chapter": 2}
+"settings": {"mortality_mode": "separate"}
 ```
 
 ## Making it better

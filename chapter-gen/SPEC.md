@@ -43,7 +43,8 @@ county. The rules in force are repeated at the top of the request.
 - Use the chapters and categories in `taxonomy.yml`. Copy their ids exactly,
   and use their titles unless rule 6 says otherwise.
 - Put chapters in taxonomy order and number `order` 1, 2, 3, ... with no gaps.
-- Leave out taxonomy chapters that would get no indicators.
+- Which chapters appear is set by each chapter's `requirement` (rule 4),
+  not by how many indicators it has.
 - List only categories that get at least one indicator.
 - Place an indicator by **what it measures**, not by the source's topic
   label. CHIRS files "Percentage of adults with health insurance" under
@@ -76,36 +77,41 @@ county. The rules in force are repeated at the top of the request.
 
 ### 3. Deaths
 
-Read `mortality_mode` from the rules in force.
+Read `mortality_mode` from the rules in force. The default is
+`with_condition`.
 
-- `separate`: every death measure goes to the Mortality chapter, in the
-  category for its cause (cancer deaths, heart disease and stroke deaths,
-  other chronic disease deaths, injury/overdose/suicide deaths, other). Put
-  the condition's chapter in `also_relevant_to`.
-- `with_condition`: a cause-specific death measure stays with its condition
-  (lung cancer deaths go to Chronic disease > Cancer) and lists `mortality`
-  in `also_relevant_to`.
-- In both modes: life expectancy, all-cause death rates, total deaths, and
-  premature death (YPLL) go to Mortality > Life expectancy and overall deaths.
-- In both modes: infant, neonatal, perinatal, and maternal deaths go to
-  Mothers, infants, and children, with `mortality` in `also_relevant_to`.
+- `with_condition`: the Mortality chapter shows the overall picture: life
+  expectancy and all deaths, leading causes of death, and premature death
+  (YPLL, deaths before 65 or 75). Every cause-specific death rate stays with
+  its condition (lung cancer deaths go to Chronic disease > Cancer, overdose
+  deaths go to Mental health and substance use > Drug use and overdose,
+  homicide goes to Injury and violence) and lists `mortality` in
+  `also_relevant_to`.
+- `separate` (only when a county asks for it): every death measure goes to
+  Mortality, in the category for its cause (cancer deaths, heart disease and
+  stroke deaths, other chronic disease deaths, injury/overdose/suicide
+  deaths, other). Put the condition's chapter in `also_relevant_to`.
+- In both modes: infant, neonatal, child, and maternal deaths go to Mothers,
+  infants, and children, with `mortality` in `also_relevant_to`.
 - Death measures are not always named "mortality". "Suicides", "Firearm
   fatalities", "Motor vehicle crash deaths", and "Overdose deaths" are all
   death measures.
 
-### 4. Small chapters fold
+### 4. Which chapters appear
 
-- A chapter with fewer indicators than `min_indicators_per_chapter` moves
-  into **Other health topics** (`other-health-topics`). Chapters marked
-  `core: true` (Community profile, Mortality) never fold.
-- Inside Other health topics, each folded chapter becomes one category. Its
-  `category_id` and `title` are the folded chapter's id and title.
-- An indicator in a folded chapter has `chapter_id: other-health-topics`,
-  `category_id: <folded chapter id>`, and the folded chapter id **first** in
-  `also_relevant_to`.
-- Say what folded, and why, in `notes` and in that chapter's `rationale`.
-- Decide folding last, after every indicator has its natural home.
+Each taxonomy chapter has a `requirement`. It comes from what a CHA must
+contain (PHAB Measure 1.1.1 and NYS DOH community health planning guidance).
 
+- `required` (Community profile, Mortality, Social drivers of health,
+  Health care access and quality, Health behaviors): always in the plan.
+  If the county has no indicators for one, still list it with
+  `data_gap: true`, no categories, a `rationale` saying it has no data yet,
+  and a note naming it. A CHA without these sections is incomplete.
+- `expected` (the health challenge topics): in the plan whenever the county
+  has at least one indicator for it. A chapter with one or two indicators is
+  fine. Never merge chapters because they are small.
+- `optional` (Health equity): only under rule 5.
+- `data_gap` is `false` for every chapter that has indicators.
 ### 5. Equity and population groups
 
 - A row for one group (`stratifier` set, or a name like "Infant mortality,
@@ -115,8 +121,10 @@ Read `mortality_mode` from the rules in force.
   Use the Health equity chapter only if there are at least
   `equity_chapter_min_indicators` disparity measures. Otherwise place each
   with its topic and put `health-equity` in `also_relevant_to`.
-- If the county has stratified rows, add a note listing which chapters have
-  them, so the narrative can discuss differences between groups.
+- A CHA must show disparities between groups (PHAB 1.1.1, NYS guidance).
+  Add a note listing which chapters have stratified rows, so the narrative
+  can discuss them. If no row is stratified, add a note saying the plan
+  cannot meet the disparities requirement until group breakdowns are added.
 
 ### 6. Titles
 
@@ -158,9 +166,9 @@ indicators that are hard to place; place them with `low` confidence instead.
 
 ### 10. Notes
 
-Use `notes` for anything the reviewer should know: folded chapters, rows
-that look duplicated, rows that look mislabeled in the source, stratified
-data, and any rule you had to bend.
+Use `notes` for anything the reviewer should know: data gaps in required
+chapters, rows that look duplicated, rows that look mislabeled in the
+source, which chapters have stratified data, and any rule you had to bend.
 
 ## Output
 

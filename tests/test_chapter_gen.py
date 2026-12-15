@@ -22,7 +22,8 @@ def test_worked_examples_follow_every_rule(ex):
     # The model copies these, so they must be perfect.
     errors, warnings = cg.check_plan(cg.load_json(ex / "expected_plan.json"), cg.load_json(ex / "input.json"), TAX)
     assert errors == []
-    assert warnings == []
+    # The small rural example has no group breakdowns on purpose; that is its only warning.
+    assert [w for w in warnings if "broken down by group" not in w] == []
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.name)
@@ -81,19 +82,41 @@ def test_checker_catches_bad_title(good):
     assert any("over" in e and "words" in e for e in errs)
 
 
-def test_checker_catches_small_chapter(good):
+def test_checker_requires_required_chapters(good):
     plan, inp = good
     plan = copy.deepcopy(plan)
-    # Move all but one maternal-child indicator out: one left, below the minimum.
-    mc = [a for a in plan["assignments"] if a["chapter_id"] == "maternal-child"]
-    for a in mc[1:]:
-        plan["unassigned"].append({"indicator_id": a["indicator_id"], "reason": "test"})
-        plan["assignments"].remove(a)
-    assert any("Fold it into other-health-topics" in e for e in errors_for(plan, inp))
+    plan["chapters"] = [c for c in plan["chapters"] if c["chapter_id"] != "social-drivers"]
+    assert any("Required chapter 'social-drivers' is missing" in e for e in errors_for(plan, inp))
 
 
-def test_with_condition_keeps_deaths_with_condition():
-    inp = {"county": "Test County", "state": "NY", "settings": {"mortality_mode": "with_condition"},
+def test_thin_county_keeps_required_chapters_as_data_gaps():
+    inp = {"county": "Tiny County", "state": "MT",
+           "indicators": [{"id": "t1", "name": "Total population"},
+                          {"id": "t2", "name": "Life expectancy"},
+                          {"id": "t3", "name": "Chlamydia rate"}]}
+    plan = cg.baseline_plan(inp, TAX)
+    assert errors_for(plan, inp) == []
+    by_id = {c["chapter_id"]: c for c in plan["chapters"]}
+    required = [c["id"] for c in TAX["chapters"] if c["requirement"] == "required"]
+    assert all(r in by_id for r in required)
+    assert by_id["social-drivers"]["data_gap"] is True
+    assert by_id["infectious-disease"]["data_gap"] is False  # one indicator is enough
+    assert "maternal-child" not in by_id  # expected chapters appear only with data
+    assert any("Data gap" in n and "Social drivers" in n for n in plan["notes"])
+
+
+def test_separate_mode_moves_deaths_to_mortality():
+    inp = {"county": "Test County", "state": "NY", "settings": {"mortality_mode": "separate"},
+           "indicators": [{"id": "t1", "name": "Age-adjusted lung cancer mortality rate per 100,000"},
+                          {"id": "t2", "name": "Infant mortality rate"}]}
+    plan = cg.baseline_plan(inp, TAX)
+    got = {a["indicator_id"]: (a["chapter_id"], a["category_id"]) for a in plan["assignments"]}
+    assert got["t1"] == ("mortality", "cancer-deaths")
+    assert got["t2"] == ("maternal-child", "infant-health")
+
+
+def test_default_keeps_deaths_with_condition():
+    inp = {"county": "Test County", "state": "NY",
            "indicators": [{"id": "t1", "name": "Age-adjusted lung cancer mortality rate per 100,000"},
                           {"id": "t2", "name": "Lung cancer incidence rate"},
                           {"id": "t3", "name": "Breast cancer incidence rate"},
@@ -104,16 +127,18 @@ def test_with_condition_keeps_deaths_with_condition():
     assert "mortality" in t1["also_relevant_to"]
     t4 = next(a for a in plan["assignments"] if a["indicator_id"] == "t4")
     assert t4["chapter_id"] == "mortality"
+    assert plan["mortality_mode"] == "with_condition"
 
 
-def test_score_counts_alternates_and_folds():
+def test_score_counts_alternates():
     gold = {"expect": {"x1": {"chapter": "chronic-disease", "category": "cancer", "alt_chapters": ["health-care-access"]},
                        "x2": {"chapter": "environmental-health", "category": "water", "alt_chapters": []},
                        "x3": {"unassigned": True}}}
     plan = {"assignments": [
         {"indicator_id": "x1", "chapter_id": "health-care-access", "category_id": "preventive-care-screening", "also_relevant_to": []},
-        {"indicator_id": "x2", "chapter_id": "other-health-topics", "category_id": "environmental-health", "also_relevant_to": ["environmental-health"]}],
+        {"indicator_id": "x2", "chapter_id": "environmental-health", "category_id": "lead-toxics", "also_relevant_to": []}],
         "unassigned": [{"indicator_id": "x3", "reason": "junk"}]}
     s = cg.score_plan(plan, gold)
     assert s["chapter_accuracy"] == 1.0
+    assert s["category_accuracy"] == 0.0
     assert s["unassigned_recall"] == 1.0
