@@ -102,7 +102,7 @@ def test_thin_county_keeps_required_chapters_as_data_gaps():
     assert by_id["social-drivers"]["data_gap"] is True
     assert by_id["infectious-disease"]["data_gap"] is False  # one indicator is enough
     assert "maternal-child" not in by_id  # expected chapters appear only with data
-    assert any("Data gap" in n and "Social drivers" in n for n in plan["notes"])
+    assert any("Data gap" in n and "Social determinants" in n for n in plan["notes"])
 
 
 def test_separate_mode_moves_deaths_to_mortality():

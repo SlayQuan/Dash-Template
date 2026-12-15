@@ -50,8 +50,8 @@ county. The rules in force are repeated at the top of the request.
   label. CHIRS files "Percentage of adults with health insurance" under
   "Health Status and Social Determinants of Health", but it belongs in
   Health care access > Health insurance. County Health Rankings files food
-  insecurity under "Health Behaviors", but it belongs in Social drivers >
-  Income, jobs, and food.
+  insecurity under "Health Behaviors", but it belongs in Social
+  determinants of health > Income, jobs, and food.
 
 ### 2. Every indicator exactly once
 
@@ -63,12 +63,16 @@ county. The rules in force are repeated at the top of the request.
 - How to choose the primary home when two chapters fit:
   1. Deaths follow rule 3.
   2. Screenings, checkups, insurance, and provider supply go to Health care
-     access, with the disease chapter in `also_relevant_to`.
+     access, with the disease chapter in `also_relevant_to`. That includes
+     who paid for a birth (births paid by Medicaid or self-pay, uninsured
+     mothers): Health care access > Health insurance, with `maternal-child`
+     in `also_relevant_to`. Prenatal care itself stays in Mothers, infants,
+     and children.
   3. Vaccination rates go to Infectious disease, even for children.
   4. Obesity, weight, diet, and physical activity go to Health behaviors,
      even for children.
   5. Pregnancy, birth, and infant measures go to Mothers, infants, and
-     children. Other child and teen measures go to the topic chapter
+     children (except who paid for the birth: see 2). Other child and teen measures go to the topic chapter
      (asthma in children goes to Chronic disease > Asthma and lung disease)
      with `maternal-child` in `also_relevant_to`.
   6. Suicide, self-harm, and overdose (non-fatal) go to Mental health and
@@ -102,7 +106,7 @@ Read `mortality_mode` from the rules in force. The default is
 Each taxonomy chapter has a `requirement`. It comes from what a CHA must
 contain (PHAB Measure 1.1.1 and NYS DOH community health planning guidance).
 
-- `required` (Community profile, Mortality, Social drivers of health,
+- `required` (Community profile, Mortality, Social determinants of health,
   Health care access and quality, Health behaviors): always in the plan.
   If the county has no indicators for one, still list it with
   `data_gap: true`, no categories, a `rationale` saying it has no data yet,
