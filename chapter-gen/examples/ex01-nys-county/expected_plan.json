@@ -210,6 +210,10 @@
       "rationale": "",
       "categories": [
         {
+          "category_id": "unintentional-injury",
+          "title": "Unintentional injury"
+        },
+        {
           "category_id": "falls",
           "title": "Falls"
         },
@@ -224,10 +228,6 @@
         {
           "category_id": "occupational",
           "title": "Work-related injury and illness"
-        },
-        {
-          "category_id": "other-injury",
-          "title": "Other injuries"
         }
       ]
     },
@@ -635,10 +635,10 @@
     {
       "indicator_id": "a045",
       "chapter_id": "injury-violence",
-      "category_id": "other-injury",
+      "category_id": "unintentional-injury",
       "also_relevant_to": [],
       "confidence": "high",
-      "reason": "other injuries"
+      "reason": "all unintentional injuries counted together"
     },
     {
       "indicator_id": "a046",

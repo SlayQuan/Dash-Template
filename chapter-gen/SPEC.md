@@ -62,12 +62,14 @@ county. The rules in force are repeated at the top of the request.
   Never list the primary chapter in `also_relevant_to`.
 - How to choose the primary home when two chapters fit:
   1. Deaths follow rule 3.
-  2. Screenings, checkups, insurance, and provider supply go to Health care
-     access, with the disease chapter in `also_relevant_to`. That includes
-     who paid for a birth (births paid by Medicaid or self-pay, uninsured
-     mothers): Health care access > Health insurance, with `maternal-child`
-     in `also_relevant_to`. Prenatal care itself stays in Mothers, infants,
-     and children.
+  2. Screenings, checkups, insurance, provider supply, and potentially
+     preventable hospital stays go to Health care access, with the disease
+     chapter in `also_relevant_to`. A preventable stay for one disease
+     (preventable asthma or pneumonia admissions) still goes to Health care
+     access, in Preventable hospital stays. Who paid for a birth (births paid
+     by Medicaid or self-pay, uninsured mothers) goes to Health care access,
+     in Health insurance, with `maternal-child` in `also_relevant_to`.
+     Prenatal care itself stays in Mothers, infants, and children.
   3. Vaccination rates go to Infectious disease, even for children.
   4. Obesity, weight, diet, and physical activity go to Health behaviors,
      even for children.
@@ -77,7 +79,12 @@ county. The rules in force are repeated at the top of the request.
      with `maternal-child` in `also_relevant_to`.
   6. Suicide, self-harm, and overdose (non-fatal) go to Mental health and
      substance use, not Injury.
-  7. Otherwise pick the chapter a reader would look in first.
+  7. Who is in the schools (English learners, economically disadvantaged
+     students, students with disabilities, by district) goes to Social
+     determinants of health > Student population, with `community-profile`
+     in `also_relevant_to`. A table that also has outcomes such as
+     graduation goes to Education.
+  8. Otherwise pick the chapter a reader would look in first.
 
 ### 3. Deaths
 

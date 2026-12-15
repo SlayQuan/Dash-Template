@@ -137,6 +137,11 @@ chapters:
       - id: education
         title: Education
         keywords: ['graduat', 'high school', 'some college', 'educational attainment', 'bachelor', 'kindergarten', 'chronic absen', 'pre-?k', 'reading proficien', 'disconnected youth']
+      # Who is in the schools: English learners, students from low-income
+      # families, students with disabilities. Outcomes (graduation) stay in Education.
+      - id: student-population
+        title: Student population
+        keywords: ['english (language )?learner', 'students with disabilit', 'economically disadvantaged students', 'student (population|enrollment)']
       - id: neighborhood-built-environment
         title: Housing, transportation, and neighborhoods
         keywords: ['housing', 'homeless', '\brent(er|ers|al)?\b', 'vehicle', 'commut', 'public transport', 'broadband', 'internet', 'food desert', 'grocery', '\bparks?\b', 'walkab', 'eviction', 'overcrowd']
@@ -283,6 +288,11 @@ chapters:
     description: Unintentional injuries, violence, and work-related harm.
     hp2030: [Injury Prevention, Violence Prevention]
     categories:
+      # All unintentional injuries counted together (deaths, hospital stays,
+      # ER visits). A measure of one cause goes to that cause's category.
+      - id: unintentional-injury
+        title: Unintentional injury
+        keywords: ['unintentional injur', 'accidental (injur|death)']
       - id: falls
         title: Falls
         keywords: ['fall']
