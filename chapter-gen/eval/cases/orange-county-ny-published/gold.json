@@ -219,10 +219,10 @@
       "oc_object": "language-spoken-home"
     },
     "oc031": {
-      "chapter": "community-profile",
-      "category": "race-ethnicity-language",
+      "chapter": "social-drivers",
+      "category": "student-population",
       "alt_chapters": [
-        "social-drivers"
+        "community-profile"
       ],
       "oc_published_section": "07-SDOH > 8.1 Education Access and Quality",
       "oc_object": "english-language-eco-disad-disability"
@@ -560,21 +560,21 @@
       "oc_object": "asthma-hosp-0to17-rande-aar"
     },
     "oc072": {
-      "chapter": "chronic-disease",
-      "category": "respiratory",
+      "chapter": "health-care-access",
+      "category": "quality-preventable-hospitalization",
       "alt_chapters": [
-        "maternal-child",
-        "health-care-access"
+        "chronic-disease",
+        "maternal-child"
       ],
       "oc_published_section": "08-leading-health-issues > 9.1.6 Asthma",
       "oc_object": "ppasthma-2to17-crude"
     },
     "oc073": {
-      "chapter": "infectious-disease",
-      "category": "respiratory-infections",
+      "chapter": "health-care-access",
+      "category": "quality-preventable-hospitalization",
       "alt_chapters": [
-        "chronic-disease",
-        "health-care-access"
+        "infectious-disease",
+        "chronic-disease"
       ],
       "oc_published_section": "08-leading-health-issues > 9.2 Pneumonia and Influenza",
       "oc_object": "pppneumonia-adult-aar"
@@ -1457,7 +1457,7 @@
     },
     "oc180": {
       "chapter": "injury-violence",
-      "category": "other-injury",
+      "category": "unintentional-injury",
       "alt_chapters": [
         "mortality"
       ],
@@ -1466,14 +1466,14 @@
     },
     "oc181": {
       "chapter": "injury-violence",
-      "category": "other-injury",
+      "category": "unintentional-injury",
       "alt_chapters": [],
       "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
       "oc_object": "unintent-injury-hospital-rande-aar"
     },
     "oc182": {
       "chapter": "injury-violence",
-      "category": "other-injury",
+      "category": "unintentional-injury",
       "alt_chapters": [
         "mortality"
       ],
@@ -1482,7 +1482,7 @@
     },
     "oc183": {
       "chapter": "injury-violence",
-      "category": "other-injury",
+      "category": "unintentional-injury",
       "alt_chapters": [
         "mortality"
       ],
@@ -1491,7 +1491,7 @@
     },
     "oc184": {
       "chapter": "injury-violence",
-      "category": "other-injury",
+      "category": "unintentional-injury",
       "alt_chapters": [
         "mortality"
       ],
@@ -1500,7 +1500,7 @@
     },
     "oc185": {
       "chapter": "injury-violence",
-      "category": "other-injury",
+      "category": "unintentional-injury",
       "alt_chapters": [
         "mortality"
       ],
