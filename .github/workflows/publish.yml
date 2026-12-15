@@ -64,6 +64,21 @@ jobs:
       - name: Get the numbers from Athena
         run: python scripts/fetch_from_athena.py
 
+      # The same rows the site publishes, as a download on this run's page.
+      # `chapter_gen.py input-from-rows` makes the chapter generator's input from it.
+      - name: Save the fetched rows
+        uses: actions/upload-artifact@v4
+        with:
+          name: athena-rows
+          path: data/athena/indicators_public.csv
+          if-no-files-found: error
+          retention-days: 30
+
+      # Puts the rows in the chapters of chapter-gen/plans/<client_id>.plan.json.
+      # Without a plan it changes nothing.
+      - name: Sort the numbers into the chapter plan
+        run: python scripts/apply_plan.py
+
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 

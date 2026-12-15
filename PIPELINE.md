@@ -81,6 +81,7 @@ Census API ─────acs_loader Lambda───┘     (one table, every cl
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
 - A table or figure is identified by **chapter + type + number**, as in the template. If two loads have the same one, the newest wins. For example, a CSV can update Table 1 of `06-mortality` without touching the Excel file.
 - `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
+- If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), `apply_plan.py` then moves each row from its 05 to 09 chapter into the plan's chapter and section. Without a plan it changes nothing. See "Chapters from a plan" in Phase 2.
 
 ## Decisions still open
 
@@ -103,6 +104,10 @@ county-config.yml                 pipeline: block, the per-client settings (clie
 scripts/pipeline_config.py        reads that block
 scripts/load_to_athena.py         Excel template -> Athena
 scripts/fetch_from_athena.py      Athena -> data/json/ (replaces convert.py in the build)
+scripts/apply_plan.py             data/json/ -> the county's plan chapters (no plan: no change)
+scripts/site_plan.py              plan -> chapter pages and menus; used by chapter_gen.py and apply_plan.py
+chapter-gen/plans/                each county's approved chapter plan and the input it was made from
+chapters/assessment/              chapter pages made from the plan (by `chapter_gen.py pages`)
 scripts/convert.py                unchanged behaviour; its checks are now shared with the two above
 scripts/render_helpers.py         now shows "Suppressed" for a hidden value instead of failing
 includes/chat.html                the chat box (left in the repo; include it from _quarto.yml after Phase 3)
@@ -255,6 +260,8 @@ For this repo those variables are `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:ro
 *Done looks like:* a green run and the live site showing the client's numbers. It also runs every Monday, so new CSV and Census loads reach the site within a week.
 
 If the build fails at "Get the numbers from Athena", the log says why (no rows for the client, or the same template problems `convert.py` reports). Nothing is published until it passes.
+
+**2.6 Chapters from a plan (when you're ready).** Each run saves the rows it published as a download named `athena-rows`. Make the chapter generator's input from it, have Claude plan the chapters, review the plan, and run `chapter_gen.py pages`. Steps: [`chapter-gen/README.md`, "From plan to website"](chapter-gen/README.md#from-plan-to-website). After that, the step "Sort the numbers into the chapter plan" puts each build's rows into the plan's chapters. Indicators the plan doesn't know yet are published on a "Not yet sorted" page and listed as warnings in the run.
 
 ---
 

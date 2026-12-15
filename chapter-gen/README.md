@@ -2,7 +2,8 @@
 
 Give it a county's list of health indicators. It suggests the CHA's data
 chapters, their sub-sections (categories), and which indicator goes where.
-A person reviews the plan before it becomes `chapters/*.qmd` files.
+A person reviews the plan before it becomes the site's chapter pages
+(see [From plan to website](#from-plan-to-website)).
 
 ## Do I need to "train" a model?
 
@@ -51,7 +52,7 @@ python scripts/chapter_gen.py check --input chapter-gen/eval/cases/edge-cases/in
 # 5. Run the whole test set and get a scorecard.
 python scripts/chapter_gen.py eval                 # keyword baseline
 python scripts/chapter_gen.py eval --engine llm    # Claude (costs a little per run)
-pytest tests/test_chapter_gen.py                   # the rule checker's own tests
+pytest tests/test_chapter_gen.py tests/test_site_plan.py   # the tools' own tests
 ```
 
 `generate` uses Claude Opus 5.5 by default (`--model` to change it). On the
@@ -86,14 +87,76 @@ disease > Cancer, and the Mortality chapter links to them).
 One JSON file per county, matching [`schema/indicator_list.schema.json`](schema/indicator_list.schema.json).
 `source`, `topic`, and `subgroup` match the planned Athena layout
 (source > topic > subgroup, for example `NYS CHIRS > Cancer Indicators > Prostate`).
-Building this file straight from Athena is the next phase; for now make it by
-hand or export it from `cha_raw.reference`.
+For a real county, make it from the rows the site publishes with
+`input-from-rows` (see the next section). The public rows have no `topic` or
+`subgroup`, so those stay blank, and each id is made from the indicator's name.
 
 A county can override house rules, for example to put every death in one Mortality chapter:
 
 ```json
 "settings": {"mortality_mode": "separate"}
 ```
+
+## From plan to website
+
+A county's plan decides its site's assessment chapters. Until a county has a
+plan, its site keeps the five fixed chapters (05 to 09) the data comes with.
+
+**1. Get the rows.** Every run of the publish workflow saves the rows it
+published as a download called `athena-rows` (kept 30 days). In GitHub:
+Actions > Publish site > the latest run > Artifacts. Or in the terminal:
+
+```bash
+gh run download --name athena-rows --dir data/athena    # newest run
+```
+
+**2. Make the input and the plan.** `<client_id>` is `pipeline.client_id` in
+`county-config.yml`, for example `orange-county-ny`.
+
+```bash
+python scripts/chapter_gen.py input-from-rows --rows data/athena/indicators_public.csv
+python scripts/chapter_gen.py generate --input chapter-gen/plans/<client_id>.input.json \
+    --out chapter-gen/plans/<client_id>.plan.json
+```
+
+**3. Review the plan.** Fix anything you'd place differently in the plan
+file, then `check` it again.
+
+**4. Make the pages.**
+
+```bash
+python scripts/chapter_gen.py pages --plan chapter-gen/plans/<client_id>.plan.json
+quarto preview      # after fetching data, or with apply_plan.py on sample rows
+```
+
+`pages` writes one page per plan chapter in `chapters/assessment/`, a chapter
+list the home page reads (`chapters/assessment/_chapters.json`), and the
+"The Assessment" menu and sidebar in `_quarto.yml`. It removes the fixed
+05 to 09 pages. Commit the plan, its input, and everything `pages` wrote in
+one pull request. Its checks fail if the pages don't match the plan.
+
+You can rewrite the paragraph at the top of any chapter page. `pages` keeps
+it when it runs again, and updates only the title, description, and menus.
+
+**Every build after that.** The publish workflow runs
+`scripts/apply_plan.py` after fetching the rows. It puts each row in its plan
+chapter, under a heading for its section, in the plan's order, and numbers
+the tables and figures again. Rows the plan left out on purpose (its
+`unassigned` list) are dropped.
+
+### Updating a plan
+
+When new indicators arrive (a new data source, or a renamed indicator), the
+plan doesn't know them. The build still publishes them, on a page called
+"Not yet sorted" that the home page links to, and the build log and run
+summary list them as warnings. To give them a chapter:
+
+1. Download the newest `athena-rows` and run `input-from-rows` again. The
+   ids of indicators already in the plan don't change.
+2. Either run `generate` again and review the whole plan, or add the new ids
+   to `assignments` in the plan by hand.
+3. Run `pages` again and commit. If nothing is left unsorted, the "Not yet
+   sorted" card disappears from the home page.
 
 ## Making it better
 

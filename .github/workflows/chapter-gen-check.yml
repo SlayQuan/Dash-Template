@@ -6,8 +6,14 @@ on:
   pull_request:
     paths:
       - "chapter-gen/**"
+      - "chapters/assessment/**"
+      - "_quarto.yml"
       - "scripts/chapter_gen.py"
+      - "scripts/site_plan.py"
+      - "scripts/apply_plan.py"
+      - "scripts/render_helpers.py"
       - "tests/test_chapter_gen.py"
+      - "tests/test_site_plan.py"
   workflow_dispatch:
 
 permissions:
@@ -22,8 +28,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml pytest
-      - name: Rule checker tests
-        run: pytest -q tests/test_chapter_gen.py
+      - run: pip install pyyaml pytest pandas
+      - name: Rule checker and site plan tests
+        run: pytest -q tests/test_chapter_gen.py tests/test_site_plan.py
       - name: Keyword baseline scorecard
         run: python scripts/chapter_gen.py eval
+      # The plan for this site's county (pipeline.client_id in county-config.yml)
+      # must pass the rule check, and the site pages must match it, or the
+      # publish workflow stops.
+      - name: This county's chapter plan
+        run: |
+          client=$(python -c "import sys; sys.path.insert(0, 'scripts'); import pipeline_config; print(pipeline_config.load()['client_id'])")
+          plan="chapter-gen/plans/$client.plan.json"
+          if [ -f "$plan" ]; then
+            python scripts/chapter_gen.py pages --plan "$plan" --check
+          else
+            echo "No chapter plan for $client yet; the site keeps the chapters the data came with."
+          fi
