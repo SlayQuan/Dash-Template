@@ -5,10 +5,22 @@
 #  use chapters and categories listed here, unless enough indicators fail
 #  to fit anything (see rules.allow_new_chapter_min_indicators).
 #
-#  Built from: Healthy People 2030 topic areas and its five social
-#  determinants of health domains, MAPP 2.0 Community Status Assessment
-#  sections, the NYS CHIRS topic areas, and the chapter layout of the
-#  Orange County and Mid-Hudson digital CHAs.
+#  Built from: what a CHA must contain (PHAB Standards & Measures v2022,
+#  Measure 1.1.1, and NYS DOH 2025-2030 community health planning
+#  guidance), Healthy People 2030 topics and SDOH domains, MAPP 2.0
+#  Community Status Assessment, NYS CHIRS topic areas, and the chapter
+#  layout of the Orange County and Mid-Hudson digital CHAs.
+#
+#  Each chapter has a `requirement`:
+#    required  Always in the plan. A CHA is incomplete without it. If the
+#              county has no indicators for it, the plan still lists it and
+#              marks it as a data gap.
+#    expected  In the plan whenever the county has at least one indicator
+#              for it. These are the "health challenges" topics PHAB and
+#              NYS expect a CHA to describe.
+#    optional  Only when its own rule says so (health equity).
+#  So the chapter count comes from the requirements, not from how many
+#  indicators a chapter has. See REQUIREMENTS.md for the sources.
 #
 #  Edit this file to change house style. Bump `version` when you do, so
 #  saved plans say which taxonomy they were made with.
@@ -18,21 +30,21 @@ version: 1
 
 # House rules. The validator enforces these, and SPEC.md tells the model.
 rules:
-  # separate:       every death indicator goes in the Mortality chapter,
-  #                 grouped by cause (what the Orange County site does today).
-  # with_condition: death indicators stay with their condition
-  #                 (lung cancer deaths -> Chronic disease > Cancer) and
-  #                 list "mortality" in also_relevant_to.
-  # In both modes infant, neonatal, and maternal deaths stay in
-  # maternal-child, and all-cause measures (life expectancy, all-cause
-  # mortality, premature death) stay in Mortality.
-  mortality_mode: separate
+  # with_condition (the standard): the Mortality chapter holds the overall
+  #                 picture (life expectancy, all-cause deaths, leading
+  #                 causes, premature death). Each cause-specific death rate
+  #                 stays with its condition (lung cancer deaths -> Chronic
+  #                 disease > Cancer) and lists "mortality" in
+  #                 also_relevant_to. This is how the published Orange County
+  #                 and Mid-Hudson CHAs and most US CHAs read: a reader finds
+  #                 everything about one health issue in one place.
+  # separate:       every death measure goes in Mortality, grouped by cause.
+  #                 A per-county override for departments that want one
+  #                 death chapter.
+  # In both modes infant, child, and maternal deaths stay in maternal-child.
+  mortality_mode: with_condition
 
-  # A chapter with fewer indicators than this is folded into
-  # other-health-topics. Chapters marked core: true are never folded.
-  min_indicators_per_chapter: 3
-
-  max_chapters: 12
+  max_chapters: 13
   max_categories_per_chapter: 8
 
   # Chapter and category titles: sentence case, at most this many words,
@@ -58,7 +70,8 @@ rules:
 chapters:
   - id: community-profile
     title: Community profile
-    core: true
+    requirement: required
+    required_by: "PHAB 1.1.1 demographics; NYS 'Community Description: Demographics'"
     description: Who lives in the county and how they rate their own health.
     hp2030: [Populations]
     categories:
@@ -78,9 +91,43 @@ chapters:
         title: General health status
         keywords: ['fair or poor health', 'self[- ]rated health', 'poor physical health days', 'physically unhealthy', 'healthy days', 'quality of life']
 
+  - id: mortality
+    title: Mortality
+    requirement: required
+    required_by: "PHAB 1.1.1 health status; NYS 'Relevant Health Indicators'; both OC and Mid-Hudson CHAs"
+    description: The overall picture of death in the county. Cause-specific death rates live with their condition unless mortality_mode is separate.
+    hp2030: [Health Conditions]
+    categories:
+      - id: overall-mortality
+        title: Life expectancy and all deaths
+        keywords: ['life expectancy', 'all[- ]cause', 'total deaths', 'crude death rate', 'deaths, all causes']
+      - id: leading-causes
+        title: Leading causes of death
+        keywords: ['leading causes? of death', 'top (five|ten|5|10) causes']
+      - id: premature-death
+        title: Premature death
+        keywords: ['premature (death|mortality)', 'years of potential life', 'ypll', 'deaths? before age']
+      # The categories below are used only when mortality_mode is separate.
+      - id: cancer-deaths
+        title: Cancer deaths
+        keywords: []
+      - id: heart-stroke-deaths
+        title: Heart disease and stroke deaths
+        keywords: []
+      - id: chronic-disease-deaths
+        title: Other chronic disease deaths
+        keywords: []
+      - id: injury-overdose-deaths
+        title: Injury, overdose, and suicide deaths
+        keywords: []
+      - id: other-deaths
+        title: Other causes of death
+        keywords: []
+
   - id: social-drivers
     title: Social drivers of health
-    core: false
+    requirement: required
+    required_by: "PHAB 1.1.1 contributing factors / SDOH; NYS Prevention Agenda SDOH domains"
     description: Conditions where people live, learn, work, and play (Healthy People 2030 SDOH domains).
     hp2030: [Social Determinants of Health]
     categories:
@@ -99,7 +146,8 @@ chapters:
 
   - id: health-care-access
     title: Health care access and quality
-    core: false
+    requirement: required
+    required_by: "NYS demographics list (insurance, regular care); Prevention Agenda Health Care Access and Quality domain"
     description: Insurance, providers, preventive care, and how well care works.
     hp2030: [Health Care Access and Quality, Health Care]
     categories:
@@ -121,7 +169,8 @@ chapters:
 
   - id: health-behaviors
     title: Health behaviors
-    core: false
+    requirement: required
+    required_by: "PHAB 1.1.1 'health status and health behaviors'; NYS 'Health Challenges and Associated Risk Factors'"
     description: Choices and habits that shape health, plus weight.
     hp2030: [Health Behaviors]
     categories:
@@ -140,7 +189,8 @@ chapters:
 
   - id: maternal-child
     title: Mothers, infants, and children
-    core: false
+    requirement: expected
+    required_by: "Health challenge topic; Prevention Agenda prenatal care and healthy children priorities"
     description: Pregnancy, birth, infancy, and child and teen health.
     hp2030: [Pregnancy and Childbirth, Infants, Children, Adolescents]
     categories:
@@ -162,7 +212,8 @@ chapters:
 
   - id: chronic-disease
     title: Chronic disease
-    core: false
+    requirement: expected
+    required_by: "Health challenge topic; Prevention Agenda chronic disease preventive services"
     description: Long-term conditions such as cancer, heart disease, diabetes, and asthma.
     hp2030: [Health Conditions]
     categories:
@@ -187,7 +238,8 @@ chapters:
 
   - id: infectious-disease
     title: Infectious disease
-    core: false
+    requirement: expected
+    required_by: "Health challenge topic (Healthy People 2030)"
     description: Diseases that spread between people or from the environment, and vaccination.
     hp2030: [Infectious Disease, Vaccination, Sexually Transmitted Infections]
     categories:
@@ -209,7 +261,8 @@ chapters:
 
   - id: mental-health-substance-use
     title: Mental health and substance use
-    core: false
+    requirement: expected
+    required_by: "Health challenge topic; Prevention Agenda suicide, depression, substance misuse priorities"
     description: Emotional wellbeing, suicide, and drug use.
     hp2030: [Mental Health and Mental Disorders, Drug and Alcohol Use]
     categories:
@@ -225,7 +278,8 @@ chapters:
 
   - id: injury-violence
     title: Injury and violence
-    core: false
+    requirement: expected
+    required_by: "Health challenge topic; Prevention Agenda injuries and violence priority"
     description: Unintentional injuries, violence, and work-related harm.
     hp2030: [Injury Prevention, Violence Prevention]
     categories:
@@ -247,7 +301,8 @@ chapters:
 
   - id: environmental-health
     title: Environmental health
-    core: false
+    requirement: expected
+    required_by: "Health challenge topic; PHAB built environment"
     description: Air, water, lead, and climate.
     hp2030: [Environmental Health]
     categories:
@@ -264,34 +319,10 @@ chapters:
         title: Heat and climate
         keywords: ['heat', 'climate', 'flood', 'extreme weather', 'tree canopy']
 
-  - id: mortality
-    title: Mortality
-    core: true
-    description: Life expectancy and causes of death.
-    hp2030: [Health Conditions]
-    categories:
-      - id: overall-mortality
-        title: Life expectancy and overall deaths
-        keywords: ['life expectancy', 'all[- ]cause', 'premature death', 'years of potential life', 'ypll', 'leading causes of death', 'total deaths', 'premature mortality']
-      - id: cancer-deaths
-        title: Cancer deaths
-        keywords: []
-      - id: heart-stroke-deaths
-        title: Heart disease and stroke deaths
-        keywords: []
-      - id: chronic-disease-deaths
-        title: Other chronic disease deaths
-        keywords: []
-      - id: injury-overdose-deaths
-        title: Injury, overdose, and suicide deaths
-        keywords: []
-      - id: other-deaths
-        title: Other causes of death
-        keywords: []
-
   - id: health-equity
     title: Health equity
-    core: false
+    requirement: optional
+    required_by: "PHAB 1.1.1 disparities (also required inside every chapter, see SPEC rule 5)"
     optional: true
     description: Only explicit gaps between groups (ratios, differences). See rules.equity_chapter_min_indicators.
     hp2030: [Health Equity]
@@ -300,16 +331,9 @@ chapters:
         title: Gaps between groups
         keywords: ['ratio of', 'disparity', 'gap between', 'rate ratio', 'difference between', ' to white ']
 
-  - id: other-health-topics
-    title: Other health topics
-    core: false
-    fallback: true
-    description: Holds chapters that were too small to stand alone. Each folded chapter becomes one category here, with the chapter's id and title.
-    hp2030: []
-    categories: []
 
 # Words that mean "this is a death measure". Used with rules.mortality_mode.
-death_keywords: ['mortality', 'death', 'deaths', 'fatalit', 'died', 'life expectancy', 'years of potential life', 'ypll', 'premature death']
+death_keywords: ['mortality', 'death', 'deaths', 'fatalit', 'died', 'suicides', 'homicides', 'life expectancy', 'years of potential life', 'ypll', 'premature death']
 
-# Words that send a death measure to maternal-child no matter the mode.
-infant_maternal_death_keywords: ['infant', 'neonatal', 'perinatal', 'maternal', 'fetal', 'sudden unexpected', 'sids']
+# Words that send a death measure to maternal-child in every mode.
+infant_maternal_death_keywords: ['infant', 'neonatal', 'perinatal', 'maternal', 'fetal', 'sudden unexpected', 'sids', 'child mortality', 'child death', 'deaths? (among|of) children']
