@@ -2,9 +2,6 @@
   "county": "Example County B",
   "state": "MT",
   "population": 9000,
-  "settings": {
-    "mortality_mode": "with_condition"
-  },
   "indicators": [
     {
       "id": "b001",

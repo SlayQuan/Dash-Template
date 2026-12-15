@@ -124,202 +124,210 @@
     },
     {
       "id": "a018",
+      "name": "Infant mortality rate per 1,000 live births",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Infant mortality",
+      "stratifier": "Black non-Hispanic"
+    },
+    {
+      "id": "a019",
       "name": "Teen pregnancy rate per 1,000 females aged 15-17 years",
       "source": "NYS CHIRS",
       "topic": "Family Planning/Natality Indicators",
       "subgroup": "Teen pregnancy"
     },
     {
-      "id": "a019",
+      "id": "a020",
       "name": "Percentage of births with early (1st trimester) prenatal care",
       "source": "NYS CHIRS",
       "topic": "Maternal and Infant Health Indicators",
       "subgroup": "Prenatal care"
     },
     {
-      "id": "a020",
+      "id": "a021",
       "name": "Fall hospitalization rate per 10,000, aged 65+ years",
       "source": "NYS CHIRS",
       "topic": "Injury Indicators",
       "subgroup": "Falls"
     },
     {
-      "id": "a021",
+      "id": "a022",
       "name": "Motor vehicle mortality rate per 100,000",
       "source": "NYS CHIRS",
       "topic": "Injury Indicators",
       "subgroup": "Motor vehicle"
     },
     {
-      "id": "a022",
+      "id": "a023",
       "name": "Assault hospitalization rate per 10,000",
       "source": "NYS CHIRS",
       "topic": "Injury Indicators",
       "subgroup": "Assault"
     },
     {
-      "id": "a023",
+      "id": "a024",
       "name": "Age-adjusted suicide mortality rate per 100,000",
       "source": "NYS CHIRS",
       "topic": "Injury Indicators",
       "subgroup": "Suicide"
     },
     {
-      "id": "a024",
+      "id": "a025",
       "name": "Overdose deaths involving any opioid, crude rate per 100,000",
       "source": "NYS CHIRS",
       "topic": "Opioid Indicators",
       "subgroup": "Overdose deaths"
     },
     {
-      "id": "a025",
+      "id": "a026",
       "name": "Emergency department visits involving any opioid overdose, crude rate per 100,000",
       "source": "NYS CHIRS",
       "topic": "Opioid Indicators",
       "subgroup": "ED visits"
     },
     {
-      "id": "a026",
+      "id": "a027",
       "name": "Age-adjusted percentage of adults who are current smokers",
       "source": "NYS CHIRS",
       "topic": "Tobacco and Alcohol Use Indicators",
       "subgroup": "Smoking"
     },
     {
-      "id": "a027",
+      "id": "a028",
       "name": "Age-adjusted percentage of adults with obesity",
       "source": "NYS CHIRS",
       "topic": "Obesity and Related Indicators",
       "subgroup": "Adult obesity"
     },
     {
-      "id": "a028",
+      "id": "a029",
       "name": "Age-adjusted percentage of adults who binge drink",
       "source": "NYS CHIRS",
       "topic": "Tobacco and Alcohol Use Indicators",
       "subgroup": "Binge drinking"
     },
     {
-      "id": "a029",
+      "id": "a030",
       "name": "Percentage of children aged 2-4 years in WIC with obesity",
       "source": "NYS CHIRS",
       "topic": "Obesity and Related Indicators",
       "subgroup": "Child obesity"
     },
     {
-      "id": "a030",
+      "id": "a031",
       "name": "Percentage of adults aged 18-64 years with health insurance",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Insurance"
     },
     {
-      "id": "a031",
+      "id": "a032",
       "name": "Age-adjusted percentage of adults with poor mental health for 14 or more days in the last month",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Mental health"
     },
     {
-      "id": "a032",
+      "id": "a033",
       "name": "Percentage of population below 200% of the federal poverty level",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Poverty"
     },
     {
-      "id": "a033",
+      "id": "a034",
       "name": "Percentage of students who graduate high school in 4 years",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Education"
     },
     {
-      "id": "a034",
+      "id": "a035",
       "name": "Percentage of households with severe housing problems",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Housing"
     },
     {
-      "id": "a035",
+      "id": "a036",
       "name": "Percentage of children born in 2019 with a blood lead level of 5 mcg/dL or more by 36 months",
       "source": "NYS CHIRS",
       "topic": "Child and Adolescent Health Indicators",
       "subgroup": "Lead"
     },
     {
-      "id": "a036",
+      "id": "a037",
       "name": "Age-adjusted percentage of adults with fair or poor self-rated health",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Health status"
     },
     {
-      "id": "a037",
+      "id": "a038",
       "name": "Total population",
       "source": "ACS 5-year",
       "topic": "Demographics",
       "subgroup": "Population"
     },
     {
-      "id": "a038",
+      "id": "a039",
       "name": "Percentage of population aged 65 years and older",
       "source": "ACS 5-year",
       "topic": "Demographics",
       "subgroup": "Age"
     },
     {
-      "id": "a039",
+      "id": "a040",
       "name": "Life expectancy at birth",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Life expectancy"
     },
     {
-      "id": "a040",
+      "id": "a041",
       "name": "Percentage of premature deaths (before age 75 years)",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Premature death"
     },
     {
-      "id": "a041",
+      "id": "a042",
       "name": "Asbestosis hospitalization rate per 100,000, aged 15+ years",
       "source": "NYS CHIRS",
       "topic": "Occupational Health Indicators",
       "subgroup": "Asbestosis"
     },
     {
-      "id": "a042",
+      "id": "a043",
       "name": "Percentage of residents served by community water systems with optimally fluoridated water",
       "source": "NYS CHIRS",
       "topic": "Oral Health Indicators",
       "subgroup": "Fluoridation"
     },
     {
-      "id": "a043",
+      "id": "a044",
       "name": "Percentage of adults with a regular health care provider",
       "source": "NYS CHIRS",
       "topic": "Health Status and Social Determinants of Health",
       "subgroup": "Access"
     },
     {
-      "id": "a044",
+      "id": "a045",
       "name": "Unintentional injury hospitalization rate per 10,000",
       "source": "NYS CHIRS",
       "topic": "Injury Indicators",
       "subgroup": "Unintentional injury"
     },
     {
-      "id": "a045",
+      "id": "a046",
       "name": "Drug-related hospitalization rate per 10,000",
       "source": "NYS CHIRS",
       "topic": "Opioid Indicators",
       "subgroup": "Drug-related"
     },
     {
-      "id": "a046",
+      "id": "a047",
       "name": "Record count",
       "source": "NYS CHIRS",
       "topic": "Metadata",

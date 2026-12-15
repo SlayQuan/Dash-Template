@@ -133,9 +133,8 @@ _DEATH_CHAPTER = {
 
 
 def _strip_death_words(text: str, taxonomy: dict) -> str:
-    for kw in taxonomy["death_keywords"]:
-        text = re.sub(kw, " ", text)
-    return text
+    """Drop the generic death words so the cause is what matches."""
+    return re.sub(r"\b(mortality|deaths?|fatalit\w*|died)\b", " ", text)
 
 
 def baseline_plan(county_input: dict, taxonomy: dict) -> dict:
@@ -154,10 +153,16 @@ def baseline_plan(county_input: dict, taxonomy: dict) -> dict:
         )
 
         if is_infant_death:
-            a = _assign(ind, "maternal-child", "infant-health", ["mortality"], "high",
-                        "infant or maternal death stays with maternal and child health")
+            if re.search(r"infant|neonatal|perinatal|fetal|sids|sudden unexpected", name):
+                cat = "infant-health"
+            elif "maternal" in name:
+                cat = "prenatal-care"
+            else:
+                cat = "child-adolescent-health"
+            a = _assign(ind, "maternal-child", cat, ["mortality"], "high",
+                        "infant, child, or maternal death stays with maternal and child health")
         elif is_death and overall:
-            a = _assign(ind, "mortality", "overall-mortality", [], "high", "all-cause death measure")
+            a = _assign(ind, "mortality", overall[0][2], [], "high", "overall death measure")
         elif is_death:
             cause = _score_categories(
                 taxonomy, {**ind, "name": _strip_death_words(name, taxonomy)},
@@ -191,8 +196,14 @@ def baseline_plan(county_input: dict, taxonomy: dict) -> dict:
     notes = []
     # Health equity only when enough disparity measures.
     _fold_equity(assignments, rules, notes)
-    # Small chapters go to other-health-topics.
-    _fold_small_chapters(assignments, taxonomy, rules, notes)
+    required = [c for c in taxonomy["chapters"] if c.get("requirement") == "required"]
+    used = {a["chapter_id"] for a in assignments}
+    for ch in required:
+        if ch["id"] not in used:
+            notes.append(f"Data gap: no indicators for required chapter '{ch['title']}'. Find data before publishing.")
+    if not _has_stratified(county_input):
+        notes.append("No indicators are broken down by race, ethnicity, sex, age, or place. "
+                     "PHAB 1.1.1 and NYS guidance require the CHA to show disparities.")
 
     for a in assignments:
         a.pop("_ranked", None)
@@ -234,29 +245,16 @@ def _fold_equity(assignments, rules, notes):
     notes.append(f"Only {len(eq)} disparity measure(s): no health equity chapter.")
 
 
-def _fold_small_chapters(assignments, taxonomy, rules, notes):
-    chapters = chapter_index(taxonomy)
-    counts = {}
-    for a in assignments:
-        counts[a["chapter_id"]] = counts.get(a["chapter_id"], 0) + 1
-    small = [
-        ch for ch, n in counts.items()
-        if n < rules["min_indicators_per_chapter"]
-        and not chapters.get(ch, {}).get("core")
-        and not chapters.get(ch, {}).get("fallback")
-    ]
-    # In other-health-topics, each folded chapter becomes one category, so a
-    # small county does not end up with a dozen one-row categories.
-    for a in assignments:
-        if a["chapter_id"] in small:
-            a["also_relevant_to"] = [a["chapter_id"]] + a["also_relevant_to"]
-            a["category_id"] = a["chapter_id"]
-            a["chapter_id"] = "other-health-topics"
-    for ch in small:
-        notes.append(
-            f"'{chapters[ch]['title']}' had {counts[ch]} indicator(s), fewer than "
-            f"{rules['min_indicators_per_chapter']}; folded into Other health topics."
-        )
+# A name like "Infant mortality, Black non-Hispanic" or "... by race" counts as
+# broken down by group. "Percent Hispanic" alone is a demographic, not a breakdown.
+_STRATIFIED_WORDS = r"(, (black|white|hispanic|latino|asian|male|female|ages? \d)|\bby (race|ethnicity|sex|age|zip|census tract)|\bratio of\b|disparit)"
+
+
+def _has_stratified(county_input: dict) -> bool:
+    for ind in county_input["indicators"]:
+        if ind.get("stratifier") or re.search(_STRATIFIED_WORDS, ind.get("name", "").lower()):
+            return True
+    return False
 
 
 def _chapters_for(assignments, taxonomy) -> list[dict]:
@@ -269,23 +267,20 @@ def _chapters_for(assignments, taxonomy) -> list[dict]:
     out = []
     order = 0
     for ch in taxonomy["chapters"]:
-        if ch["id"] not in used:
+        gap = ch["id"] not in used
+        if gap and ch.get("requirement") != "required":
             continue
         order += 1
-        if ch.get("fallback"):
-            # Categories here are the folded chapters, in taxonomy order.
-            folded = [c for c in taxonomy["chapters"] if c["id"] in used[ch["id"]]]
-            categories = [{"category_id": c["id"], "title": c["title"]} for c in folded]
-        else:
-            # Keep the taxonomy's category order.
-            categories = [{"category_id": c, "title": cats[c][1]["title"]}
-                          for c in cats if c in used[ch["id"]]]
+        # Keep the taxonomy's category order.
+        categories = [{"category_id": c, "title": cats[c][1]["title"]}
+                      for c in cats if c in used.get(ch["id"], [])]
         out.append({
             "chapter_id": ch["id"],
             "title": ch["title"],
             "order": order,
             "from_taxonomy": True,
-            "rationale": "Holds chapters too small to stand alone." if ch.get("fallback") else "",
+            "data_gap": gap,
+            "rationale": "Required chapter with no indicators yet." if gap else "",
             "categories": categories,
         })
     return out
@@ -374,16 +369,21 @@ def check_plan(plan: dict, county_input: dict, taxonomy: dict) -> tuple[list[str
         if a["confidence"] == "low":
             warnings.append(f"{a['indicator_id']}: low confidence, have a person look at it.")
 
+    for tax_ch in taxonomy["chapters"]:
+        if tax_ch.get("requirement") == "required" and tax_ch["id"] not in plan_chapters:
+            errors.append(f"Required chapter '{tax_ch['id']}' is missing. List it with data_gap true if there is no data.")
     for cid, ch in plan_chapters.items():
         n = counts.get(cid, 0)
         tax = tax_chapters.get(cid, {})
-        if n == 0:
-            errors.append(f"Chapter '{cid}' has no indicators.")
-        elif n < rules["min_indicators_per_chapter"] and not tax.get("core") and not tax.get("fallback"):
-            errors.append(
-                f"Chapter '{cid}' has {n} indicator(s), fewer than {rules['min_indicators_per_chapter']}. "
-                "Fold it into other-health-topics."
-            )
+        gap = ch.get("data_gap", False)
+        if n == 0 and not gap:
+            errors.append(f"Chapter '{cid}' has no indicators. Drop it, or mark data_gap if it is required.")
+        if n == 0 and gap and tax.get("requirement") != "required":
+            errors.append(f"Chapter '{cid}' is not required, so leave it out instead of marking a data gap.")
+        if n > 0 and gap:
+            errors.append(f"Chapter '{cid}' has indicators but is marked data_gap.")
+        if gap and not any(ch["title"].lower() in note.lower() or cid in note for note in plan["notes"]):
+            warnings.append(f"Chapter '{cid}' is a data gap; say so in notes.")
         if not ch["from_taxonomy"] and n < rules["allow_new_chapter_min_indicators"]:
             errors.append(
                 f"New chapter '{cid}' has {n} indicator(s); a new chapter needs at least "
@@ -395,6 +395,8 @@ def check_plan(plan: dict, county_input: dict, taxonomy: dict) -> tuple[list[str
                 warnings.append(f"Category '{c['category_id']}' in '{cid}' has no indicators.")
     if "health-equity" in plan_chapters and counts.get("health-equity", 0) < rules["equity_chapter_min_indicators"]:
         errors.append("Health equity chapter has too few disparity measures; put them with their topics.")
+    if not _has_stratified(county_input):
+        warnings.append("No indicator is broken down by group. A CHA must show disparities (PHAB 1.1.1, NYS guidance).")
 
     # Mortality rule (a warning: the keyword test can be wrong).
     by_id = {i["id"]: i for i in county_input["indicators"]}
@@ -410,6 +412,9 @@ def check_plan(plan: dict, county_input: dict, taxonomy: dict) -> tuple[list[str
         elif (not infant and rules["mortality_mode"] == "with_condition" and a["chapter_id"] != "mortality"
               and "mortality" not in a["also_relevant_to"]):
             warnings.append(f"{a['indicator_id']}: death measure should list mortality in also_relevant_to.")
+        elif (not infant and rules["mortality_mode"] == "with_condition" and a["chapter_id"] == "mortality"
+              and a["category_id"] not in ("overall-mortality", "leading-causes", "premature-death")):
+            warnings.append(f"{a['indicator_id']}: cause-specific death belongs with its condition (mode with_condition).")
 
     return errors, warnings
 
@@ -459,17 +464,13 @@ def score_plan(plan: dict, gold: dict) -> dict:
             misses.append(f"{ind_id}: expected {exp['chapter']}/{exp['category']}, got "
                           f"{'unassigned' if ind_id in left_out else 'missing'}")
             continue
-        # A plan can fold a small chapter into other-health-topics. That still
-        # counts as right if the folded chapter (first in also_relevant_to) matches.
         got_ch = got["chapter_id"]
-        if got_ch == "other-health-topics" and got["also_relevant_to"]:
-            got_ch = got["also_relevant_to"][0]
         ok_chapters = [exp["chapter"]] + exp.get("alt_chapters", [])
         if got_ch in ok_chapters:
             ch_ok += 1
         else:
             misses.append(f"{ind_id}: expected {exp['chapter']}/{exp['category']}, got {got['chapter_id']}/{got['category_id']}")
-        if got_ch == exp["chapter"] and got["chapter_id"] != "other-health-topics":
+        if got_ch == exp["chapter"]:
             cat_total += 1
             if got["category_id"] == exp["category"]:
                 cat_ok += 1

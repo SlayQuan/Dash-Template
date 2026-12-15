@@ -1,6 +1,6 @@
 {
   "case": "nys-mid-size-county",
-  "about": "Typical NYS county using CHIRS plus a few other sources. mortality_mode separate.",
+  "about": "Typical NYS county using CHIRS plus a few other sources. Default mortality_mode (with_condition).",
   "expect": {
     "c001": {
       "chapter": "chronic-disease",
@@ -13,9 +13,11 @@
       "alt_chapters": []
     },
     "c003": {
-      "chapter": "mortality",
-      "category": "cancer-deaths",
-      "alt_chapters": []
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "c004": {
       "chapter": "health-care-access",
@@ -30,9 +32,11 @@
       "alt_chapters": []
     },
     "c006": {
-      "chapter": "mortality",
-      "category": "heart-stroke-deaths",
-      "alt_chapters": []
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "c007": {
       "chapter": "chronic-disease",
@@ -40,14 +44,18 @@
       "alt_chapters": []
     },
     "c008": {
-      "chapter": "mortality",
-      "category": "chronic-disease-deaths",
-      "alt_chapters": []
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "c009": {
-      "chapter": "mortality",
-      "category": "chronic-disease-deaths",
-      "alt_chapters": []
+      "chapter": "chronic-disease",
+      "category": "liver-digestive",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "c010": {
       "chapter": "chronic-disease",
@@ -92,9 +100,11 @@
       "alt_chapters": []
     },
     "c018": {
-      "chapter": "mortality",
-      "category": "injury-overdose-deaths",
-      "alt_chapters": []
+      "chapter": "injury-violence",
+      "category": "violence-firearms",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "c019": {
       "chapter": "injury-violence",

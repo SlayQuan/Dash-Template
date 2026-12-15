@@ -4,33 +4,82 @@
   "description": "What the generator returns. assignments is the single source of truth for where each indicator goes. Every input indicator appears exactly once, in assignments or in unassigned.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["county", "taxonomy_version", "mortality_mode", "chapters", "assignments", "unassigned", "notes"],
+  "required": [
+    "county",
+    "taxonomy_version",
+    "mortality_mode",
+    "chapters",
+    "assignments",
+    "unassigned",
+    "notes"
+  ],
   "properties": {
-    "county": {"type": "string"},
-    "taxonomy_version": {"type": "integer"},
-    "mortality_mode": {"type": "string", "enum": ["separate", "with_condition"]},
+    "county": {
+      "type": "string"
+    },
+    "taxonomy_version": {
+      "type": "integer"
+    },
+    "mortality_mode": {
+      "type": "string",
+      "enum": [
+        "separate",
+        "with_condition"
+      ]
+    },
     "chapters": {
       "type": "array",
-      "description": "Data chapters in site order. Narrative chapters (letter, methods, prioritization) are not planned here.",
+      "description": "Data chapters in site order. Every required chapter is listed, even with no data (data_gap true). Narrative chapters (letter, methods, prioritization) are not planned here.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["chapter_id", "title", "order", "from_taxonomy", "rationale", "categories"],
+        "required": [
+          "chapter_id",
+          "title",
+          "order",
+          "from_taxonomy",
+          "data_gap",
+          "rationale",
+          "categories"
+        ],
         "properties": {
-          "chapter_id": {"type": "string", "description": "A taxonomy chapter id, or a new kebab-case id when from_taxonomy is false."},
-          "title": {"type": "string"},
-          "order": {"type": "integer"},
-          "from_taxonomy": {"type": "boolean"},
-          "rationale": {"type": "string", "description": "One sentence. Required to say why for a new or folded chapter; may be empty otherwise."},
+          "chapter_id": {
+            "type": "string",
+            "description": "A taxonomy chapter id, or a new kebab-case id when from_taxonomy is false."
+          },
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "from_taxonomy": {
+            "type": "boolean"
+          },
+          "data_gap": {
+            "type": "boolean",
+            "description": "True only for a required chapter that has no indicators for this county. It stays in the plan so the gap is visible."
+          },
+          "rationale": {
+            "type": "string",
+            "description": "One sentence. Required for a new chapter, a data gap, or a changed title; may be empty otherwise."
+          },
           "categories": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["category_id", "title"],
+              "required": [
+                "category_id",
+                "title"
+              ],
               "properties": {
-                "category_id": {"type": "string"},
-                "title": {"type": "string"}
+                "category_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -42,14 +91,43 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["indicator_id", "chapter_id", "category_id", "also_relevant_to", "confidence", "reason"],
+        "required": [
+          "indicator_id",
+          "chapter_id",
+          "category_id",
+          "also_relevant_to",
+          "confidence",
+          "reason"
+        ],
         "properties": {
-          "indicator_id": {"type": "string"},
-          "chapter_id": {"type": "string"},
-          "category_id": {"type": "string"},
-          "also_relevant_to": {"type": "array", "items": {"type": "string"}, "description": "Other chapter ids that should link to this indicator. Never the primary chapter."},
-          "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
-          "reason": {"type": "string", "description": "Short phrase, e.g. 'cancer incidence' or 'death measure, mortality_mode separate'."}
+          "indicator_id": {
+            "type": "string"
+          },
+          "chapter_id": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string"
+          },
+          "also_relevant_to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other chapter ids that should link to this indicator. Never the primary chapter."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Short phrase, e.g. 'cancer incidence' or 'death measure, mortality_mode separate'."
+          }
         }
       }
     },
@@ -58,13 +136,26 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["indicator_id", "reason"],
+        "required": [
+          "indicator_id",
+          "reason"
+        ],
         "properties": {
-          "indicator_id": {"type": "string"},
-          "reason": {"type": "string"}
+          "indicator_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
         }
       }
     },
-    "notes": {"type": "array", "items": {"type": "string"}, "description": "Things a person should check, e.g. chapters that were folded or indicators that look duplicated."}
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Things a person should check, e.g. chapters that were folded or indicators that look duplicated."
+    }
   }
 }

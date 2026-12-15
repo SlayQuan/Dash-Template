@@ -1,6 +1,6 @@
 {
   "case": "edge-cases",
-  "about": "Indicators that fit more than one chapter, plus junk rows. mortality_mode separate. Small county, so expect some folding.",
+  "about": "Indicators that fit more than one chapter, plus junk rows. Small county with thin data: no chapter list changes because of it.",
   "expect": {
     "e001": {
       "chapter": "injury-violence",
@@ -50,9 +50,11 @@
       "alt_chapters": []
     },
     "e008": {
-      "chapter": "mortality",
-      "category": "chronic-disease-deaths",
-      "alt_chapters": []
+      "chapter": "chronic-disease",
+      "category": "other-chronic",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "e009": {
       "chapter": "maternal-child",
@@ -119,9 +121,11 @@
       "alt_chapters": []
     },
     "e020": {
-      "chapter": "mortality",
-      "category": "injury-overdose-deaths",
-      "alt_chapters": []
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "mortality"
+      ]
     },
     "e021": {
       "unassigned": true
