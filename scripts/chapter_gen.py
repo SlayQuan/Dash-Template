@@ -24,6 +24,17 @@ Commands (run from the repo root):
 
   python scripts/chapter_gen.py eval     [--engine baseline|llm]
       Run every case in chapter-gen/eval/cases and print a scorecard.
+
+From plan to website (chapter-gen/README.md, "From plan to website"):
+
+  python scripts/chapter_gen.py input-from-rows --rows data/athena/indicators_public.csv [--out FILE]
+      Make the indicator list from the rows the site publishes (the
+      publish workflow saves them as the "athena-rows" download).
+      Default out: chapter-gen/plans/<client_id>.input.json
+
+  python scripts/chapter_gen.py pages    --plan chapter-gen/plans/<client_id>.plan.json
+      Make the site's chapter pages, menus, and home-page list from an
+      approved plan. Commit what it writes.
 """
 from __future__ import annotations
 
@@ -35,6 +46,9 @@ import sys
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import site_plan  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GEN_DIR = ROOT / "chapter-gen"
@@ -642,6 +656,83 @@ def cmd_eval(engine: str, provider: str, model: str | None, region: str) -> int:
     return 1 if failed else 0
 
 
+def _shown(path: Path) -> str:
+    """A path as short as it can be from where the command runs."""
+    try:
+        return str(Path(path).resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
+
+
+def _client_id(config_path: Path) -> str:
+    data = yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
+    return str((data.get("pipeline") or {}).get("client_id") or "")
+
+
+def cmd_input_from_rows(rows_csv: str, out: str | None, population: int | None,
+                        config_path: Path = ROOT / "county-config.yml") -> int:
+    import csv
+
+    config = yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
+    county = config.get("county") or {}
+    if not county.get("name") or not county.get("state"):
+        print("county.name and county.state must be set in county-config.yml.", file=sys.stderr)
+        return 1
+    with open(rows_csv, newline="", encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))
+    if not rows or "indicator_name" not in rows[0]:
+        print(f"{rows_csv} has no rows with an indicator_name column.", file=sys.stderr)
+        return 1
+    client = _client_id(config_path)
+    if "client" in rows[0] and client:
+        rows = [r for r in rows if r.get("client") == client]
+    county_input = site_plan.input_from_rows(
+        rows, county["name"], county["state"], population or site_plan.population_from_rows(rows))
+    if not out and not client:
+        print("Set pipeline.client_id in county-config.yml, or pass --out.", file=sys.stderr)
+        return 1
+    out = out or _shown(site_plan.input_path(client))
+    _write(county_input, out)
+    print(f"{len(county_input['indicators'])} indicators from {len(rows)} rows. Next:\n"
+          f"  python scripts/chapter_gen.py generate --input {out} --out {out.replace('.input.json', '.plan.json')}")
+    return 0
+
+
+def cmd_pages(plan_file: str, taxonomy: dict, force: bool, check_only: bool = False) -> int:
+    plan = load_json(plan_file)
+    input_file = Path(str(plan_file).replace(".plan.json", ".input.json"))
+    if input_file.exists():
+        errors, warnings = check_plan(plan, load_json(input_file), taxonomy)
+        if errors:
+            print(f"The plan breaks {len(errors)} house rule(s) (check against {input_file}):")
+            _print_check(errors, warnings)
+            if check_only or not force:
+                print("Fix the plan first" + ("." if check_only else ", or pass --force to make pages anyway."))
+                return 1
+    elif check_only:
+        print(f"ERROR    No {input_file.name} next to the plan. Commit the input the plan was made from.")
+        return 1
+    else:
+        print(f"warning  No {input_file.name} next to the plan, so the plan was not checked.")
+    if check_only:
+        problems = site_plan.pages_problems(plan, taxonomy=taxonomy)
+        for problem in problems:
+            print(f"  ERROR    {problem}")
+        if problems:
+            print(f"Run: python scripts/chapter_gen.py pages --plan {plan_file}")
+            return 1
+        print(f"  {plan_file}: follows the house rules, and the site pages match it.")
+        return 0
+    try:
+        plan_rel = str(Path(plan_file).resolve().relative_to(ROOT))
+    except ValueError:
+        plan_rel = str(plan_file)
+    for line in site_plan.write_pages(plan, taxonomy, plan_rel):
+        print(f"  {line}")
+    print("Done. Preview with `quarto preview`, then commit the plan, its input, and these files.")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -657,6 +748,11 @@ def main(argv=None) -> int:
     p = sub.add_parser("check"); p.add_argument("--input", required=True); p.add_argument("--plan", required=True)
     p = sub.add_parser("score"); p.add_argument("--plan", required=True); p.add_argument("--gold", required=True)
     p = sub.add_parser("eval"); p.add_argument("--engine", choices=["baseline", "llm"], default="baseline"); add_llm_args(p)
+    p = sub.add_parser("input-from-rows"); p.add_argument("--rows", required=True); p.add_argument("--out")
+    p.add_argument("--population", type=int, default=None, help="default: the 'Total population' row, if any")
+    p = sub.add_parser("pages"); p.add_argument("--plan", required=True)
+    p.add_argument("--force", action="store_true", help="make pages even if the plan breaks a house rule")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 if the pages don't match the plan")
     args = ap.parse_args(argv)
 
     taxonomy = load_taxonomy()
@@ -684,6 +780,10 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "eval":
         return cmd_eval(args.engine, args.provider, args.model, args.region)
+    if args.cmd == "input-from-rows":
+        return cmd_input_from_rows(args.rows, args.out, args.population)
+    if args.cmd == "pages":
+        return cmd_pages(args.plan, taxonomy, args.force, args.check)
     return 2
 
 

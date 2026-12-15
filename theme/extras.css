@@ -456,7 +456,9 @@ a.cha-stat:focus-visible .cha-stat-name { text-decoration: underline; }
 }
 .cha-readout { font-size: 1.08rem; margin-top: 0; }
 .cha-indicator { margin: 2rem 0 2.4rem; }
-.cha-indicator h2 { margin-bottom: 0.35rem; }
+.cha-indicator h2, .cha-indicator h3 { margin-bottom: 0.35rem; }
+/* Chapters sorted by a plan: room between the summary cards and the first section heading. */
+.cha-stats + section.level2 { margin-top: 2.6rem; }
 
 .cha-meta, .cha-notes {
   margin: 0.55rem 0 0;

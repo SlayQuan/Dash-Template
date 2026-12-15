@@ -43,11 +43,14 @@ website:
           - chapters/04-health-department.qmd
       - text: "The Assessment"
         menu:
+          # chapter-gen pages: start. `python scripts/chapter_gen.py pages` rewrites this list
+          # from the county's chapter plan (chapter-gen/README.md). Edit the plan, not these lines.
           - chapters/05-demographics.qmd
           - chapters/06-mortality.qmd
           - chapters/07-sdoh.qmd
           - chapters/08-leading-health-issues.qmd
           - chapters/09-health-behaviors.qmd
+          # chapter-gen pages: end
       - text: "Prioritization"
         menu:
           - chapters/10-hanlon-method.qmd
@@ -74,11 +77,14 @@ website:
           - chapters/04-health-department.qmd
       - section: "The Assessment"
         contents:
+          # chapter-gen pages: start. `python scripts/chapter_gen.py pages` rewrites this list
+          # from the county's chapter plan (chapter-gen/README.md). Edit the plan, not these lines.
           - chapters/05-demographics.qmd
           - chapters/06-mortality.qmd
           - chapters/07-sdoh.qmd
           - chapters/08-leading-health-issues.qmd
           - chapters/09-health-behaviors.qmd
+          # chapter-gen pages: end
       - section: "Prioritization"
         contents:
           - chapters/10-hanlon-method.qmd
