@@ -1,0 +1,161 @@
+{
+  "county": "Example County E",
+  "state": "NY",
+  "population": 45000,
+  "indicators": [
+    {
+      "id": "e001",
+      "name": "Alcohol-related motor vehicle injuries and deaths per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Tobacco and Alcohol Use Indicators",
+      "subgroup": "Alcohol MV"
+    },
+    {
+      "id": "e002",
+      "name": "Asthma emergency department visit rate per 10,000, aged 0-4 years",
+      "source": "NYS CHIRS",
+      "topic": "Respiratory Disease Indicators",
+      "subgroup": "Asthma"
+    },
+    {
+      "id": "e003",
+      "name": "Percentage of adolescents aged 13-17 years with a complete HPV vaccine series",
+      "source": "NYS CHIRS",
+      "topic": "Child and Adolescent Health Indicators",
+      "subgroup": "HPV"
+    },
+    {
+      "id": "e004",
+      "name": "Percentage of female breast cancer cases diagnosed at late stage",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Breast"
+    },
+    {
+      "id": "e005",
+      "name": "Percentage of population enrolled in Medicaid",
+      "source": "State Medicaid",
+      "topic": "Insurance",
+      "subgroup": "Medicaid"
+    },
+    {
+      "id": "e006",
+      "name": "Percentage of households receiving SNAP benefits",
+      "source": "ACS 5-year",
+      "topic": "Economy",
+      "subgroup": "Food"
+    },
+    {
+      "id": "e007",
+      "name": "Pneumonia/flu hospitalization rate per 10,000, aged 65+ years",
+      "source": "NYS CHIRS",
+      "topic": "Communicable Disease Indicators",
+      "subgroup": "Pneumonia/flu"
+    },
+    {
+      "id": "e008",
+      "name": "Age-adjusted Alzheimer's disease mortality rate per 100,000",
+      "source": "CDC WONDER",
+      "topic": "Mortality",
+      "subgroup": "Alzheimer's"
+    },
+    {
+      "id": "e009",
+      "name": "Maternal mortality rate per 100,000 live births",
+      "source": "State vital statistics",
+      "topic": "Maternal",
+      "subgroup": "Maternal deaths"
+    },
+    {
+      "id": "e010",
+      "name": "Severe maternal morbidity rate per 10,000 deliveries",
+      "source": "State hospital data",
+      "topic": "Maternal",
+      "subgroup": "SMM"
+    },
+    {
+      "id": "e011",
+      "name": "Percentage of children in kindergarten who are chronically absent",
+      "source": "State education dept",
+      "topic": "Education",
+      "subgroup": "Attendance"
+    },
+    {
+      "id": "e012",
+      "name": "Firearm-related emergency department visits per 100,000",
+      "source": "State hospital data",
+      "topic": "Injury",
+      "subgroup": "Firearm"
+    },
+    {
+      "id": "e013",
+      "name": "Self-inflicted injury ED visit rate per 10,000, aged 10-17 years",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Self-harm"
+    },
+    {
+      "id": "e014",
+      "name": "Percentage of adults with no personal doctor",
+      "source": "BRFSS",
+      "topic": "Access",
+      "subgroup": "Provider"
+    },
+    {
+      "id": "e015",
+      "name": "Percentage of land covered by tree canopy",
+      "source": "NLCD",
+      "topic": "Environment",
+      "subgroup": "Canopy"
+    },
+    {
+      "id": "e016",
+      "name": "Community water systems with lead service lines",
+      "source": "State drinking water",
+      "topic": "Environment",
+      "subgroup": "Water"
+    },
+    {
+      "id": "e017",
+      "name": "Rabies post-exposure prophylaxis treatments",
+      "source": "County records",
+      "topic": "Communicable",
+      "subgroup": "Rabies"
+    },
+    {
+      "id": "e018",
+      "name": "Tuberculosis case rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Communicable Disease Indicators",
+      "subgroup": "TB"
+    },
+    {
+      "id": "e019",
+      "name": "Total deaths",
+      "source": "State vital statistics",
+      "topic": "Mortality",
+      "subgroup": "All causes"
+    },
+    {
+      "id": "e020",
+      "name": "Overdose deaths involving fentanyl",
+      "source": "State vital statistics",
+      "topic": "Mortality",
+      "subgroup": "Overdose"
+    },
+    {
+      "id": "e021",
+      "name": "TOTAL",
+      "source": "Unknown",
+      "topic": "",
+      "subgroup": ""
+    },
+    {
+      "id": "e022",
+      "name": "n/a",
+      "source": "Unknown",
+      "topic": "",
+      "subgroup": ""
+    }
+  ]
+}

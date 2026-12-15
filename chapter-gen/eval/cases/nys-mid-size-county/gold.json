@@ -1,0 +1,212 @@
+{
+  "case": "nys-mid-size-county",
+  "about": "Typical NYS county using CHIRS plus a few other sources. mortality_mode separate.",
+  "expect": {
+    "c001": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": []
+    },
+    "c002": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": []
+    },
+    "c003": {
+      "chapter": "mortality",
+      "category": "cancer-deaths",
+      "alt_chapters": []
+    },
+    "c004": {
+      "chapter": "health-care-access",
+      "category": "preventive-care-screening",
+      "alt_chapters": [
+        "chronic-disease"
+      ]
+    },
+    "c005": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": []
+    },
+    "c006": {
+      "chapter": "mortality",
+      "category": "heart-stroke-deaths",
+      "alt_chapters": []
+    },
+    "c007": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": []
+    },
+    "c008": {
+      "chapter": "mortality",
+      "category": "chronic-disease-deaths",
+      "alt_chapters": []
+    },
+    "c009": {
+      "chapter": "mortality",
+      "category": "chronic-disease-deaths",
+      "alt_chapters": []
+    },
+    "c010": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": []
+    },
+    "c011": {
+      "chapter": "infectious-disease",
+      "category": "vector-foodborne",
+      "alt_chapters": []
+    },
+    "c012": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": []
+    },
+    "c013": {
+      "chapter": "infectious-disease",
+      "category": "hepatitis",
+      "alt_chapters": []
+    },
+    "c014": {
+      "chapter": "infectious-disease",
+      "category": "vaccine-preventable-immunization",
+      "alt_chapters": [
+        "health-care-access"
+      ]
+    },
+    "c015": {
+      "chapter": "maternal-child",
+      "category": "birth-outcomes",
+      "alt_chapters": []
+    },
+    "c016": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": []
+    },
+    "c017": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": []
+    },
+    "c018": {
+      "chapter": "mortality",
+      "category": "injury-overdose-deaths",
+      "alt_chapters": []
+    },
+    "c019": {
+      "chapter": "injury-violence",
+      "category": "other-injury",
+      "alt_chapters": []
+    },
+    "c020": {
+      "chapter": "injury-violence",
+      "category": "occupational",
+      "alt_chapters": []
+    },
+    "c021": {
+      "chapter": "injury-violence",
+      "category": "transportation",
+      "alt_chapters": []
+    },
+    "c022": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": []
+    },
+    "c023": {
+      "chapter": "mental-health-substance-use",
+      "category": "suicide-self-harm",
+      "alt_chapters": [
+        "injury-violence"
+      ]
+    },
+    "c024": {
+      "chapter": "health-behaviors",
+      "category": "nutrition-activity-weight",
+      "alt_chapters": []
+    },
+    "c025": {
+      "chapter": "health-behaviors",
+      "category": "nutrition-activity-weight",
+      "alt_chapters": []
+    },
+    "c026": {
+      "chapter": "health-behaviors",
+      "category": "tobacco-vaping",
+      "alt_chapters": [
+        "maternal-child"
+      ]
+    },
+    "c027": {
+      "chapter": "health-care-access",
+      "category": "oral-health-dental",
+      "alt_chapters": [
+        "maternal-child",
+        "chronic-disease"
+      ]
+    },
+    "c028": {
+      "chapter": "health-care-access",
+      "category": "insurance",
+      "alt_chapters": [
+        "maternal-child"
+      ]
+    },
+    "c029": {
+      "chapter": "health-care-access",
+      "category": "providers-workforce",
+      "alt_chapters": []
+    },
+    "c030": {
+      "chapter": "health-care-access",
+      "category": "quality-preventable-hospitalization",
+      "alt_chapters": []
+    },
+    "c031": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": []
+    },
+    "c032": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": []
+    },
+    "c033": {
+      "chapter": "environmental-health",
+      "category": "air-quality",
+      "alt_chapters": []
+    },
+    "c034": {
+      "chapter": "environmental-health",
+      "category": "air-quality",
+      "alt_chapters": []
+    },
+    "c035": {
+      "chapter": "environmental-health",
+      "category": "climate-heat",
+      "alt_chapters": []
+    },
+    "c036": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": []
+    },
+    "c037": {
+      "chapter": "community-profile",
+      "category": "race-ethnicity-language",
+      "alt_chapters": []
+    },
+    "c038": {
+      "chapter": "community-profile",
+      "category": "disability-veterans",
+      "alt_chapters": []
+    },
+    "c039": {
+      "unassigned": true
+    }
+  }
+}

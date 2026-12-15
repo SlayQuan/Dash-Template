@@ -1,0 +1,109 @@
+# Chapter generator
+
+Give it a county's list of health indicators. It suggests the CHA's data
+chapters, their sub-sections (categories), and which indicator goes where.
+A person reviews the plan before it becomes `chapters/*.qmd` files.
+
+## Do I need to "train" a model?
+
+No. Training (fine-tuning) means paying to change a model's weights with
+thousands of labeled examples. You don't need that here, and you don't have
+thousands of labeled CHAs yet. What works today, and what this folder is:
+
+| Piece | File | What it does |
+|---|---|---|
+| Instructions | [`SPEC.md`](SPEC.md) | The rules, in plain English, that the model reads every time. |
+| Chapter menu | [`taxonomy.yml`](taxonomy.yml) | The allowed chapters and categories, based on Healthy People 2030, MAPP 2.0, NYS CHIRS topics, and the Orange County and Mid-Hudson CHAs. Also the house rules (how deaths are handled, when small chapters fold). |
+| Worked examples | [`examples/`](examples/) | Two counties with the right answer filled in. The model copies their style. This is "teaching by example" and it replaces training. |
+| Output shape | [`schema/`](schema/) | The exact JSON the model must return, so code can use it. The API is told to follow it. |
+| Answer key + tests | [`eval/cases/`](eval/cases/) | Counties the model has **not** seen, with hand-checked answers. Run them after every change to see if the change helped or hurt. |
+| Script | [`../scripts/chapter_gen.py`](../scripts/chapter_gen.py) | Builds the prompt, calls Claude, checks the result against the rules, and scores it. |
+
+When the output is wrong, you fix it by editing `SPEC.md`, `taxonomy.yml`,
+or adding an example, then re-running the tests. That loop is the "training".
+Fine-tuning is only worth a look much later, if you have hundreds of reviewed
+plans and the loop above stops improving.
+
+## Try it
+
+From the repo root, in Cursor's terminal:
+
+```bash
+pip install -r requirements.txt     # pyyaml is all the checks need
+
+# 1. No AI, no cost: keyword rules only. Good for a first look.
+python scripts/chapter_gen.py baseline --input chapter-gen/examples/ex01-nys-county/input.json
+
+# 2. See the exact prompt. Paste it into Claude (or any chat model) by hand.
+python scripts/chapter_gen.py prompt --input chapter-gen/eval/cases/edge-cases/input.json > prompt.txt
+
+# 3. Ask Claude through the API (needs `pip install anthropic` and a sign-in:
+#    `ant auth login`, or set ANTHROPIC_API_KEY).
+python scripts/chapter_gen.py generate --input chapter-gen/eval/cases/edge-cases/input.json --out plan.json
+
+#    Same thing through your AWS account (Amazon Bedrock), where the CHA data lives.
+#    Needs `pip install "anthropic[bedrock]"` and an AWS sign-in:
+python scripts/chapter_gen.py generate --provider bedrock --input ... --out plan.json
+
+# 4. Check any plan against the house rules (also works on a plan you pasted back from a chat).
+python scripts/chapter_gen.py check --input chapter-gen/eval/cases/edge-cases/input.json --plan plan.json
+
+# 5. Run the whole test set and get a scorecard.
+python scripts/chapter_gen.py eval                 # keyword baseline
+python scripts/chapter_gen.py eval --engine llm    # Claude (costs a little per run)
+pytest tests/test_chapter_gen.py                   # the rule checker's own tests
+```
+
+`generate` uses Claude Opus 5.5 by default (`--model` to change it). On the
+direct API it turns on Anthropic's server-side fallback, so if the model ever
+declines a request another model finishes it in the same call. Bedrock has no
+server-side fallback; the script stops with a message instead.
+
+## What the plan looks like
+
+```json
+{
+  "chapters": [
+    {"chapter_id": "chronic-disease", "title": "Chronic disease", "order": 6,
+     "categories": [{"category_id": "cancer", "title": "Cancer"}, ...]}
+  ],
+  "assignments": [
+    {"indicator_id": "a003", "chapter_id": "chronic-disease", "category_id": "cancer",
+     "also_relevant_to": [], "confidence": "high", "reason": "cancer incidence"}
+  ],
+  "unassigned": [{"indicator_id": "a046", "reason": "row count, not a health measure"}],
+  "notes": ["Environmental health had 2 indicators, so it was folded into Other health topics."]
+}
+```
+
+`assignments` is the source of truth. `also_relevant_to` lists other chapters
+that should link to the indicator (prostate cancer deaths live in Mortality
+but Chronic disease links to them).
+
+## Input format
+
+One JSON file per county, matching [`schema/indicator_list.schema.json`](schema/indicator_list.schema.json).
+`source`, `topic`, and `subgroup` match the planned Athena layout
+(source > topic > subgroup, for example `NYS CHIRS > Cancer Indicators > Prostate`).
+Building this file straight from Athena is the next phase; for now make it by
+hand or export it from `cha_raw.reference`.
+
+A county can override house rules:
+
+```json
+"settings": {"mortality_mode": "with_condition", "min_indicators_per_chapter": 2}
+```
+
+## Making it better
+
+1. Run `eval --engine llm`. Read the `miss` lines.
+2. If the model broke a rule, make the rule clearer in `SPEC.md`.
+3. If a chapter or category is missing or badly named, edit `taxonomy.yml`.
+4. If a whole kind of county goes wrong, add a worked example to `examples/`
+   (an `input.json` and an `expected_plan.json` that passes `check`).
+5. When you finish a real county's review, save its input and your final
+   answers as a new folder in `eval/cases/`. Keep examples and test cases
+   separate: a county used as an example can't also test the model.
+
+See [`REQUIREMENTS.md`](REQUIREMENTS.md) for the decisions behind these rules
+and the questions still open.

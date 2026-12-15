@@ -32,3 +32,8 @@ pipeline/lambdas/chat/build/
 
 # Copied from the installed plotly package during pre-render.
 assets/js/plotly.min.js
+
+# Chapter generator: eval runs and scratch plans
+chapter-gen/eval/runs/
+plan.json
+prompt.txt
