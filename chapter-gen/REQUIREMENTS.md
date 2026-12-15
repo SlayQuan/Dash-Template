@@ -21,7 +21,7 @@ many indicators a county happens to have.
 | Who lives here | (d) demographics: race, ethnicity, languages | Community Description: Demographics | Community profile (**required**) |
 | Health status | (e) health challenges: health status | Relevant Health Indicators, with trends and comparisons | Mortality (**required**), plus the health challenge topics |
 | Behaviors | (e) "health status and health behaviors" | Health Challenges and Associated Risk Factors | Health behaviors (**required**) |
-| Why: contributing factors | (f) inequities in SDOH or the built environment | Risk factors: behavioral, environmental, socioeconomic; Prevention Agenda SDOH domains | Social drivers of health (**required**) |
+| Why: contributing factors | (f) inequities in SDOH or the built environment | Risk factors: behavioral, environmental, socioeconomic; Prevention Agenda SDOH domains | Social determinants of health (**required**) |
 | Access to care | | Demographics list includes health insurance and access to regular care; Prevention Agenda "Health Care Access and Quality" domain | Health care access and quality (**required**) |
 | Disparities | (e) and (f): differences between subpopulations or areas | Compare by race/ethnicity, age, gender; high-risk populations | Inside every chapter (stratified rows); Health equity chapter only with 3+ disparity measures |
 | Health challenge topics | (e) | Leading health problems | Mothers, infants, and children; Chronic disease; Infectious disease; Mental health and substance use; Injury and violence; Environmental health (**expected**: shown whenever the county has data) |
@@ -72,7 +72,7 @@ A county that wants one death chapter can still set `mortality_mode: separate`.
 
 ## Still open
 
-1. **Chapter titles.** HP2030-style names ("Social drivers of health") or
+1. **Chapter titles.** HP2030-style names ("Social determinants of health") or
    your published ones ("SDOH", "Leading health issues")? The taxonomy can
    hold either.
 2. **NYS Prevention Agenda tags.** Tag each category with its Prevention
@@ -100,9 +100,9 @@ published each one, translated to `taxonomy.yml`:
 
 | OC published section | Taxonomy chapter |
 |---|---|
-| 05 Demographics | Community profile (employment tables: Social drivers) |
+| 05 Demographics | Community profile (employment tables: Social determinants of health) |
 | 06 Mortality: all-cause, leading causes, premature death | Mortality, same three categories |
-| 07 SDOH: income, poverty, education, housing, transport | Social drivers of health |
+| 07 SDOH: income, poverty, education, housing, transport | Social determinants of health |
 | 07 SDOH 8.2 Health Care Access and Quality | Health care access and quality |
 | 07 SDOH 8.3 child blood lead | Environmental health (OC's SDOH chapter accepted as alternate) |
 | 08 Leading Health Issues: circulatory, respiratory, diabetes, cirrhosis, kidney, cancer | Chronic disease, deaths included (matches the with_condition standard) |

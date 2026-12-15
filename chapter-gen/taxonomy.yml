@@ -125,7 +125,7 @@ chapters:
         keywords: []
 
   - id: social-drivers
-    title: Social drivers of health
+    title: Social determinants of health
     requirement: required
     required_by: "PHAB 1.1.1 contributing factors / SDOH; NYS Prevention Agenda SDOH domains"
     description: Conditions where people live, learn, work, and play (Healthy People 2030 SDOH domains).

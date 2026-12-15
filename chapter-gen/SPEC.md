@@ -50,8 +50,8 @@ county. The rules in force are repeated at the top of the request.
   label. CHIRS files "Percentage of adults with health insurance" under
   "Health Status and Social Determinants of Health", but it belongs in
   Health care access > Health insurance. County Health Rankings files food
-  insecurity under "Health Behaviors", but it belongs in Social drivers >
-  Income, jobs, and food.
+  insecurity under "Health Behaviors", but it belongs in Social
+  determinants of health > Income, jobs, and food.
 
 ### 2. Every indicator exactly once
 
@@ -106,7 +106,7 @@ Read `mortality_mode` from the rules in force. The default is
 Each taxonomy chapter has a `requirement`. It comes from what a CHA must
 contain (PHAB Measure 1.1.1 and NYS DOH community health planning guidance).
 
-- `required` (Community profile, Mortality, Social drivers of health,
+- `required` (Community profile, Mortality, Social determinants of health,
   Health care access and quality, Health behaviors): always in the plan.
   If the county has no indicators for one, still list it with
   `data_gap: true`, no categories, a `rationale` saying it has no data yet,
