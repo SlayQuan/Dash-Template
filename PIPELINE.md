@@ -26,7 +26,7 @@ Athena (already created, do not recreate for this client):
 - Source table `cha_raw.reference` (all 62 NYS counties, plus state rows)
 - GitHub OIDC role `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`, trusted for this repo's `environment:github-pages` and `refs/heads/main`
 
-Published rows for `orange-county-ny` (each indicator is both a `table` and a `figure`, numbered from 1):
+Published rows for `orange-county-ny` as last loaded (each indicator is both a `table` and a `figure`, numbered from 1):
 
 | Chapter | Indicators |
 |---|---|
@@ -34,6 +34,8 @@ Published rows for `orange-county-ny` (each indicator is both a `table` and a `f
 | `07-sdoh` | 32 |
 | `08-leading-health-issues` | 164 |
 | `09-health-behaviors` | 25 |
+
+**These counts are from the old death rule.** `05_indicators_from_reference.sql` now keeps only overall death measures (all-cause, life expectancy, premature death, YPLL, leading causes) in `06-mortality`. Cause-specific death rates go with their topic, mostly to `08-leading-health-issues`. The site keeps the old numbers until the SQL is run again: delete `s3://dq-cha-data-2026/curated/indicators/client=orange-county-ny/dataset=reference/`, run the file in workgroup `cha-orange-county-ny`, then run the publish workflow. Expect `06-mortality` to shrink a lot, possibly to zero rows, and `08-leading-health-issues` to grow. Run the preview query in the file first to see the new counts.
 
 Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. Every chapter page draws whatever rows the fetch writes for that chapter slug. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of those values in the repo.
 
