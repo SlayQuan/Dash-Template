@@ -1,0 +1,133 @@
+{
+  "case": "edge-cases",
+  "about": "Indicators that fit more than one chapter, plus junk rows. mortality_mode separate. Small county, so expect some folding.",
+  "expect": {
+    "e001": {
+      "chapter": "injury-violence",
+      "category": "transportation",
+      "alt_chapters": [
+        "health-behaviors",
+        "mortality",
+        "mental-health-substance-use"
+      ]
+    },
+    "e002": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [
+        "maternal-child"
+      ]
+    },
+    "e003": {
+      "chapter": "infectious-disease",
+      "category": "vaccine-preventable-immunization",
+      "alt_chapters": [
+        "maternal-child"
+      ]
+    },
+    "e004": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "health-care-access"
+      ]
+    },
+    "e005": {
+      "chapter": "health-care-access",
+      "category": "insurance",
+      "alt_chapters": [
+        "social-drivers"
+      ]
+    },
+    "e006": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": []
+    },
+    "e007": {
+      "chapter": "infectious-disease",
+      "category": "respiratory-infections",
+      "alt_chapters": []
+    },
+    "e008": {
+      "chapter": "mortality",
+      "category": "chronic-disease-deaths",
+      "alt_chapters": []
+    },
+    "e009": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [
+        "mortality"
+      ]
+    },
+    "e010": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": []
+    },
+    "e011": {
+      "chapter": "social-drivers",
+      "category": "education",
+      "alt_chapters": [
+        "maternal-child"
+      ]
+    },
+    "e012": {
+      "chapter": "injury-violence",
+      "category": "violence-firearms",
+      "alt_chapters": []
+    },
+    "e013": {
+      "chapter": "mental-health-substance-use",
+      "category": "suicide-self-harm",
+      "alt_chapters": [
+        "maternal-child",
+        "injury-violence"
+      ]
+    },
+    "e014": {
+      "chapter": "health-care-access",
+      "category": "providers-workforce",
+      "alt_chapters": []
+    },
+    "e015": {
+      "chapter": "environmental-health",
+      "category": "climate-heat",
+      "alt_chapters": [
+        "social-drivers"
+      ]
+    },
+    "e016": {
+      "chapter": "environmental-health",
+      "category": "water",
+      "alt_chapters": []
+    },
+    "e017": {
+      "chapter": "infectious-disease",
+      "category": "vector-foodborne",
+      "alt_chapters": []
+    },
+    "e018": {
+      "chapter": "infectious-disease",
+      "category": "respiratory-infections",
+      "alt_chapters": []
+    },
+    "e019": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": []
+    },
+    "e020": {
+      "chapter": "mortality",
+      "category": "injury-overdose-deaths",
+      "alt_chapters": []
+    },
+    "e021": {
+      "unassigned": true
+    },
+    "e022": {
+      "unassigned": true
+    }
+  }
+}

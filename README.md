@@ -48,6 +48,7 @@ scripts/            fetch_from_athena.py, render_helpers.py, and the Excel check
 assets/             images/, logos/, files/.
 client-materials/   The Excel template + checklist you send to counties.
 _templates/         Chapter text templates counties fill in.
+chapter-gen/        Plans a county's data chapters from its indicator list (see below).
 ```
 
 ## How data flows
@@ -59,6 +60,12 @@ and it deletes any chapter JSON already on disk so an older file cannot be publi
 
 `convert.py` still checks an Excel file for local validation. The publish workflow
 does not run it.
+
+## Planning chapters from a county's indicators
+`chapter-gen/` holds the rules, chapter menu, examples, and tests that let
+Claude suggest a county's data chapters, their categories, and where each
+indicator goes. No model training is involved. Start with
+**[chapter-gen/README.md](chapter-gen/README.md)**.
 
 ## Optional: "Ask the data" chat
 The site can carry a chat box that answers questions from the published numbers.

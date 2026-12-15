@@ -1,0 +1,329 @@
+{
+  "county": "Example County A",
+  "state": "NY",
+  "population": 380000,
+  "indicators": [
+    {
+      "id": "a001",
+      "name": "Age-adjusted all cancer incidence rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "All cancers"
+    },
+    {
+      "id": "a002",
+      "name": "Age-adjusted female breast cancer incidence rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Breast"
+    },
+    {
+      "id": "a003",
+      "name": "Age-adjusted prostate cancer incidence rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Prostate"
+    },
+    {
+      "id": "a004",
+      "name": "Age-adjusted female breast cancer mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Breast"
+    },
+    {
+      "id": "a005",
+      "name": "Age-adjusted prostate cancer mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Prostate"
+    },
+    {
+      "id": "a006",
+      "name": "Percentage of women aged 50-74 years with a mammogram in the past 2 years",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Screening"
+    },
+    {
+      "id": "a007",
+      "name": "Age-adjusted cardiovascular disease hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Cardiovascular Disease Indicators",
+      "subgroup": "Cardiovascular disease"
+    },
+    {
+      "id": "a008",
+      "name": "Age-adjusted heart attack hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Cardiovascular Disease Indicators",
+      "subgroup": "Heart attack"
+    },
+    {
+      "id": "a009",
+      "name": "Age-adjusted cardiovascular disease mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cardiovascular Disease Indicators",
+      "subgroup": "Cardiovascular disease"
+    },
+    {
+      "id": "a010",
+      "name": "Age-adjusted diabetes hospitalization rate (primary diagnosis) per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Cirrhosis, Diabetes, and Kidney Indicators",
+      "subgroup": "Diabetes"
+    },
+    {
+      "id": "a011",
+      "name": "Age-adjusted asthma emergency department visit rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Respiratory Disease Indicators",
+      "subgroup": "Asthma"
+    },
+    {
+      "id": "a012",
+      "name": "Gonorrhea case rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "HIV/AIDS and STI Indicators",
+      "subgroup": "Gonorrhea"
+    },
+    {
+      "id": "a013",
+      "name": "Newly diagnosed HIV case rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "HIV/AIDS and STI Indicators",
+      "subgroup": "HIV"
+    },
+    {
+      "id": "a014",
+      "name": "Pertussis incidence per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Communicable Disease Indicators",
+      "subgroup": "Pertussis"
+    },
+    {
+      "id": "a015",
+      "name": "Percentage of children aged 19-35 months with the 4:3:1:3:3:1:4 immunization series",
+      "source": "NYS CHIRS",
+      "topic": "Child and Adolescent Health Indicators",
+      "subgroup": "Immunization"
+    },
+    {
+      "id": "a016",
+      "name": "Percentage of preterm births",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Preterm birth"
+    },
+    {
+      "id": "a017",
+      "name": "Infant mortality rate per 1,000 live births",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Infant mortality"
+    },
+    {
+      "id": "a018",
+      "name": "Teen pregnancy rate per 1,000 females aged 15-17 years",
+      "source": "NYS CHIRS",
+      "topic": "Family Planning/Natality Indicators",
+      "subgroup": "Teen pregnancy"
+    },
+    {
+      "id": "a019",
+      "name": "Percentage of births with early (1st trimester) prenatal care",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Prenatal care"
+    },
+    {
+      "id": "a020",
+      "name": "Fall hospitalization rate per 10,000, aged 65+ years",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Falls"
+    },
+    {
+      "id": "a021",
+      "name": "Motor vehicle mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Motor vehicle"
+    },
+    {
+      "id": "a022",
+      "name": "Assault hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Assault"
+    },
+    {
+      "id": "a023",
+      "name": "Age-adjusted suicide mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Suicide"
+    },
+    {
+      "id": "a024",
+      "name": "Overdose deaths involving any opioid, crude rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Opioid Indicators",
+      "subgroup": "Overdose deaths"
+    },
+    {
+      "id": "a025",
+      "name": "Emergency department visits involving any opioid overdose, crude rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Opioid Indicators",
+      "subgroup": "ED visits"
+    },
+    {
+      "id": "a026",
+      "name": "Age-adjusted percentage of adults who are current smokers",
+      "source": "NYS CHIRS",
+      "topic": "Tobacco and Alcohol Use Indicators",
+      "subgroup": "Smoking"
+    },
+    {
+      "id": "a027",
+      "name": "Age-adjusted percentage of adults with obesity",
+      "source": "NYS CHIRS",
+      "topic": "Obesity and Related Indicators",
+      "subgroup": "Adult obesity"
+    },
+    {
+      "id": "a028",
+      "name": "Age-adjusted percentage of adults who binge drink",
+      "source": "NYS CHIRS",
+      "topic": "Tobacco and Alcohol Use Indicators",
+      "subgroup": "Binge drinking"
+    },
+    {
+      "id": "a029",
+      "name": "Percentage of children aged 2-4 years in WIC with obesity",
+      "source": "NYS CHIRS",
+      "topic": "Obesity and Related Indicators",
+      "subgroup": "Child obesity"
+    },
+    {
+      "id": "a030",
+      "name": "Percentage of adults aged 18-64 years with health insurance",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Insurance"
+    },
+    {
+      "id": "a031",
+      "name": "Age-adjusted percentage of adults with poor mental health for 14 or more days in the last month",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Mental health"
+    },
+    {
+      "id": "a032",
+      "name": "Percentage of population below 200% of the federal poverty level",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Poverty"
+    },
+    {
+      "id": "a033",
+      "name": "Percentage of students who graduate high school in 4 years",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Education"
+    },
+    {
+      "id": "a034",
+      "name": "Percentage of households with severe housing problems",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Housing"
+    },
+    {
+      "id": "a035",
+      "name": "Percentage of children born in 2019 with a blood lead level of 5 mcg/dL or more by 36 months",
+      "source": "NYS CHIRS",
+      "topic": "Child and Adolescent Health Indicators",
+      "subgroup": "Lead"
+    },
+    {
+      "id": "a036",
+      "name": "Age-adjusted percentage of adults with fair or poor self-rated health",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Health status"
+    },
+    {
+      "id": "a037",
+      "name": "Total population",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Population"
+    },
+    {
+      "id": "a038",
+      "name": "Percentage of population aged 65 years and older",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Age"
+    },
+    {
+      "id": "a039",
+      "name": "Life expectancy at birth",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Life expectancy"
+    },
+    {
+      "id": "a040",
+      "name": "Percentage of premature deaths (before age 75 years)",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Premature death"
+    },
+    {
+      "id": "a041",
+      "name": "Asbestosis hospitalization rate per 100,000, aged 15+ years",
+      "source": "NYS CHIRS",
+      "topic": "Occupational Health Indicators",
+      "subgroup": "Asbestosis"
+    },
+    {
+      "id": "a042",
+      "name": "Percentage of residents served by community water systems with optimally fluoridated water",
+      "source": "NYS CHIRS",
+      "topic": "Oral Health Indicators",
+      "subgroup": "Fluoridation"
+    },
+    {
+      "id": "a043",
+      "name": "Percentage of adults with a regular health care provider",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Access"
+    },
+    {
+      "id": "a044",
+      "name": "Unintentional injury hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Unintentional injury"
+    },
+    {
+      "id": "a045",
+      "name": "Drug-related hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Opioid Indicators",
+      "subgroup": "Drug-related"
+    },
+    {
+      "id": "a046",
+      "name": "Record count",
+      "source": "NYS CHIRS",
+      "topic": "Metadata",
+      "subgroup": ""
+    }
+  ]
+}

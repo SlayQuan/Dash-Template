@@ -1,0 +1,315 @@
+# ════════════════════════════════════════════════════════════════════
+#  CHA chapter taxonomy: the "menu" of chapters the generator picks from.
+#
+#  The LLM (and the offline baseline in scripts/chapter_gen.py) may only
+#  use chapters and categories listed here, unless enough indicators fail
+#  to fit anything (see rules.allow_new_chapter_min_indicators).
+#
+#  Built from: Healthy People 2030 topic areas and its five social
+#  determinants of health domains, MAPP 2.0 Community Status Assessment
+#  sections, the NYS CHIRS topic areas, and the chapter layout of the
+#  Orange County and Mid-Hudson digital CHAs.
+#
+#  Edit this file to change house style. Bump `version` when you do, so
+#  saved plans say which taxonomy they were made with.
+# ════════════════════════════════════════════════════════════════════
+
+version: 1
+
+# House rules. The validator enforces these, and SPEC.md tells the model.
+rules:
+  # separate:       every death indicator goes in the Mortality chapter,
+  #                 grouped by cause (what the Orange County site does today).
+  # with_condition: death indicators stay with their condition
+  #                 (lung cancer deaths -> Chronic disease > Cancer) and
+  #                 list "mortality" in also_relevant_to.
+  # In both modes infant, neonatal, and maternal deaths stay in
+  # maternal-child, and all-cause measures (life expectancy, all-cause
+  # mortality, premature death) stay in Mortality.
+  mortality_mode: separate
+
+  # A chapter with fewer indicators than this is folded into
+  # other-health-topics. Chapters marked core: true are never folded.
+  min_indicators_per_chapter: 3
+
+  max_chapters: 12
+  max_categories_per_chapter: 8
+
+  # Chapter and category titles: sentence case, at most this many words,
+  # no county name, no trailing "Indicators", no acronyms except those in
+  # allowed_acronyms.
+  title_max_words: 6
+  allowed_acronyms: [HIV, STI, COVID-19, WIC, ED]
+
+  # The model may invent a chapter only when at least this many indicators
+  # share a theme that no chapter below covers.
+  allow_new_chapter_min_indicators: 5
+
+  # The health-equity chapter is used only when at least this many
+  # indicators are explicit disparity measures (ratios or gaps between
+  # groups). A rate for one group (e.g. "infant mortality, Black") is not a
+  # disparity measure: it goes with its topic and its stratifier is kept.
+  equity_chapter_min_indicators: 3
+
+# Chapters, in the order they appear on the site.
+# keywords are lowercase regular expressions used by the offline baseline,
+# and they double as hints to the model. They are matched against the
+# indicator name first, then its topic and subgroup.
+chapters:
+  - id: community-profile
+    title: Community profile
+    core: true
+    description: Who lives in the county and how they rate their own health.
+    hp2030: [Populations]
+    categories:
+      - id: population
+        title: Population size and growth
+        keywords: ['total population', 'population (size|growth|change|density)', '^population$', 'rural', 'urban']
+      - id: age-sex
+        title: Age and sex
+        keywords: ['median age', 'population aged', 'age group', 'under (age )?18', 'sex ratio', 'female population', 'male population', 'population aged']
+      - id: race-ethnicity-language
+        title: Race, ethnicity, and language
+        keywords: ['race', 'ethnicity', 'hispanic', 'latino', 'foreign[- ]born', 'immigra', 'english', 'language', 'limited english']
+      - id: disability-veterans
+        title: Disability and veterans
+        keywords: ['disabilit', 'veteran']
+      - id: general-health-status
+        title: General health status
+        keywords: ['fair or poor health', 'self[- ]rated health', 'poor physical health days', 'physically unhealthy', 'healthy days', 'quality of life']
+
+  - id: social-drivers
+    title: Social drivers of health
+    core: false
+    description: Conditions where people live, learn, work, and play (Healthy People 2030 SDOH domains).
+    hp2030: [Social Determinants of Health]
+    categories:
+      - id: economic-stability
+        title: Income, jobs, and food
+        keywords: ['poverty', 'income', 'unemploy', 'employment', 'fpl', 'food insecur', 'snap', 'food stamp', 'cost[- ]burden', 'wage', 'gini', 'public assistance']
+      - id: education
+        title: Education
+        keywords: ['graduat', 'high school', 'some college', 'educational attainment', 'bachelor', 'kindergarten', 'chronic absen', 'pre-?k', 'reading proficien', 'disconnected youth']
+      - id: neighborhood-built-environment
+        title: Housing, transportation, and neighborhoods
+        keywords: ['housing', 'homeless', '\brent(er|ers|al)?\b', 'vehicle', 'commut', 'public transport', 'broadband', 'internet', 'food desert', 'grocery', '\bparks?\b', 'walkab', 'eviction', 'overcrowd']
+      - id: social-community-context
+        title: Social and community connections
+        keywords: ['social (isolation|association|support)', 'lonel', 'incarcerat', 'jail', 'arrest', 'voter', 'civic', 'single[- ]parent', 'discriminat', 'children in single']
+
+  - id: health-care-access
+    title: Health care access and quality
+    core: false
+    description: Insurance, providers, preventive care, and how well care works.
+    hp2030: [Health Care Access and Quality, Health Care]
+    categories:
+      - id: insurance
+        title: Health insurance
+        keywords: ['insur', 'uninsured', 'medicaid', 'medicare', 'health coverage']
+      - id: providers-workforce
+        title: Doctors and other providers
+        keywords: ['primary care (physician|provider)', 'physicians?', 'dentists?', 'mental health providers', 'provider ratio', 'regular (health care )?provider', 'personal doctor', 'health professional shortage']
+      - id: preventive-care-screening
+        title: Checkups and screenings
+        keywords: ['screen', 'mammogra', 'colonoscop', 'pap (test|smear)', 'routine check', 'checkup', 'annual (visit|exam)', 'cholesterol (screening|check)', 'blood pressure (screening|check)']
+      - id: quality-preventable-hospitalization
+        title: Preventable hospital stays
+        keywords: ['preventable hospital', 'avoidable', 'potentially preventable', 'prevention quality', 'ambulatory care sensitive', 'readmission']
+      - id: oral-health-dental
+        title: Oral health and dental care
+        keywords: ['dental', 'oral health', 'tooth', 'teeth', 'caries', 'sealant', 'dentist']
+
+  - id: health-behaviors
+    title: Health behaviors
+    core: false
+    description: Choices and habits that shape health, plus weight.
+    hp2030: [Health Behaviors]
+    categories:
+      - id: tobacco-vaping
+        title: Tobacco and vaping
+        keywords: ['smok', 'tobacco', 'cigarette', 'vap(e|ing)', 'e-cig', 'nicotine']
+      - id: alcohol
+        title: Alcohol use
+        keywords: ['binge', 'excessive drinking', 'heavy drinking', 'alcohol use', 'alcohol consumption']
+      - id: nutrition-activity-weight
+        title: Nutrition, activity, and weight
+        keywords: ['obes', 'overweight', 'physical(ly)? (in)?activ', 'exercise', 'fruit', 'vegetable', 'sugar', 'sweetened', 'breakfast', 'bmi', 'body mass']
+      - id: other-behaviors
+        title: Other behaviors
+        keywords: ['sleep', 'seat ?belt', 'helmet', 'screen time', 'condom']
+
+  - id: maternal-child
+    title: Mothers, infants, and children
+    core: false
+    description: Pregnancy, birth, infancy, and child and teen health.
+    hp2030: [Pregnancy and Childbirth, Infants, Children, Adolescents]
+    categories:
+      - id: prenatal-care
+        title: Pregnancy and prenatal care
+        keywords: ['prenatal', 'pregnan(t|cy)(?! rate)', 'maternal', 'gestational', 'postpartum', 'severe maternal']
+      - id: birth-outcomes
+        title: Births and birth outcomes
+        keywords: ['preterm', 'premature birth', 'low birth ?weight', 'birth ?weight', 'births?\b', 'cesarean', 'c-section', 'fertility', 'natality']
+      - id: infant-health
+        title: Infant health
+        keywords: ['infant', 'neonatal', 'perinatal', 'breastfe', 'sudden unexpected', 'sids']
+      - id: teen-reproductive-health
+        title: Teen and reproductive health
+        keywords: ['teen', 'teen (birth|pregnan)', 'adolescent (pregnan|birth)', 'aged 15-1[79]', 'family planning', 'contracept', 'unintended pregnan', 'pregnancy rate']
+      - id: child-adolescent-health
+        title: Child and teen health
+        keywords: ['child', 'youth', 'adolescent', 'student', 'ages? 0-(4|17)', 'pediatric']
+
+  - id: chronic-disease
+    title: Chronic disease
+    core: false
+    description: Long-term conditions such as cancer, heart disease, diabetes, and asthma.
+    hp2030: [Health Conditions]
+    categories:
+      - id: cancer
+        title: Cancer
+        keywords: ['cancer', 'carcinoma', 'melanoma', 'leukemia', 'lymphoma', 'tumou?r', 'oncolog', 'neoplasm']
+      - id: heart-disease-stroke
+        title: Heart disease and stroke
+        keywords: ['heart', 'cardi', 'coronary', 'stroke', 'cerebrovascular', 'hypertension', 'high blood pressure', 'cholesterol', 'myocardial']
+      - id: diabetes-kidney
+        title: Diabetes and kidney disease
+        keywords: ['diabet', 'kidney', 'renal', 'nephr', 'dialysis']
+      - id: respiratory
+        title: Asthma and lung disease
+        keywords: ['asthma', 'copd', 'chronic (lower )?respiratory', 'chronic obstructive', 'emphysema', 'bronchitis']
+      - id: liver-digestive
+        title: Liver and digestive disease
+        keywords: ['cirrhosis', 'liver', 'hepatic(?!itis)']
+      - id: other-chronic
+        title: Other chronic conditions
+        keywords: ['alzheimer', 'dementia', 'arthritis', 'osteopor', 'multiple chronic']
+
+  - id: infectious-disease
+    title: Infectious disease
+    core: false
+    description: Diseases that spread between people or from the environment, and vaccination.
+    hp2030: [Infectious Disease, Vaccination, Sexually Transmitted Infections]
+    categories:
+      - id: sti-hiv
+        title: HIV and sexually transmitted infections
+        keywords: ['hiv', '\baids\b', 'gonorrh', 'chlamydia', 'syphilis', 'sexually transmitted', '\bsti\b', '\bstd\b']
+      - id: vaccine-preventable-immunization
+        title: Vaccines and vaccine-preventable disease
+        keywords: ['vaccin', 'immuniz', 'pertussis', 'measles', 'mumps', 'varicella', 'hpv', '4:3:1:3', 'flu shot']
+      - id: hepatitis
+        title: Hepatitis
+        keywords: ['hepatitis']
+      - id: vector-foodborne
+        title: Tick-borne, foodborne, and other infections
+        keywords: ['lyme', 'tick-borne', '\bticks?\b', 'west nile', 'salmonell', 'campylobacter', 'e\. ?coli', 'giardia', 'rabies', 'foodborne', 'enteric']
+      - id: respiratory-infections
+        title: Flu, COVID-19, and tuberculosis
+        keywords: ['influenza', '\bflu\b', 'pneumonia', 'covid', 'tuberculosis', '\btb\b', 'rsv']
+
+  - id: mental-health-substance-use
+    title: Mental health and substance use
+    core: false
+    description: Emotional wellbeing, suicide, and drug use.
+    hp2030: [Mental Health and Mental Disorders, Drug and Alcohol Use]
+    categories:
+      - id: mental-wellbeing
+        title: Mental health
+        keywords: ['mental', 'depress', 'anxiety', 'psychiatric', 'behavioral health', 'emotional', 'mentally unhealthy', 'serious psychological']
+      - id: suicide-self-harm
+        title: Suicide and self-harm
+        keywords: ['suicid', 'self[- ]harm', 'self[- ]inflicted']
+      - id: substance-use-overdose
+        title: Drug use and overdose
+        keywords: ['opioid', 'overdose', 'drug', 'substance', 'heroin', 'fentanyl', 'cannabis', 'marijuana', 'buprenorphine', 'naloxone', 'alcohol-related']
+
+  - id: injury-violence
+    title: Injury and violence
+    core: false
+    description: Unintentional injuries, violence, and work-related harm.
+    hp2030: [Injury Prevention, Violence Prevention]
+    categories:
+      - id: falls
+        title: Falls
+        keywords: ['fall']
+      - id: transportation
+        title: Motor vehicle and traffic safety
+        keywords: ['motor vehicle', 'traffic', 'crash', 'pedestrian', 'cyclist', 'driving']
+      - id: violence-firearms
+        title: Violence and firearms
+        keywords: ['assault', 'homicide', 'firearm', 'gun', 'violen', 'abuse', 'maltreatment', 'intimate partner', 'violent crime']
+      - id: occupational
+        title: Work-related injury and illness
+        keywords: ['occupational', 'work-related', 'workplace', 'asbestosis', 'pneumoconiosis', 'malignant mesothelioma']
+      - id: other-injury
+        title: Other injuries
+        keywords: ['injur', 'poisoning', 'drowning', 'burn', 'traumatic brain']
+
+  - id: environmental-health
+    title: Environmental health
+    core: false
+    description: Air, water, lead, and climate.
+    hp2030: [Environmental Health]
+    categories:
+      - id: air-quality
+        title: Air quality
+        keywords: ['air (quality|pollution)', 'pm ?2\.5', 'particulate', 'ozone', 'radon']
+      - id: water
+        title: Drinking water
+        keywords: ['water', 'fluorid']
+      - id: lead-toxics
+        title: Lead and other toxics
+        keywords: ['\blead\b', 'blood lead', 'toxic', 'pesticide', 'mercury', 'carbon monoxide']
+      - id: climate-heat
+        title: Heat and climate
+        keywords: ['heat', 'climate', 'flood', 'extreme weather', 'tree canopy']
+
+  - id: mortality
+    title: Mortality
+    core: true
+    description: Life expectancy and causes of death.
+    hp2030: [Health Conditions]
+    categories:
+      - id: overall-mortality
+        title: Life expectancy and overall deaths
+        keywords: ['life expectancy', 'all[- ]cause', 'premature death', 'years of potential life', 'ypll', 'leading causes of death', 'total deaths', 'premature mortality']
+      - id: cancer-deaths
+        title: Cancer deaths
+        keywords: []
+      - id: heart-stroke-deaths
+        title: Heart disease and stroke deaths
+        keywords: []
+      - id: chronic-disease-deaths
+        title: Other chronic disease deaths
+        keywords: []
+      - id: injury-overdose-deaths
+        title: Injury, overdose, and suicide deaths
+        keywords: []
+      - id: other-deaths
+        title: Other causes of death
+        keywords: []
+
+  - id: health-equity
+    title: Health equity
+    core: false
+    optional: true
+    description: Only explicit gaps between groups (ratios, differences). See rules.equity_chapter_min_indicators.
+    hp2030: [Health Equity]
+    categories:
+      - id: disparity-measures
+        title: Gaps between groups
+        keywords: ['ratio of', 'disparity', 'gap between', 'rate ratio', 'difference between', ' to white ']
+
+  - id: other-health-topics
+    title: Other health topics
+    core: false
+    fallback: true
+    description: Holds chapters that were too small to stand alone. Each folded chapter becomes one category here, with the chapter's id and title.
+    hp2030: []
+    categories: []
+
+# Words that mean "this is a death measure". Used with rules.mortality_mode.
+death_keywords: ['mortality', 'death', 'deaths', 'fatalit', 'died', 'life expectancy', 'years of potential life', 'ypll', 'premature death']
+
+# Words that send a death measure to maternal-child no matter the mode.
+infant_maternal_death_keywords: ['infant', 'neonatal', 'perinatal', 'maternal', 'fetal', 'sudden unexpected', 'sids']

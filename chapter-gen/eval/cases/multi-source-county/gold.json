@@ -1,0 +1,200 @@
+{
+  "case": "multi-source-county",
+  "about": "Non-NY county mixing PLACES, County Health Rankings, ACS, and state data. Includes race-specific rows and one disparity ratio (not enough for a health equity chapter).",
+  "expect": {
+    "d001": {
+      "chapter": "community-profile",
+      "category": "age-sex",
+      "alt_chapters": []
+    },
+    "d002": {
+      "chapter": "community-profile",
+      "category": "race-ethnicity-language",
+      "alt_chapters": []
+    },
+    "d003": {
+      "chapter": "community-profile",
+      "category": "general-health-status",
+      "alt_chapters": []
+    },
+    "d004": {
+      "chapter": "social-drivers",
+      "category": "education",
+      "alt_chapters": []
+    },
+    "d005": {
+      "chapter": "social-drivers",
+      "category": "social-community-context",
+      "alt_chapters": []
+    },
+    "d006": {
+      "chapter": "social-drivers",
+      "category": "social-community-context",
+      "alt_chapters": []
+    },
+    "d007": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": []
+    },
+    "d008": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": []
+    },
+    "d009": {
+      "chapter": "health-care-access",
+      "category": "providers-workforce",
+      "alt_chapters": [
+        "mental-health-substance-use"
+      ]
+    },
+    "d010": {
+      "chapter": "health-care-access",
+      "category": "preventive-care-screening",
+      "alt_chapters": [
+        "chronic-disease"
+      ]
+    },
+    "d011": {
+      "chapter": "health-care-access",
+      "category": "oral-health-dental",
+      "alt_chapters": []
+    },
+    "d012": {
+      "chapter": "health-care-access",
+      "category": "insurance",
+      "alt_chapters": []
+    },
+    "d013": {
+      "chapter": "health-behaviors",
+      "category": "other-behaviors",
+      "alt_chapters": []
+    },
+    "d014": {
+      "chapter": "health-behaviors",
+      "category": "alcohol",
+      "alt_chapters": []
+    },
+    "d015": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": []
+    },
+    "d016": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": []
+    },
+    "d017": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": []
+    },
+    "d018": {
+      "chapter": "chronic-disease",
+      "category": "other-chronic",
+      "alt_chapters": []
+    },
+    "d019": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": []
+    },
+    "d020": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": []
+    },
+    "d021": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": [
+        "health-equity"
+      ]
+    },
+    "d022": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": [
+        "health-equity"
+      ]
+    },
+    "d023": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": [
+        "health-equity"
+      ]
+    },
+    "d024": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": []
+    },
+    "d025": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": []
+    },
+    "d026": {
+      "chapter": "infectious-disease",
+      "category": "respiratory-infections",
+      "alt_chapters": []
+    },
+    "d027": {
+      "chapter": "mortality",
+      "category": "injury-overdose-deaths",
+      "alt_chapters": []
+    },
+    "d028": {
+      "chapter": "mortality",
+      "category": "other-deaths",
+      "alt_chapters": [
+        "maternal-child"
+      ]
+    },
+    "d029": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": []
+    },
+    "d030": {
+      "chapter": "injury-violence",
+      "category": "violence-firearms",
+      "alt_chapters": [
+        "social-drivers"
+      ]
+    },
+    "d031": {
+      "chapter": "social-drivers",
+      "category": "social-community-context",
+      "alt_chapters": [
+        "injury-violence"
+      ]
+    },
+    "d032": {
+      "chapter": "injury-violence",
+      "category": "falls",
+      "alt_chapters": []
+    },
+    "d033": {
+      "chapter": "mental-health-substance-use",
+      "category": "mental-wellbeing",
+      "alt_chapters": []
+    },
+    "d034": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": []
+    },
+    "d035": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": []
+    },
+    "d036": {
+      "unassigned": true
+    }
+  }
+}

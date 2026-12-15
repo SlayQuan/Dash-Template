@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "County indicator list (generator input)",
+  "description": "One county's indicators. Later this is built from the Athena layout source > topic > subgroup. For now it is a hand-made or exported JSON file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["county", "state", "indicators"],
+  "properties": {
+    "county": {"type": "string", "description": "e.g. Orange County"},
+    "state": {"type": "string", "description": "Two-letter code, e.g. NY"},
+    "population": {"type": ["integer", "null"], "description": "Optional. Helps the model judge how much data a small county will have."},
+    "settings": {
+      "type": "object",
+      "description": "Optional per-county overrides of taxonomy.yml rules, e.g. {\"mortality_mode\": \"with_condition\"}.",
+      "additionalProperties": true
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": {"type": "string", "description": "Stable id, unique in this file."},
+          "name": {"type": "string", "description": "Indicator title exactly as the source writes it."},
+          "source": {"type": "string", "description": "Athena folder level 1, e.g. NYS CHIRS, County Health Rankings, CDC PLACES, ACS."},
+          "topic": {"type": "string", "description": "Athena folder level 2, the source's own topic, e.g. Cancer Indicators."},
+          "subgroup": {"type": "string", "description": "Athena folder level 3, e.g. Prostate."},
+          "stratifier": {"type": "string", "description": "Population group if the row is for one group only, e.g. Black non-Hispanic, Ages 65+. Empty for the whole county."}
+        }
+      }
+    }
+  }
+}
