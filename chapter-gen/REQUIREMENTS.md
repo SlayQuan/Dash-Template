@@ -78,14 +78,45 @@ A county that wants one death chapter can still set `mortality_mode: separate`.
 2. **NYS Prevention Agenda tags.** Tag each category with its Prevention
    Agenda 2025–2030 domain and priority so NY plans cross-walk to the state
    plan.
-3. **Real test cases.** Add Orange County's indicator list with the
-   published chapters as the answer key, then Mid-Hudson's counties one at a
-   time.
+3. **More real test cases.** Orange County is in
+   (`eval/cases/orange-county-ny-published`). Mid-Hudson's counties can follow
+   one at a time.
 
 ## Known gaps
 
-- The keyword baseline was tuned on these test cases, so its scores look
-  better than they would on a new county.
+- The keyword baseline was tuned on the three made-up test cases, so its
+  scores there look better than they would on a new county. The Orange County
+  case is real and was not tuned against, except one general fix (ignore "by
+  Race and Ethnicity"-style phrases when choosing a topic, per SPEC rule 5).
+  It scores 92% chapter / 93% category there.
+
+## Orange County test case
+
+`eval/cases/orange-county-ny-published` is every table and figure in the
+published Orange County CHA 2025–2030 data chapters (05–09), 195 rows after
+merging each table with its matching figure. 109 rows are broken down by
+race and ethnicity, age or sex, or place. The answer key is where OC
+published each one, translated to `taxonomy.yml`:
+
+| OC published section | Taxonomy chapter |
+|---|---|
+| 05 Demographics | Community profile (employment tables: Social drivers) |
+| 06 Mortality: all-cause, leading causes, premature death | Mortality, same three categories |
+| 07 SDOH: income, poverty, education, housing, transport | Social drivers of health |
+| 07 SDOH 8.2 Health Care Access and Quality | Health care access and quality |
+| 07 SDOH 8.3 child blood lead | Environmental health (OC's SDOH chapter accepted as alternate) |
+| 08 Leading Health Issues: circulatory, respiratory, diabetes, cirrhosis, kidney, cancer | Chronic disease, deaths included (matches the with_condition standard) |
+| 08 Pneumonia and influenza; communicable disease; hepatitis; STIs and HIV | Infectious disease |
+| 08 Obesity | Health behaviors (Chronic disease accepted as alternate) |
+| 08 Maternal and Child Health | Mothers, infants, and children |
+| 09 Health Behaviors: substance use, overdose fatalities | Mental health and substance use (Health behaviors accepted as alternate) |
+| 09 Alcohol, smoking | Health behaviors |
+| 09 Injury, falls | Injury and violence; self-harm and suicide go to Mental health and substance use |
+| 09 Preventative screenings | Health care access and quality (current asthma and diabetes rows: Chronic disease) |
+
+Each answer records `oc_published_section` and `oc_object` so any
+disagreement can be traced to the published page. The source workbook has a
+typo the generator has to cope with: "Colon and Rectum Cance Incidence".
 - Repeated model runs can differ slightly. The rule checker catches broken
   plans; run `eval --engine llm` two or three times before trusting a change.
 - Suppression of small numbers is handled by the Athena public view, not
