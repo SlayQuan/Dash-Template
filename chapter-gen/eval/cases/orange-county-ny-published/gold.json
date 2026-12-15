@@ -1187,10 +1187,10 @@
       "oc_object": "allbirths-under17-age-rande-zip"
     },
     "oc150": {
-      "chapter": "maternal-child",
-      "category": "prenatal-care",
+      "chapter": "health-care-access",
+      "category": "insurance",
       "alt_chapters": [
-        "health-care-access"
+        "maternal-child"
       ],
       "oc_published_section": "08-leading-health-issues > 9.11.3 Medicaid",
       "oc_object": "allbirths-medicaid-selfpay-age-rande-zip"

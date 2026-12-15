@@ -68,7 +68,7 @@ A county that wants one death chapter can still set `mortality_mode: separate`.
 | D8 | Junk rows | `unassigned` with a reason; real but hard rows placed with `low` confidence. | SPEC rule 8 |
 | D9 | Scope | One plan per county. Regional plans later. Narrative chapters not planned. | |
 | D10 | Model | Claude Opus 5.5, direct API or Amazon Bedrock. Output forced to the JSON schema. | `scripts/chapter_gen.py` |
-| D11 | Good enough? | Per test county: 90% right chapter, 80% right category, every junk row unassigned, zero rule errors. | `PASS_*` in the script |
+| D11 | Good enough? | Per test county: Claude needs 95% right chapter and 95% right category; the keyword rules (the yardstick CI runs) need 90% and 80%. Both: every junk row unassigned, zero rule errors. | `PASS_MARKS` in the script |
 
 ## Still open
 

@@ -48,9 +48,13 @@ RUNS_DIR = GEN_DIR / "eval" / "runs"
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_BEDROCK_MODEL = "anthropic.claude-opus-5-5"
 
-# Pass marks for `eval`. Change them here as the cases get harder.
-PASS_CHAPTER_ACCURACY = 0.90
-PASS_CATEGORY_ACCURACY = 0.80
+# Pass marks for `eval`, per engine. Claude has to clear a higher bar than the
+# keyword rules, which are only a yardstick and a fallback (CI runs them on
+# every pull request, so their bar stays where they can reach it).
+PASS_MARKS = {
+    "llm": {"chapter": 0.95, "category": 0.95},
+    "baseline": {"chapter": 0.90, "category": 0.80},
+}
 
 
 # ── loading ───────────────────────────────────────────────────────────
@@ -606,6 +610,7 @@ def cmd_eval(engine: str, provider: str, model: str | None, region: str) -> int:
     cases = sorted(p for p in CASES_DIR.glob("*/") if (p / "input.json").exists())
     stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = RUNS_DIR / f"{stamp}-{engine}"
+    marks = PASS_MARKS[engine]
     failed = 0
     rows = []
     for case in cases:
@@ -618,8 +623,8 @@ def cmd_eval(engine: str, provider: str, model: str | None, region: str) -> int:
         _write(plan, run_dir / f"{case.name}.plan.json")
         errors, warnings = check_plan(plan, county_input, taxonomy)
         s = score_plan(plan, gold)
-        passed = (not errors and s["chapter_accuracy"] >= PASS_CHAPTER_ACCURACY
-                  and s["category_accuracy"] >= PASS_CATEGORY_ACCURACY and s["unassigned_recall"] == 1.0)
+        passed = (not errors and s["chapter_accuracy"] >= marks["chapter"]
+                  and s["category_accuracy"] >= marks["category"] and s["unassigned_recall"] == 1.0)
         failed += 0 if passed else 1
         rows.append((case.name, s, len(errors), len(warnings), passed))
         print(f"\n── {case.name} ──")
@@ -631,7 +636,7 @@ def cmd_eval(engine: str, provider: str, model: str | None, region: str) -> int:
     for name, s, ne, nw, ok in rows:
         print(f"{name:28} {s['chapter_accuracy']:7.0%} {s['category_accuracy']:9.0%} "
               f"{s['unassigned_recall']:11.0%} {ne:7}  {'PASS' if ok else 'FAIL'}")
-    print(f"\nPass marks: chapter {PASS_CHAPTER_ACCURACY:.0%}, category {PASS_CATEGORY_ACCURACY:.0%}, "
+    print(f"\nPass marks ({engine}): chapter {marks['chapter']:.0%}, category {marks['category']:.0%}, "
           "every junk row unassigned, no rule errors.")
     print(f"Plans saved in {run_dir.relative_to(ROOT)}")
     return 1 if failed else 0
