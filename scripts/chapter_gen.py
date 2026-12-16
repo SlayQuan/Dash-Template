@@ -15,6 +15,8 @@ Commands (run from the repo root):
   python scripts/chapter_gen.py generate --input FILE [--out PLAN] [--provider anthropic|bedrock]
       Ask Claude for a plan. Needs `pip install anthropic` and credentials
       (`ant auth login` or ANTHROPIC_API_KEY; for Bedrock, your AWS sign-in).
+      Prints input, output, cache-read, and cache-write tokens, and an
+      estimated cost, from the API usage fields.
 
   python scripts/chapter_gen.py check    --input FILE --plan PLAN
       Check a plan against the house rules. Exit code 1 if it breaks one.
@@ -68,6 +70,21 @@ DEFAULT_BEDROCK_MODEL = "anthropic.claude-opus-5-5"
 PASS_MARKS = {
     "llm": {"chapter": 0.95, "category": 0.95},
     "baseline": {"chapter": 0.90, "category": 0.80},
+}
+
+# USD per million tokens for Claude Opus 5.5 (DEFAULT_MODEL, and
+# DEFAULT_BEDROCK_MODEL). This script sends a 5-minute cache breakpoint
+# (cache_control type "ephemeral"): cache writes are 1.25x input, cache reads
+# are $0.20. cache_write_1h is only used when the response splits writes into
+# the 1-hour bucket (2x input). Verify against
+# https://platform.claude.com/docs/en/about-claude/pricing before trusting a
+# dollar figure. A different --model, or Bedrock, can charge something else.
+TOKEN_PRICES_USD_PER_MILLION = {
+    "input": 4.0,
+    "output": 20.0,
+    "cache_read": 0.20,
+    "cache_write_5m": 5.0,
+    "cache_write_1h": 8.0,
 }
 
 
@@ -544,6 +561,78 @@ def _api_schema() -> dict:
     return schema
 
 
+def _usage_int(usage, name: str) -> int:
+    if usage is None:
+        return 0
+    value = usage.get(name, 0) if isinstance(usage, dict) else getattr(usage, name, 0)
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _usage_part(usage, name: str):
+    if usage is None:
+        return None
+    return usage.get(name) if isinstance(usage, dict) else getattr(usage, name, None)
+
+
+def token_usage(usage) -> dict:
+    """Token counts and an estimated USD cost from a Messages API usage object.
+
+    input_tokens on the response does not include tokens served from cache.
+    Cache writes are cache_creation_input_tokens, or the 5-minute and 1-hour
+    buckets under cache_creation when those are set.
+    """
+    creation = _usage_part(usage, "cache_creation")
+    write_5m = _usage_int(creation, "ephemeral_5m_input_tokens")
+    write_1h = _usage_int(creation, "ephemeral_1h_input_tokens")
+    if write_5m or write_1h:
+        cache_write = write_5m + write_1h
+    else:
+        cache_write = _usage_int(usage, "cache_creation_input_tokens")
+        write_5m = cache_write
+    prices = TOKEN_PRICES_USD_PER_MILLION
+    counts = {
+        "input": _usage_int(usage, "input_tokens"),
+        "output": _usage_int(usage, "output_tokens"),
+        "cache_read": _usage_int(usage, "cache_read_input_tokens"),
+        "cache_write": cache_write,
+    }
+    counts["cost_usd"] = (
+        counts["input"] * prices["input"]
+        + counts["output"] * prices["output"]
+        + counts["cache_read"] * prices["cache_read"]
+        + write_5m * prices["cache_write_5m"]
+        + write_1h * prices["cache_write_1h"]
+    ) / 1_000_000
+    return counts
+
+
+def format_token_usage(info: dict, label: str = "Tokens") -> str:
+    return (
+        f"{label}: input {info['input']:,}  output {info['output']:,}  "
+        f"cache-read {info['cache_read']:,}  cache-write {info['cache_write']:,}  "
+        f"est. cost ${info['cost_usd']:.4f}"
+    )
+
+
+def _cached_system(system_text: str) -> list[dict]:
+    """Shared instructions, with the cache breakpoint at the end of this block.
+
+    The county-specific user message is sent after this block, so the next
+    county reads the spec, taxonomy, and examples from cache. A top-level
+    cache_control would mark the end of the county message instead, and that
+    prefix is different for every county, so the shared instructions would
+    never be reused.
+    """
+    return [{
+        "type": "text",
+        "text": system_text,
+        "cache_control": {"type": "ephemeral"},
+    }]
+
+
 def generate_plan(county_input: dict, taxonomy: dict, provider: str = "anthropic",
                   model: str | None = None, region: str = "us-east-1", effort: str = "high") -> dict:
     try:
@@ -553,13 +642,12 @@ def generate_plan(county_input: dict, taxonomy: dict, provider: str = "anthropic
 
     system = build_system_prompt()
     user = build_user_message(county_input, taxonomy)
+    # Cache the shared prefix only. The county list is the user message after it.
     params = dict(
         max_tokens=64000,
-        system=system,
+        system=_cached_system(system),
         messages=[{"role": "user", "content": user}],
         output_config={"effort": effort, "format": {"type": "json_schema", "schema": _api_schema()}},
-        # The spec, taxonomy, and examples are the same every run, so cache them.
-        cache_control={"type": "ephemeral"},
     )
     try:
         if provider == "bedrock":
@@ -589,6 +677,10 @@ def generate_plan(county_input: dict, taxonomy: dict, provider: str = "anthropic
         sys.exit("Rate limited after retries. Wait a minute and run it again.")
     except anthropic.APIConnectionError:
         sys.exit("Could not reach the API. Check your internet connection.")
+
+    info = token_usage(getattr(message, "usage", None))
+    print(format_token_usage(info), file=sys.stderr)
+    generate_plan.last_usage = info
 
     if message.stop_reason == "refusal":
         sys.exit("The model declined this request. Check the input file for anything unusual.")
@@ -627,11 +719,14 @@ def cmd_eval(engine: str, provider: str, model: str | None, region: str) -> int:
     marks = PASS_MARKS[engine]
     failed = 0
     rows = []
+    totals = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "cost_usd": 0.0}
     for case in cases:
         county_input = load_json(case / "input.json")
         gold = load_json(case / "gold.json")
         if engine == "llm":
             plan = generate_plan(county_input, taxonomy, provider, model, region)
+            for key in totals:
+                totals[key] += generate_plan.last_usage[key]
         else:
             plan = baseline_plan(county_input, taxonomy)
         _write(plan, run_dir / f"{case.name}.plan.json")
@@ -652,6 +747,8 @@ def cmd_eval(engine: str, provider: str, model: str | None, region: str) -> int:
               f"{s['unassigned_recall']:11.0%} {ne:7}  {'PASS' if ok else 'FAIL'}")
     print(f"\nPass marks ({engine}): chapter {marks['chapter']:.0%}, category {marks['category']:.0%}, "
           "every junk row unassigned, no rule errors.")
+    if engine == "llm":
+        print(format_token_usage(totals, label="Run total"))
     print(f"Plans saved in {run_dir.relative_to(ROOT)}")
     return 1 if failed else 0
 

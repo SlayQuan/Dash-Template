@@ -1,5 +1,6 @@
 """Tests for scripts/chapter_gen.py. Run: pytest tests/test_chapter_gen.py"""
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -128,6 +129,133 @@ def test_default_keeps_deaths_with_condition():
     t4 = next(a for a in plan["assignments"] if a["indicator_id"] == "t4")
     assert t4["chapter_id"] == "mortality"
     assert plan["mortality_mode"] == "with_condition"
+
+
+def _install_fake_anthropic(monkeypatch, captured, usage, plan_text):
+    """A stand-in for the Anthropic SDK. Records the request and never calls the network."""
+    import types
+
+    class _Block:
+        def __init__(self, text):
+            self.type = "text"
+            self.text = text
+
+    class _Message:
+        def __init__(self):
+            self.stop_reason = "end_turn"
+            self.content = [_Block(plan_text)]
+            self.usage = usage
+
+    class _Stream:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get_final_message(self):
+            return _Message()
+
+    class _Messages:
+        def stream(self, **kwargs):
+            captured.append(kwargs)
+            return _Stream()
+
+    class _Anthropic:
+        def __init__(self, *args, **kwargs):
+            self.beta = type("Beta", (), {"messages": _Messages()})()
+
+    class _Bedrock:
+        def __init__(self, *args, **kwargs):
+            self.messages = _Messages()
+
+    mod = types.ModuleType("anthropic")
+    mod.Anthropic = _Anthropic
+    mod.AnthropicBedrockMantle = _Bedrock
+    for name in ("AuthenticationError", "PermissionDeniedError", "BadRequestError",
+                 "RateLimitError", "APIConnectionError"):
+        setattr(mod, name, type(name, (Exception,), {}))
+    monkeypatch.setitem(sys.modules, "anthropic", mod)
+
+
+def test_token_usage_prices_cache_reads_and_both_write_buckets():
+    info = cg.token_usage({
+        "input_tokens": 1000,
+        "output_tokens": 200,
+        "cache_read_input_tokens": 19000,
+        "cache_creation_input_tokens": 500,
+    })
+    # 1000*4 + 200*20 + 19000*0.20 + 500*5, per million tokens.
+    assert info == {"input": 1000, "output": 200, "cache_read": 19000, "cache_write": 500, "cost_usd": 0.0143}
+    split = cg.token_usage({
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {"ephemeral_5m_input_tokens": 400, "ephemeral_1h_input_tokens": 100},
+    })
+    # 400 * $5 + 100 * $8 per million.
+    assert split["cache_write"] == 500
+    assert split["cost_usd"] == 0.0028
+    assert cg.token_usage(None)["cost_usd"] == 0
+
+
+@pytest.mark.parametrize("provider", ["anthropic", "bedrock"])
+def test_generate_caches_the_shared_prefix_and_prints_usage(provider, monkeypatch, capsys):
+    captured = []
+    usage = type("Usage", (), {
+        "input_tokens": 1000,
+        "output_tokens": 200,
+        "cache_read_input_tokens": 19000,
+        "cache_creation_input_tokens": 500,
+    })()
+    _install_fake_anthropic(monkeypatch, captured, usage, '{"county": "Zed"}')
+    county = {"county": "Zed County", "state": "NY",
+              "indicators": [{"id": "z1", "name": "Zed only indicator zzqq"}]}
+    assert cg.generate_plan(county, TAX, provider=provider) == {"county": "Zed"}
+    assert len(captured) == 1
+    params = captured[0]
+    # The breakpoint sits on the shared instructions, not on the whole request.
+    assert "cache_control" not in params
+    system = params["system"]
+    assert system == [{
+        "type": "text",
+        "text": cg.build_system_prompt(),
+        "cache_control": {"type": "ephemeral"},
+    }]
+    assert "Zed only indicator zzqq" not in system[0]["text"]
+    user = params["messages"]
+    assert user == [{"role": "user", "content": cg.build_user_message(county, TAX)}]
+    assert "Zed only indicator zzqq" in user[0]["content"]
+    assert "cache_control" not in user[0]["content"]
+    err = capsys.readouterr().err
+    assert err.strip() == "Tokens: input 1,000  output 200  cache-read 19,000  cache-write 500  est. cost $0.0143"
+
+
+def test_eval_llm_prints_a_run_total_without_calling_the_api(tmp_path, monkeypatch, capsys):
+    case = tmp_path / "tiny"
+    case.mkdir()
+    (case / "input.json").write_text(
+        '{"county": "Tiny", "state": "NY", "indicators": [{"id": "t1", "name": "Total population"}]}\n',
+        encoding="utf-8")
+    (case / "gold.json").write_text(
+        '{"expect": {"t1": {"chapter": "community-profile", "category": "population"}}}\n',
+        encoding="utf-8")
+    plan = {
+        "county": "Tiny", "taxonomy_version": "x", "mortality_mode": "with_condition",
+        "chapters": [], "assignments": [], "unassigned": [], "notes": [],
+    }
+    _install_fake_anthropic(monkeypatch, [], type("Usage", (), {
+        "input_tokens": 10, "output_tokens": 4,
+        "cache_read_input_tokens": 0, "cache_creation_input_tokens": 20,
+    })(), json.dumps(plan))
+    monkeypatch.setattr(cg, "CASES_DIR", tmp_path)
+    monkeypatch.setattr(cg, "RUNS_DIR", cg.ROOT / "chapter-gen" / "eval" / "runs")
+    assert cg.cmd_eval("llm", "anthropic", None, "us-east-1") == 1
+    captured = capsys.readouterr()
+    # 10*$4 + 4*$20 + 20*$5 per million tokens = $0.00022, shown to 4 places.
+    line = "Tokens: input 10  output 4  cache-read 0  cache-write 20  est. cost $0.0002"
+    assert line in captured.err
+    assert line.replace("Tokens:", "Run total:", 1) in captured.out
 
 
 def test_score_counts_alternates():
