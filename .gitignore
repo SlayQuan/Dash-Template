@@ -38,6 +38,9 @@ assets/js/plotly.min.js
 # The geography menu is built at publish time. Do not commit the extract.
 assets/geographies.json
 
+# Written by coverage_report.py on each publish. Do not commit the counts.
+assets/coverage.json
+
 # Chapter generator: eval runs and scratch plans
 chapter-gen/eval/runs/
 plan.json
