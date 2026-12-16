@@ -1,4 +1,6 @@
 -- 02_create_indicators_public_view.sql
+-- The publish workflow tries to apply this file on every build (it is CREATE OR REPLACE VIEW).
+-- If the role cannot replace the view, the job warns and keeps the view already in Athena.
 -- The website build and the chat assistant only ever read this view, never cha.indicators.
 -- One view serves every client in this AWS account; each site and chat reads its own client.
 -- It does two things:
@@ -42,6 +44,9 @@ SELECT
   caption,
   alt_text,
   COALESCE(numerator IS NOT NULL AND numerator < 10, false) AS suppressed,              -- PLACEHOLDER 10
+  -- Counts under 10 stay off this view. Larger numerators let the site flag
+  -- unstable rates (county-config.yml reliability.unstable_events).
+  CASE WHEN numerator IS NOT NULL AND numerator < 10 THEN NULL ELSE numerator END AS numerator,  -- PLACEHOLDER 10
   loaded_at,
   client,
   dataset

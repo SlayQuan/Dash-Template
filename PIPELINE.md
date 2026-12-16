@@ -37,7 +37,11 @@ Published rows for `orange-county-ny` as last loaded (each indicator is both a `
 
 **These counts are from the old death rule.** `05_indicators_from_reference.sql` now keeps only overall death measures (all-cause, life expectancy, premature death, YPLL, leading causes) in `06-mortality`. Cause-specific death rates go with their topic, mostly to `08-leading-health-issues`. The site keeps the old numbers until the SQL is run again: delete `s3://dq-cha-data-2026/curated/indicators/client=orange-county-ny/dataset=reference/`, run the file in workgroup `cha-orange-county-ny`, then run the publish workflow. Expect `06-mortality` to shrink a lot, possibly to zero rows, and `08-leading-health-issues` to grow. Run the preview query in the file first to see the new counts.
 
-Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. Every chapter page draws whatever rows the fetch writes for that chapter slug. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of those values in the repo.
+Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of the indicator values in the repo.
+
+When the client has a chapter plan, `apply_plan.py` places every row and `data/indicator-chapter-map.csv` is not applied. A row the plan does not name goes to the "Not yet sorted" page. The lookup is used only when there is no plan: fetch then overrides the stored chapter, and the keyword rules remain the fallback for a title the lookup does not list. Rows flagged `needs_review` in that file were keyword-matched or guessed.
+
+`cha.indicators_public` can pass `numerator` through (see `pipeline/sql/02_create_indicators_public_view.sql`). Each publish tries to run that file before the fetch, because it is `CREATE OR REPLACE VIEW`. If the role cannot replace the view, the job warns and still publishes with the view already in Athena. Other files in `pipeline/sql/` are not idempotent, so the build skips them. The site uses a numerator, standard error, or 95% confidence interval on the view to rate each county estimate. Thresholds live in `county-config.yml` under `reliability`. A row with none of those inputs is rated Not assessed. Sign-in uses the `AWS_REGION` repository variable when it is set, and `us-east-1` otherwise. The SQL script then reads that exported region, then `pipeline.aws_region` in `county-config.yml`.
 
 The chat widget is not included. `includes/chat.html` stays in the repo. Uncomment `include-after-body` in `_quarto.yml` after the Bedrock chat Lambda is deployed (Phase 3).
 
@@ -81,7 +85,7 @@ Census API ─────acs_loader Lambda───┘     (one table, every cl
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
 - A table or figure is identified by **chapter + type + number**, as in the template. If two loads have the same one, the newest wins. For example, a CSV can update Table 1 of `06-mortality` without touching the Excel file.
 - `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
-- If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), `apply_plan.py` then moves each row from its 05 to 09 chapter into the plan's chapter and section. Without a plan it changes nothing. See "Chapters from a plan" in Phase 2.
+- If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), fetch leaves the stored chapters alone and `apply_plan.py` moves each row into the plan's chapter and section. A row the plan does not name goes to "Not yet sorted". Without a plan, fetch applies `data/indicator-chapter-map.csv` and `apply_plan.py` changes nothing. See "Chapters from a plan" in Phase 2.
 
 ## Decisions still open
 

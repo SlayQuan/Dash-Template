@@ -53,10 +53,15 @@ chapter-gen/        Plans a county's data chapters from its indicator list (see 
 
 ## How data flows
 Athena `cha.indicators_public` → `fetch_from_athena.py` (validates, replaces
-`data/json/*.json`) → `render_helpers.py` draws tables and Plotly charts →
-chapters render them. A chapter with no rows says "No data loaded for this
-chapter yet." A failed fetch stops the GitHub Actions job before `quarto render`,
-and it deletes any chapter JSON already on disk so an older file cannot be published.
+`data/json/*.json`) → `apply_plan.py` when the client has a chapter plan →
+`render_helpers.py` draws tables and Plotly charts → chapters render them.
+Every row gets a reliability rating. When a plan exists, the plan places each
+row and `data/indicator-chapter-map.csv` is not used. With no plan, fetch
+overrides the stored chapter with that lookup (keyword rules remain the
+fallback for a title it does not list). A chapter with no rows says "No data
+loaded for this chapter yet." A failed fetch stops the GitHub Actions job
+before `quarto render`, and it deletes any chapter JSON already on disk so an
+older file cannot be published.
 
 `convert.py` still checks an Excel file for local validation. The publish workflow
 does not run it.

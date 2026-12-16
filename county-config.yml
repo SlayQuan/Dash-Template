@@ -68,6 +68,19 @@ look:
 # The published site does not ship sample numbers. Rows come from Athena.
 sample_data: false
 
+# Reliability labels on every county estimate. The site uses these thresholds.
+# suppress_count:   counts, and rates with an event count, under this are Suppress.
+# unstable_events:  rates based on fewer events than this are Caution.
+# rse_caution:      relative standard error above this (SE / estimate) is Caution.
+# rse_suppress:     relative standard error above this is Suppress.
+# A 95% confidence interval supplies SE as (upper - lower) / 3.92.
+# Rows with none of those inputs are Not assessed.
+reliability:
+  suppress_count: 10
+  unstable_events: 20
+  rse_caution: 0.30
+  rse_suppress: 0.50
+
 # updated: ISO date (YYYY-MM-DD) shown as "last updated" in the living-document footer.
 updated: "2025-08-05"
 

@@ -30,7 +30,7 @@
 --   * "Latest" is the period whose last year is greatest. A single year
 --     (2022) wins over a range that ends in the same year (2020-2022).
 --   * The New York State rate for that same period, when the state file has one.
---   * Chapter, in this order:
+--   * Chapter stored on the row, in this order:
 --       overall death measure: all-cause or total
 --         mortality, total deaths, life expectancy, YPLL,
 --         or a death/mortality title that also says
@@ -45,6 +45,10 @@
 --     chapter-gen/REQUIREMENTS.md) and how the published Orange County and
 --     Mid-Hudson CHAs are laid out. Until 2026-12 every title containing
 --     "mortality" or "death" went to 06-mortality.
+--     When the client has a chapter plan, apply_plan.py places each row and
+--     the site uses that placement. When it does not, fetch_from_athena.py
+--     overrides this chapter with data/indicator-chapter-map.csv. These
+--     rules then apply only to a title that file does not list.
 --   * One table row and one figure row, numbered from 1 inside each chapter.
 --     Order is the CHIRS topic order, then the indicator name. Cancer
 --     mortality rates now number inside 08-leading-health-issues with the
@@ -64,7 +68,7 @@
 --
 -- Run it in the client's Athena workgroup, database cha. The workgroup's IAM
 -- user needs to read cha_raw.reference and write cha.indicators. The GitHub
--- build role only reads the public view; it does not run this statement.
+-- build does not run this file: it is an INSERT, not an idempotent CREATE.
 
 INSERT INTO cha.indicators (
   indicator_name, chapter, type, number, source, year, geography, value,
