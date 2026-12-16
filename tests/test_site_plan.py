@@ -228,6 +228,51 @@ def test_render_chapter_adds_section_headings(tmp_path, monkeypatch):
     assert "## " not in html and "<h2>Adults with diabetes</h2>" in html
 
 
+def test_missing_indicators_leave_no_empty_section_heading(tmp_path, monkeypatch):
+    """A section that has no rows, including CHR 'Other measures', is not rendered."""
+    monkeypatch.setattr(rh, "JSON_DIR", tmp_path)
+    excel = row(
+        "Age-adjusted heart disease mortality rate per 100,000",
+        "08-leading-health-issues",
+        section="Heart disease and stroke",
+        section_id="heart-disease-stroke",
+    )
+    other = row(
+        "Some unlisted ranking measure",
+        "08-leading-health-issues",
+        number=2,
+        source="County Health Rankings & Roadmaps",
+        section="Other measures",
+        section_id="other-measures",
+        subsection="Other measures",
+    )
+    (tmp_path / "08-leading-health-issues.json").write_text(json.dumps([excel, other]))
+    both = rh.render_chapter("08-leading-health-issues")
+    assert "\n## Other measures {#other-measures}\n" in both
+
+    (tmp_path / "08-leading-health-issues.json").write_text(json.dumps([excel]))
+    kept = rh.render_chapter("08-leading-health-issues")
+    assert "Other measures" not in kept
+    assert "\n## Heart disease and stroke {#heart-disease-stroke}\n" in kept
+    assert "<h3>Age-adjusted heart disease mortality rate per 100,000</h3>" in kept
+
+    plain_excel = dict(excel, section=None, section_id=None, subsection="")
+    plain_other = dict(other, section=None, section_id=None)
+    (tmp_path / "08-leading-health-issues.json").write_text(json.dumps([plain_excel, plain_other]))
+    assert '<h2 class="cha-subsection">Other measures</h2>' in rh.render_chapter("08-leading-health-issues")
+    (tmp_path / "08-leading-health-issues.json").write_text(json.dumps([plain_excel]))
+    plain = rh.render_chapter("08-leading-health-issues")
+    assert "Other measures" not in plain
+    assert "<h2>Age-adjusted heart disease mortality rate per 100,000</h2>" in plain
+    assert '<h2 class="cha-subsection">' not in plain
+
+    (tmp_path / "08-leading-health-issues.json").write_text("[]")
+    empty = rh.render_chapter("08-leading-health-issues")
+    assert "No data loaded for this chapter yet." in empty
+    assert "## " not in empty and "<h2" not in empty
+    assert "Other measures" not in rh.render_chapter("no-such-chapter")
+
+
 def test_home_page_uses_the_plan_chapters(site, monkeypatch):
     # No plan: the fixed chapters, numbered 00-15 as before.
     monkeypatch.setattr(rh, "PLAN_CHAPTERS_PATH", site / "missing.json")

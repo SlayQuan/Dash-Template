@@ -782,6 +782,8 @@ def render_chapter(chapter, href=""):
     Rows sorted by a chapter plan carry a "section"; each new section starts
     with a Markdown heading, and the indicator headings move one level down.
     With no plan, a lookup subsection is an HTML heading instead.
+    A heading is written only when a row in the file has that section, so a
+    source that is not in the file leaves no empty heading.
     """
     data = load(chapter)
     if not data:
