@@ -272,7 +272,7 @@ class MapAndSqlTests(unittest.TestCase):
 
     def test_view_statement_allow_lists_template_and_reference(self):
         statement = " ".join(view_statement().split())
-        allow = "WHERE dataset IN ('template','reference')"
+        allow = "WHERE dataset IN ('template','reference','reference_sql')"
         self.assertIn(f"FROM cha.indicators {allow}", statement)
         self.assertEqual(statement.count(allow), 1)
         self.assertLess(statement.index(allow), statement.index("WHERE rn = 1"))

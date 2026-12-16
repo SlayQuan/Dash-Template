@@ -244,5 +244,28 @@ class PlanWinsOverLookupTests(unittest.TestCase):
         self.assertTrue(str(with_plan.iloc[0]["reliability"]))
 
 
+class NoRowsMessageTests(unittest.TestCase):
+    def test_empty_fetch_names_the_datasets_athena_has(self):
+        import pandas as pd
+        import fetch_from_athena
+
+        found = fetch_from_athena.format_dataset_counts([
+            ("cdc-places", 80),
+            ("reference_sql", 612),
+            ("county-health-rankings", "168"),
+        ])
+        self.assertEqual(found, "cdc-places=80, county-health-rankings=168, reference_sql=612")
+        message = fetch_from_athena.no_rows_message("orange-county-ny", found)
+        self.assertIn("Athena returned no rows for client=orange-county-ny", message)
+        self.assertIn("reference_sql=612", message)
+        self.assertIn("cdc-places=80", message)
+        frame = pd.DataFrame({"dataset": ["reference_sql", "reference_sql", "template"]})
+        self.assertEqual(
+            fetch_from_athena.format_dataset_counts(fetch_from_athena.dataset_counts_from_frame(frame)),
+            "reference_sql=2, template=1",
+        )
+        self.assertEqual(fetch_from_athena.format_dataset_counts([]), "none")
+
+
 if __name__ == "__main__":
     unittest.main()

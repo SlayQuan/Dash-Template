@@ -1,4 +1,4 @@
-"""Public-source purge. template and reference are never deleted. No AWS calls."""
+"""Public-source purge. template, reference, and reference_sql are never deleted. No AWS calls."""
 
 import io
 import sys
@@ -21,8 +21,9 @@ class DeleteSetTests(unittest.TestCase):
         )
         self.assertNotIn("template", chosen)
         self.assertNotIn("reference", chosen)
+        self.assertNotIn("reference_sql", chosen)
         self.assertTrue(purge.PROTECTED_DATASETS.isdisjoint(chosen))
-        for name in ("template", "reference"):
+        for name in ("template", "reference", "reference_sql"):
             with self.assertRaises(purge.PurgeRefused):
                 purge.object_prefix(name)
             with self.assertRaises(purge.PurgeRefused):
@@ -32,7 +33,7 @@ class DeleteSetTests(unittest.TestCase):
                     f"curated/indicators/client=orange-county-ny/dataset={name}/indicators.parquet"
                 )
         original = purge.PUBLIC_DATASETS
-        purge.PUBLIC_DATASETS = original | frozenset({"template", "reference"})
+        purge.PUBLIC_DATASETS = original | frozenset({"template", "reference", "reference_sql"})
         try:
             with self.assertRaises(purge.PurgeRefused):
                 purge.datasets_to_delete()
@@ -44,6 +45,7 @@ class DeleteSetTests(unittest.TestCase):
 
         self.assertIn(load_to_athena.EXCEL_DATASET, purge.PROTECTED_DATASETS)
         self.assertEqual(load_to_athena.EXCEL_DATASET, "template")
+        self.assertIn("reference_sql", purge.PROTECTED_DATASETS)
 
     def test_other_datasets_are_refused(self):
         for name in ("", "csv-drop", "cdc-places-extra", "acs'", "template-backup"):
@@ -70,6 +72,7 @@ class KeyTests(unittest.TestCase):
         refused = [
             "curated/indicators/client=orange-county-ny/dataset=template/indicators.parquet",
             "curated/indicators/client=orange-county-ny/dataset=reference/indicators.parquet",
+            "curated/indicators/client=orange-county-ny/dataset=reference_sql/indicators.parquet",
             "curated/indicators/client=erie-county-ny/dataset=cdc-places/indicators.parquet",
             "curated/indicators/client=orange-county-ny/dataset=cdc-places-extra/file.parquet",
             "curated/indicators/client=orange-county-ny/dataset=acs/../dataset=template/file.parquet",
@@ -106,7 +109,7 @@ class KeyTests(unittest.TestCase):
             def get_paginator(self, name):
                 raise AssertionError(name)
 
-        for dataset in ("template", "reference"):
+        for dataset in ("template", "reference", "reference_sql"):
             prefix = f"curated/indicators/client=orange-county-ny/dataset={dataset}/"
             with self.assertRaises(purge.PurgeRefused):
                 purge.list_prefix(ExplodingS3(), purge.BUCKET, prefix)
@@ -137,6 +140,7 @@ class CountTests(unittest.TestCase):
     def test_a_drop_in_a_kept_dataset_is_a_failure_and_a_public_drop_is_not(self):
         before = {
             ("orange-county-ny", "reference"): 652,
+            ("orange-county-ny", "reference_sql"): 612,
             ("orange-county-ny", "template"): 10,
             ("orange-county-ny", "cdc-places"): 100,
             ("orange-county-ny", "acs"): 40,
@@ -144,6 +148,7 @@ class CountTests(unittest.TestCase):
         }
         after_ok = {
             ("orange-county-ny", "reference"): 652,
+            ("orange-county-ny", "reference_sql"): 612,
             ("orange-county-ny", "template"): 10,
             ("orange-county-ny", "cdc-places"): 0,
             ("erie-county-ny", "acs"): 5,
@@ -154,6 +159,12 @@ class CountTests(unittest.TestCase):
         self.assertEqual(
             purge.kept_count_losses(before, shrunk),
             [("orange-county-ny", "reference", 652, 651)],
+        )
+        sql_shrunk = dict(after_ok)
+        sql_shrunk[("orange-county-ny", "reference_sql")] = 0
+        self.assertEqual(
+            purge.kept_count_losses(before, sql_shrunk),
+            [("orange-county-ny", "reference_sql", 612, 0)],
         )
         other = dict(after_ok)
         other[("erie-county-ny", "acs")] = 4
@@ -191,6 +202,7 @@ class RunTests(unittest.TestCase):
     def _counts(self):
         return {
             ("orange-county-ny", "reference"): 652,
+            ("orange-county-ny", "reference_sql"): 612,
             ("orange-county-ny", "template"): 4,
             ("orange-county-ny", "cdc-places"): 20,
             ("orange-county-ny", "county-health-rankings"): 8,
@@ -254,6 +266,26 @@ class RunTests(unittest.TestCase):
         with self.assertRaises(purge.PurgeRefused):
             purge.run(True, self._cfg(), purge.EXPECTED_ACCOUNT, s3, lambda: before, lambda *_a: None)
         self.assertEqual(s3.deleted, [])
+
+    def test_execute_refuses_when_reference_sql_is_not_visible(self):
+        class S3:
+            def delete_objects(self, **kwargs):
+                raise AssertionError("delete_objects was called")
+
+            def get_paginator(self, name):
+                class Pages:
+                    def paginate(self, Bucket, Prefix):
+                        yield {"Contents": []}
+
+                return Pages()
+
+        before = {
+            ("orange-county-ny", "template"): 4,
+            ("orange-county-ny", "reference"): 652,
+        }
+        with self.assertRaises(purge.PurgeRefused) as caught:
+            purge.run(True, self._cfg(), purge.EXPECTED_ACCOUNT, S3(), lambda: before, lambda *_a: None)
+        self.assertIn("reference_sql", str(caught.exception))
 
     def test_execute_deletes_only_allowed_keys_and_warns_on_denied_partition(self):
         class S3:
@@ -414,7 +446,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(path.name, "02_create_indicators_public_view.sql")
         self.assertEqual(len(parsed), 1)
         self.assertTrue(parsed[0].upper().startswith("CREATE OR REPLACE VIEW"))
-        self.assertIn("WHERE dataset = 'template'", parsed[0])
+        self.assertIn("WHERE dataset IN ('template','reference','reference_sql')", parsed[0])
         self.assertNotIn("DROP TABLE", parsed[0].upper())
 
 

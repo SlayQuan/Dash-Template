@@ -146,6 +146,53 @@ def tidy(rows):
     return rows
 
 
+def format_dataset_counts(pairs):
+    """Turn (dataset, count) pairs into 'name=count, name=count', or 'none'."""
+    items = []
+    for name, count in pairs:
+        text = str(name).strip()
+        if not text or text.lower() in {"nan", "none"}:
+            continue
+        items.append((text, int(count)))
+    if not items:
+        return "none"
+    return ", ".join(f"{name}={count}" for name, count in sorted(items))
+
+
+def dataset_counts_from_frame(frame):
+    """Counts by dataset column. Empty when the frame has no dataset column."""
+    if frame is None or "dataset" not in getattr(frame, "columns", []):
+        return []
+    series = frame["dataset"].map(lambda value: "" if pd.isna(value) else str(value))
+    counts = series[series.str.strip() != ""].value_counts()
+    return [(name, int(count)) for name, count in counts.items()]
+
+
+def no_rows_message(client_id, datasets_found):
+    """The publish failure, including the datasets cha.indicators actually has."""
+    found = datasets_found if str(datasets_found).strip() else "none"
+    return (
+        f"Athena returned no rows for client={client_id}. Nothing was built. "
+        f"Datasets found: {found}. "
+        "Check pipeline.client_id and that the data was loaded."
+    )
+
+
+def list_indicator_datasets(cfg, wr):
+    """dataset=count on cha.indicators for this client. The public view is empty here."""
+    frame = wr.athena.read_sql_query(
+        "SELECT dataset, COUNT(*) AS n FROM cha.indicators "
+        "WHERE client = ? GROUP BY dataset",
+        database="cha",
+        workgroup=cfg["athena_workgroup"],
+        params=[cfg["client_id"]],
+        paramstyle="qmark",
+        ctas_approach=False,
+    )
+    pairs = [(record[0], record[1]) for record in frame.itertuples(index=False)]
+    return format_dataset_counts(pairs)
+
+
 def clear_chapter_json(out_dir):
     """Drop previously written chapter files before a fetch, including sample JSON."""
     out_dir = Path(out_dir)
@@ -164,16 +211,24 @@ def main():
     clear_chapter_json(out_dir)
 
     cfg = pipeline_config.load()
+    found = "none"
     if args.from_csv:
-        rows = pd.read_csv(args.from_csv)
+        source = pd.read_csv(args.from_csv)
+        found = format_dataset_counts(dataset_counts_from_frame(source))
+        rows = source
         if "client" in rows.columns:
             rows = rows[rows["client"] == cfg["client_id"]]
     else:
         rows = read_athena(cfg)
+        if rows.empty:
+            try:
+                import awswrangler as wr
+                found = list_indicator_datasets(cfg, wr)
+            except Exception as exc:
+                found = f"could not list cha.indicators datasets ({type(exc).__name__}: {exc})"
 
     if rows.empty:
-        convert.fail(f"Athena returned no rows for client={cfg['client_id']}. Nothing was built. "
-                     "Check pipeline.client_id and that the data was loaded.")
+        convert.fail(no_rows_message(cfg["client_id"], found))
     rows = tidy(rows)
     try:
         rows = place_and_rate(rows, cfg["client_id"])

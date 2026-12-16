@@ -6,7 +6,7 @@ purge_public_sources.py — delete Orange County public-source partitions.
     python scripts/purge_public_sources.py --execute  # delete those objects
 
 Allow-list, hard-coded: cdc-places, county-health-rankings, acs.
-template and reference are refused. Any other dataset is refused.
+template, reference, and reference_sql are refused. Any other dataset is refused.
 
 Only this prefix is touched:
   s3://dq-cha-data-2026/curated/indicators/client=orange-county-ny/dataset=<name>/
@@ -38,14 +38,17 @@ DATABASE = "cha"
 
 # The only datasets this script is allowed to delete.
 PUBLIC_DATASETS = frozenset({"cdc-places", "county-health-rankings", "acs"})
-# Excel rows (load_to_athena.EXCEL_DATASET) and the reference load.
-PROTECTED_DATASETS = frozenset({"template", "reference"})
+# Excel rows (load_to_athena.EXCEL_DATASET) and both CHIRS partition names.
+# 05_indicators_from_reference.sql writes reference. The Orange County rows
+# already in Athena are reference_sql.
+PROTECTED_DATASETS = frozenset({"template", "reference", "reference_sql"})
+_KEPT_NAMES = "template, reference, and reference_sql"
 
 COUNT_SQL = "SELECT client, dataset, COUNT(*) FROM cha.indicators GROUP BY 1,2"
 _DATASET_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _DROP_TABLE = re.compile(r"\bDROP\s+TABLE\b", re.IGNORECASE)
 _LEGAL = frozenset(("cdc-places", "county-health-rankings", "acs"))
-_NEVER = frozenset(("template", "reference"))
+_NEVER = frozenset(("template", "reference", "reference_sql"))
 
 
 class PurgeRefused(RuntimeError):
@@ -53,7 +56,7 @@ class PurgeRefused(RuntimeError):
 
 
 def datasets_to_delete():
-    """Exactly the three public datasets. template and reference never qualify."""
+    """Exactly the three public datasets. Owner partitions never qualify."""
     chosen = frozenset(PUBLIC_DATASETS)
     blocked = chosen & (PROTECTED_DATASETS | _NEVER)
     if blocked or chosen != _LEGAL:
@@ -61,7 +64,7 @@ def datasets_to_delete():
         raise PurgeRefused(
             f"Refusing delete set {{{names}}}. "
             "Only cdc-places, county-health-rankings, and acs can be deleted. "
-            "template and reference are never deleted."
+            f"{_KEPT_NAMES} are never deleted."
         )
     return chosen
 
@@ -72,7 +75,7 @@ def object_prefix(dataset):
         raise PurgeRefused(
             f"Refusing dataset {dataset!r}. "
             "Only cdc-places, county-health-rankings, and acs can be deleted. "
-            "template and reference are never deleted."
+            f"{_KEPT_NAMES} are never deleted."
         )
     return f"curated/indicators/client={CLIENT_ID}/dataset={dataset}/"
 
@@ -97,7 +100,7 @@ def assert_key_allowed(key):
     if dataset in PROTECTED_DATASETS or dataset in _NEVER or dataset not in datasets_to_delete():
         raise PurgeRefused(
             f"Refusing S3 key {key!r}. dataset={dataset} is not in the delete allow-list. "
-            "template and reference are never deleted."
+            f"{_KEPT_NAMES} are never deleted."
         )
     prefix = object_prefix(dataset)
     if not key.startswith(prefix):
@@ -311,7 +314,7 @@ def _require_protected_visible(before):
             "Refusing to delete. The count query did not return "
             + ", ".join(missing)
             + f" for client={CLIENT_ID}. "
-            "template and reference have to be visible before anything is deleted."
+            f"{_KEPT_NAMES} have to be visible before anything is deleted."
         )
 
 

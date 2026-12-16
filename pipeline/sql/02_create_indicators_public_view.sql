@@ -5,10 +5,11 @@
 -- One view serves every client in this AWS account; each site and chat reads its own client.
 -- It does three things:
 --   1. Keeps the owner's indicator partitions:
---      dataset IN ('template','reference').
---      'reference' is the CHIRS load already in Athena. 'template' is the
---      partition scripts/load_to_athena.py writes from the workbook
---      scripts/convert.py reads. Public-source partitions stay in
+--      dataset IN ('template','reference','reference_sql').
+--      'reference_sql' is the CHIRS load already in Athena for Orange County.
+--      'reference' is the name 05_indicators_from_reference.sql writes.
+--      'template' is the partition scripts/load_to_athena.py writes from the
+--      workbook scripts/convert.py reads. Public-source partitions stay in
 --      cha.indicators. They are not in this view.
 --   2. Within those datasets, keeps the newest row for each table or figure
 --      (client + chapter + type + number). The dataset filter is applied
@@ -36,7 +37,7 @@ WITH ranked AS (
       ORDER BY loaded_at DESC
     ) AS rn
   FROM cha.indicators
-  WHERE dataset IN ('template','reference')
+  WHERE dataset IN ('template','reference','reference_sql')
 )
 SELECT
   indicator_name,
