@@ -104,6 +104,8 @@ The workflow **Load public sources** (`.github/workflows/load-public-sources.yml
 
 The build role's read policy does not allow those writes. Add `pipeline/iam/public-loader-policy.json` as a second inline policy on `cha-github-build-<client_id>` if the first run is denied. It writes only the three dataset prefixes, updates `cha.indicators` (add columns and partitions), and creates or replaces `cha.indicators_public`. It does not delete `cha.indicators`. Fill `<AWS_REGION>` from `pipeline.aws_region`, and the other placeholders the same way as `pipeline/iam/build-role-policy.json`.
 
+**Purge public sources** (`.github/workflows/purge-public-sources.yml`) is manual, and dry run is the default. It prints `SELECT client, dataset, COUNT(*) FROM cha.indicators GROUP BY 1,2` and lists objects under the three public prefixes for `client=orange-county-ny`. Uncheck dry run to delete those objects, drop only those partitions, and re-apply `pipeline/sql/02_create_indicators_public_view.sql`. The script refuses `template` and `reference` and does not drop `cha.indicators`. `public-loader-policy.json` already allows `s3:DeleteObject` on those prefixes. It does not allow `glue:DeletePartition`; a denied drop warns and the job continues.
+
 `pipeline/lambdas/acs_loader` still writes `dataset=acs`, two variables, and no margin of error. If that schedule is still enabled it replaces the full ACS file. Disable it once this workflow is in use. The Lambda code stays in the repo.
 
 A local check writes Parquet under `data/athena/public/` and does not call AWS:
@@ -154,6 +156,10 @@ pipeline/iam/                     policies: GitHub build role, loader Lambdas, c
 pipeline/loaders/                 CDC PLACES, County Health Rankings, and ACS
 .github/workflows/load-public-sources.yml
                                   writes those partitions and applies the Athena DDL
+scripts/purge_public_sources.py   deletes the three public partitions for orange-county-ny
+                                  (dry run unless --execute)
+.github/workflows/purge-public-sources.yml
+                                  manual workflow for that script; dry run unless unchecked
 pipeline/lambdas/csv_loader/      CSV drops in S3
 pipeline/lambdas/acs_loader/      older two-variable Census load; do not leave it scheduled
                                   once Load public sources writes dataset=acs
