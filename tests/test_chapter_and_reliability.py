@@ -96,9 +96,18 @@ class ChapterMapTests(unittest.TestCase):
         disability = exact["Percentage of population with disability"]
         self.assertTrue(disability["needs_review"])
         self.assertIn("too generic", disability["review_reason"].lower())
-        flagged = [item for item in exact.values() if item["needs_review"]]
+        legacy = [
+            item for item in exact.values()
+            if not str(item.get("review_reason") or "").startswith("New public-source")
+        ]
+        flagged = [item for item in legacy if item["needs_review"]]
         self.assertGreater(len(flagged), 0)
-        self.assertLess(len(flagged), len(exact) / 2)
+        self.assertLess(len(flagged), len(legacy) / 2)
+        public = [
+            item for item in exact.values()
+            if str(item.get("review_reason") or "").startswith("New public-source")
+        ]
+        self.assertTrue(all(item["needs_review"] for item in public))
         chapters = {item["chapter"] for item in exact.values()}
         self.assertIn("05-demographics", chapters)
         self.assertIn("06-mortality", chapters)

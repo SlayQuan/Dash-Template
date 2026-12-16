@@ -78,11 +78,12 @@ Set-up is in **[PIPELINE.md](PIPELINE.md)**. The chat include stays commented ou
 until that Lambda exists.
 
 This copy is the Orange County, NY site (`pipeline.client_id` `orange-county-ny`,
-bucket `dq-cha-data-2026`, workgroup `cha-orange-county-ny`, region `us-east-1`).
+bucket `dq-cha-data-2026`, workgroup `cha-orange-county-ny`). For this account
+`pipeline.aws_region` is `us-east-1`.
 The GitHub Actions variables have to be set on the repo (a commit cannot set them):
 
 - `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`
-- `AWS_REGION` = `us-east-1`
+- `AWS_REGION` = `us-east-1` (the workflows use this when the variable is unset)
 
 Another NYS county is a config change plus the SQL in
 `pipeline/sql/05_indicators_from_reference.sql`. Steps are in

@@ -11,6 +11,8 @@ Each table and chart names its source and year underneath the numbers. A row is 
 
 **No comparison reported** means the data file left the comparison blank. The chart shows the county alone instead of inventing a benchmark.
 
+Three public files can sit beside the assessment's own indicators. CDC PLACES supplies model-based county estimates and the 95% interval it publishes. County Health Rankings & Roadmaps supplies the latest national analytic file, including a numerator and an interval when that file has them. The American Community Survey 5-year file supplies demographics. Census publishes a 90% margin of error. The standard error stored from that file is the margin divided by 1.645, and the interval stored from it is the 95% interval around that standard error. Each of those rows names its source, and the source name links to the file. A new row from one of these files stays marked for review until someone checks the chapter it was placed in.
+
 ```{python}
 #| echo: false
 #| output: asis

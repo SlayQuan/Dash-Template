@@ -25,11 +25,13 @@ ENV_OVERRIDES = {
 
 def load(path=CONFIG):
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    cfg = {"aws_region": "us-east-1"}
+    cfg = {}
     cfg.update(data.get("pipeline") or {})
     for env, key in ENV_OVERRIDES.items():
         if os.environ.get(env):
             cfg[key] = os.environ[env]
+    if not str(cfg.get("aws_region") or "").strip():
+        sys.exit("Set pipeline.aws_region in county-config.yml, or set the AWS_REGION environment variable.")
     client = str(cfg.get("client_id") or "")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,39}", client):
         sys.exit("pipeline.client_id in county-config.yml must be lowercase letters, numbers "

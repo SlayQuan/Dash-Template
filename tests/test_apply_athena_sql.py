@@ -23,6 +23,8 @@ class ApplySqlTests(unittest.TestCase):
                 "03_spot_check.sql",
                 "04_raw_csv_to_indicators_example.sql",
                 "05_indicators_from_reference.sql",
+                "06_add_reliability_columns.sql",
+                "07_register_public_source_partitions.sql",
             ],
         )
 

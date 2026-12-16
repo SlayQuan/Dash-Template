@@ -24,6 +24,12 @@ county:
   name: "Orange County"
   state: "New York"
   cycle: "2025–2030"
+  # 5-digit county FIPS. state_fips and county_fips must match it when both are set.
+  fips: "36071"
+  state_fips: "36"
+  county_fips: "071"
+  # Label for the comparison geography. Public loaders use this, not a hard-coded state name.
+  comparison_label: "New York State"
 
 # --- Health department / publisher ---
 # name:           Full legal or public-facing department name.
@@ -89,7 +95,9 @@ updated: "2025-08-05"
 # Values in CAPITALS are placeholders. See PIPELINE.md for what each one is.
 # client_id:            lowercase letters, numbers and dashes. Every row in Athena is
 #                       tagged with it, and this site only ever reads its own rows.
-# aws_region:           where the client's AWS resources live.
+# aws_region:           where the client's AWS resources live. For this account
+#                       that is us-east-1. The Actions variable AWS_REGION should
+#                       match. If it is unset, the workflows use us-east-1.
 # bucket:               the S3 bucket holding the data (one per AWS account).
 # athena_workgroup:     one per client, so query results stay separate.
 # chat_api_url:         the chat Lambda's Function URL. Paste it into includes/chat.html too.
@@ -102,5 +110,5 @@ pipeline:
   aws_region: "us-east-1"
   bucket: "dq-cha-data-2026"
   athena_workgroup: "cha-orange-county-ny"
-  chat_api_url: "https://YOUR-FUNCTION-URL.lambda-url.us-east-1.on.aws/"
+  chat_api_url: "https://YOUR-FUNCTION-URL/"
   chat_allowed_origin: "https://YOUR-ORG.github.io"

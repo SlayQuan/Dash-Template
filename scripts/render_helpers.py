@@ -297,11 +297,23 @@ def _generated_alt(item):
     return sentence
 
 
+def _source_html(item):
+    """The source name. When a citation URL is present, the name is the link text."""
+    source = item.get("source")
+    if not source or str(source).strip().lower() in {"", "nan", "none"}:
+        return ""
+    label = _esc(source)
+    url = str(item.get("source_url") or "").strip()
+    if url.startswith("https://") or url.startswith("http://"):
+        return f'<a href="{_esc(url)}">{label}</a>'
+    return label
+
+
 def _meta_html(item):
     bits = []
-    source = item.get("source")
-    if source:
-        bits.append(f'<span class="cha-meta-label">Source</span> {_esc(source)}')
+    source_html = _source_html(item)
+    if source_html:
+        bits.append(f'<span class="cha-meta-label">Source</span> {source_html}')
     year = item.get("year")
     if year not in (None, ""):
         bits.append(f'<span class="cha-meta-label">Year</span> {_esc(year)}')

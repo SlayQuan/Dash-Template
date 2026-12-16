@@ -49,6 +49,7 @@ OPTIONAL_COLUMNS = [
     "ci_lower", "ci_upper", "ci_low", "ci_high",
     "lower_ci", "upper_ci", "lower_95", "upper_95",
     "ci_95_lower", "ci_95_upper", "lci", "uci",
+    "source_url",
 ]
 
 
@@ -194,7 +195,7 @@ def main():
     written = convert.write_chapter_json(
         rows,
         out_dir,
-        extra_cols=["suppressed", "subsection", "reliability", "reliability_reason"],
+        extra_cols=["suppressed", "subsection", "reliability", "reliability_reason", "source_url"],
     )
     print(f"\n✅  Done. Wrote {written} chapter file(s) to {out_dir}")
 

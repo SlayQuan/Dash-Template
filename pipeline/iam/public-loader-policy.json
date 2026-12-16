@@ -1,0 +1,92 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteOnlyThePublicSourcePartitions",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": [
+        "arn:aws:s3:::<BUCKET>/curated/indicators/client=<CLIENT_ID>/dataset=cdc-places/*",
+        "arn:aws:s3:::<BUCKET>/curated/indicators/client=<CLIENT_ID>/dataset=county-health-rankings/*",
+        "arn:aws:s3:::<BUCKET>/curated/indicators/client=<CLIENT_ID>/dataset=acs/*"
+      ]
+    },
+    {
+      "Sid": "ListThosePartitions",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::<BUCKET>",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "curated/indicators/client=<CLIENT_ID>/dataset=cdc-places",
+            "curated/indicators/client=<CLIENT_ID>/dataset=cdc-places/",
+            "curated/indicators/client=<CLIENT_ID>/dataset=cdc-places/*",
+            "curated/indicators/client=<CLIENT_ID>/dataset=county-health-rankings",
+            "curated/indicators/client=<CLIENT_ID>/dataset=county-health-rankings/",
+            "curated/indicators/client=<CLIENT_ID>/dataset=county-health-rankings/*",
+            "curated/indicators/client=<CLIENT_ID>/dataset=acs",
+            "curated/indicators/client=<CLIENT_ID>/dataset=acs/",
+            "curated/indicators/client=<CLIENT_ID>/dataset=acs/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadTheBucketRegion",
+      "Effect": "Allow",
+      "Action": ["s3:GetBucketLocation"],
+      "Resource": "arn:aws:s3:::<BUCKET>"
+    },
+    {
+      "Sid": "AddColumnsAndPartitionsOnTheIndicatorsTable",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:GetPartition",
+        "glue:GetPartitions",
+        "glue:UpdateTable",
+        "glue:CreatePartition",
+        "glue:BatchCreatePartition"
+      ],
+      "Resource": [
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:catalog",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:database/cha",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:table/cha/indicators"
+      ]
+    },
+    {
+      "Sid": "ReplaceThePublicViewOnly",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetTable",
+        "glue:CreateTable",
+        "glue:UpdateTable",
+        "glue:DeleteTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:catalog",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:database/cha",
+        "arn:aws:glue:<AWS_REGION>:<AWS_ACCOUNT_ID>:table/cha/indicators_public"
+      ]
+    },
+    {
+      "Sid": "RunTheDdlInTheClientWorkgroup",
+      "Effect": "Allow",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults",
+        "athena:GetWorkGroup"
+      ],
+      "Resource": "arn:aws:athena:<AWS_REGION>:<AWS_ACCOUNT_ID>:workgroup/<ATHENA_WORKGROUP>"
+    }
+  ]
+}
