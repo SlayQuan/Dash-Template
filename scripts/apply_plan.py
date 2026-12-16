@@ -139,15 +139,13 @@ def main(argv=None) -> int:
 
     for old in json_dir.glob("*.json"):
         old.unlink()
-    # Reliability and the citation URL are written by fetch_from_athena.py and
-    # must survive this rewrite, or the badges and source links disappear.
+    # reliability columns are written by fetch_from_athena.py and must survive
+    # this rewrite, or the badges disappear after the plan sorts the rows.
+    # source_url is the public-loader citation link and has to survive too.
     convert.write_chapter_json(
         frame,
         json_dir,
-        extra_cols=[
-            "suppressed", "section", "section_id", "reliability", "reliability_reason",
-            "source_url",
-        ],
+        extra_cols=["suppressed", "section", "section_id", "reliability", "reliability_reason", "source_url"],
     )
     print()
     report(new_rows, result, label)
