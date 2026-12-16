@@ -264,6 +264,8 @@ SELECT
   CAST(NULL AS double) AS numerator,
   CAST(current_timestamp AS timestamp) AS loaded_at,
   p.client_id AS client,
+  -- This file writes dataset=reference. Orange County's loaded CHIRS rows
+  -- are dataset=reference_sql. The public view allow-lists both names.
   'reference' AS dataset
 FROM shaped s
 CROSS JOIN params p

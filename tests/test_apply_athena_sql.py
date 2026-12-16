@@ -49,7 +49,7 @@ class ApplySqlTests(unittest.TestCase):
         published = " ".join(view_statement().split())
         self.assertEqual(parsed, [published])
         self.assertEqual(" ".join(view_statement(text).split()), published)
-        allow = "WHERE dataset IN ('template','reference')"
+        allow = "WHERE dataset IN ('template','reference','reference_sql')"
         statement = parsed[0]
         self.assertEqual(statement.count(allow), 1)
         self.assertIn(f"FROM cha.indicators {allow}", statement)

@@ -78,7 +78,7 @@ The site stays county-agnostic. Titles, the department header, and the author co
 ```
 Excel template ──load_to_athena.py──┐
 CSV drop in S3 ──csv_loader Lambda──┼──> cha.indicators ──> cha.indicators_public (view) ──┬──> fetch_from_athena.py ──> data/json/ ──> site
-Public sources ─Load public sources─┘     (one table, every client)   (template+reference, └──> chat Lambda ──> chat box
+Public sources ─Load public sources─┘     (one table, every client)   (owner datasets,     └──> chat Lambda ──> chat box
                                                                         small counts hidden)
 ```
 
@@ -116,7 +116,7 @@ python -m pipeline.loaders.run --dry-run --update-map
 ```
 
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
-- `cha.indicators_public` allow-lists `dataset IN ('template','reference')` before it keeps the newest row for each **client + chapter + type + number**. `reference` is the CHIRS load already in Athena. `template` is the partition `load_to_athena.py` writes from the workbook `convert.py` reads. Public-source partitions (`cdc-places`, `county-health-rankings`, `acs`) and CSV drops stay in `cha.indicators` and do not appear on the site.
+- `cha.indicators_public` allow-lists `dataset IN ('template','reference','reference_sql')` before it keeps the newest row for each **client + chapter + type + number**. `reference_sql` is the CHIRS load already in Athena for Orange County. `05_indicators_from_reference.sql` writes `reference`, and `load_to_athena.py` writes `template`. Public-source partitions (`cdc-places`, `county-health-rankings`, `acs`) and CSV drops stay in `cha.indicators` and do not appear on the site.
 - `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
 - If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), fetch leaves the stored chapters alone and `apply_plan.py` moves each row into the plan's chapter and section. A row the plan does not name goes to "Not yet sorted". Without a plan, fetch applies `data/indicator-chapter-map.csv` and `apply_plan.py` changes nothing. See "Chapters from a plan" in Phase 2.
 
@@ -336,6 +336,6 @@ If the build fails at "Get the numbers from Athena", the log says why (no rows f
 ## If something goes wrong
 
 - **AccessDenied in a Lambda or the build:** the error names the missing action. Add it to that role's inline policy.
-- **`Athena returned no rows for client=...`:** `pipeline.client_id` doesn't match what was loaded, or the view (step 1.7) is missing.
+- **`Athena returned no rows for client=...`:** the message lists the `dataset` values on `cha.indicators` for that client. The view allow-list did not include them, `pipeline.client_id` does not match the load, or the view is missing.
 - **A CSV didn't load:** the CSV loader's CloudWatch log gives the reason (for example text in `value` that isn't a suppressed mark).
 - **The chat says "Couldn't reach the assistant":** check the Function URL in `chat.html` and the CORS origin.
