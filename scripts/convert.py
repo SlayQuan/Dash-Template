@@ -62,7 +62,9 @@ def validate(df, allow_blank_value=None):
         return [f"Template is missing required columns: {missing_cols}"]
 
     problems = []
-    seen_numbers = defaultdict(set)   # (chapter, type) -> set of numbers
+    # Geography is part of the key so the same table number in two counties
+    # is two rows, not a duplicate. A repeated number in one county still fails.
+    seen_numbers = defaultdict(set)   # (chapter, type, geography) -> set of numbers
 
     for i, row in df.iterrows():
         line = i + 2  # +2 = header row + 1-indexing, matches Excel row numbers
@@ -79,11 +81,14 @@ def validate(df, allow_blank_value=None):
         if t not in ("table", "figure"):
             problems.append(f"Row {line}: type must be 'table' or 'figure', got '{row.get('type')}'")
 
-        # duplicate figure/table numbers within a chapter break cross-refs
-        key = (str(row.get("chapter")).strip(), t)
+        geography = str(row.get("geography") or "").strip()
+        key = (str(row.get("chapter")).strip(), t, geography.casefold())
         num = row.get("number")
         if num in seen_numbers[key]:
-            problems.append(f"Row {line}: duplicate {t} number {num} in chapter '{row.get('chapter')}'")
+            where = f" in geography '{geography}'" if geography else ""
+            problems.append(
+                f"Row {line}: duplicate {t} number {num} in chapter '{row.get('chapter')}'{where}"
+            )
         seen_numbers[key].add(num)
 
     return problems

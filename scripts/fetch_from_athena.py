@@ -5,9 +5,18 @@ fetch_from_athena.py — build data/json/ from Athena instead of the Excel file.
     python scripts/fetch_from_athena.py                              # in GitHub Actions
     python scripts/fetch_from_athena.py --from-csv data/athena/preview.csv   # local test, no AWS
 
-Reads only the view cha.indicators_public, only for this site's client_id, runs
+Reads the view cha.indicators_public, only for this site's client_id, runs
 convert.py's checks and writes the same data/json/<chapter>.json files that
-convert.py writes.
+convert.py writes. The query does not add its own dataset filter. Which
+datasets the view keeps is the allow-list in
+pipeline/sql/02_create_indicators_public_view.sql. If that view returns no
+rows, the same allow-list is read from the file and applied to cha.indicators.
+
+When cha.chirs_statewide can be queried, the latest year of each indicator
+in each geography is written to assets/geographies.json for the geography
+menu. That file is not committed. If the statewide view is missing, the
+published county rows are unchanged and the menu is left off. The build
+stops only when neither source has rows, so an empty site is not published.
 
 Each row gets a reliability rating (Reportable, Caution, Suppress, or Not
 assessed) from county-config.yml. data/indicator-chapter-map.csv overrides
@@ -33,6 +42,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapter_map  # noqa: E402
 import convert  # noqa: E402
+import geographies  # noqa: E402
 import pipeline_config  # noqa: E402
 import reliability  # noqa: E402
 
@@ -54,6 +64,7 @@ OPTIONAL_COLUMNS = [
 
 
 def _query(columns):
+    """Public view only. Dataset filtering stays in the view SQL, not here."""
     chosen = ", ".join(columns)
     return (
         f"SELECT {chosen} FROM cha.indicators_public "
@@ -61,31 +72,63 @@ def _query(columns):
     )
 
 
-def _view_columns(cfg, wr):
-    """Column names on cha.indicators_public, lowercased. Empty if the listing fails."""
+def table_fallback_query(columns, datasets):
+    """cha.indicators limited to the public view's dataset allow-list."""
+    chosen = ", ".join(columns)
+    marks = ", ".join("?" for _ in datasets)
+    return (
+        f"SELECT {chosen} FROM cha.indicators "
+        f"WHERE client = ? AND dataset IN ({marks}) "
+        "ORDER BY chapter, type, number"
+    )
+
+
+def _one_line(exc):
+    return " ".join(f"{type(exc).__name__}: {exc}".split())
+
+
+def _listed_columns(cfg, wr, table):
+    """Column names on a cha table or view, lowercased. Empty if the listing fails."""
+    if table not in {"indicators", "indicators_public"}:
+        raise ValueError(f"Unexpected table {table}")
     try:
         listed = wr.athena.read_sql_query(
             "SELECT column_name FROM information_schema.columns "
-            "WHERE table_schema = 'cha' AND table_name = 'indicators_public'",
+            f"WHERE table_schema = 'cha' AND table_name = '{table}'",
             database="cha",
             workgroup=cfg["athena_workgroup"],
             ctas_approach=False,
         )
     except Exception as exc:
-        print(f"Could not list view columns ({exc}). Using the standard column list.")
+        print(f"Could not list {table} columns ({_one_line(exc)}). Using the standard column list.")
         return set()
     return {str(name).strip().lower() for name in listed["column_name"].tolist()}
 
 
-def read_athena(cfg):
+def _view_columns(cfg, wr):
+    """Column names on cha.indicators_public, lowercased. Empty if the listing fails."""
+    return _listed_columns(cfg, wr, "indicators_public")
+
+
+def _select_columns(available, *, allow_suppressed):
+    columns = [name for name in BASE_COLUMNS if allow_suppressed or name != "suppressed"]
+    if available:
+        columns = [name for name in BASE_COLUMNS if name in available]
+        columns += [name for name in OPTIONAL_COLUMNS if name in available and name not in columns]
+    return columns
+
+
+def _athena(cfg):
     import awswrangler as wr
     import boto3
 
     boto3.setup_default_session(region_name=cfg["aws_region"])
-    available = _view_columns(cfg, wr)
-    columns = list(BASE_COLUMNS)
-    if available:
-        columns += [name for name in OPTIONAL_COLUMNS if name in available and name not in columns]
+    return wr
+
+
+def read_athena(cfg, wr=None):
+    wr = _athena(cfg) if wr is None else wr
+    columns = _select_columns(_view_columns(cfg, wr), allow_suppressed=True)
     return wr.athena.read_sql_query(
         _query(columns),
         database="cha",
@@ -96,12 +139,84 @@ def read_athena(cfg):
     )
 
 
+def read_table_fallback(cfg, wr):
+    """Rows from cha.indicators for the datasets the public view file names.
+
+    Used only when cha.indicators_public returns nothing. The names come from
+    pipeline/sql/02_create_indicators_public_view.sql at build time.
+    """
+    datasets = geographies.published_datasets()
+    if not datasets:
+        print(
+            "::warning::The public view SQL has no dataset allow-list. "
+            "The cha.indicators fallback was skipped."
+        )
+        return pd.DataFrame(columns=BASE_COLUMNS)
+    names = ", ".join(datasets)
+    print(
+        "cha.indicators_public returned no rows. Reading cha.indicators for the "
+        f"datasets named in the public view: {names}."
+    )
+    available = _listed_columns(cfg, wr, "indicators")
+    columns = _select_columns(available, allow_suppressed=False)
+    if not columns:
+        columns = [name for name in BASE_COLUMNS if name != "suppressed"]
+    return wr.athena.read_sql_query(
+        table_fallback_query(columns, datasets),
+        database="cha",
+        workgroup=cfg["athena_workgroup"],
+        params=[cfg["client_id"], *datasets],
+        paramstyle="qmark",
+        ctas_approach=False,
+    )
+
+
+def read_published(cfg):
+    """County rows from the public view, then the view's allow-list on the table."""
+    wr = _athena(cfg)
+    try:
+        rows = read_athena(cfg, wr)
+    except Exception as exc:
+        print(
+            "::warning::Could not read cha.indicators_public "
+            f"({_one_line(exc)}). Trying cha.indicators with the dataset "
+            "allow-list from pipeline/sql/02_create_indicators_public_view.sql."
+        )
+        rows = pd.DataFrame()
+    if rows is not None and not rows.empty:
+        return rows
+    try:
+        return read_table_fallback(cfg, wr)
+    except Exception as exc:
+        print(f"::warning::Could not read cha.indicators ({_one_line(exc)}).")
+        return pd.DataFrame()
+
+
+def read_statewide(cfg, wr=None):
+    """Latest year per indicator per geography. Raises if the view is missing."""
+    wr = _athena(cfg) if wr is None else wr
+    return wr.athena.read_sql_query(
+        geographies.STATEWIDE_LATEST_SQL,
+        database="cha",
+        workgroup=cfg["athena_workgroup"],
+        ctas_approach=False,
+    )
+
+
 def _county_config():
     import yaml
     path = pipeline_config.CONFIG
     if not path.exists():
         return {}
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def default_geography(config=None):
+    """The menu starts on county.name. This site's value is Orange County."""
+    config = _county_config() if config is None else config
+    county = config.get("county") or {}
+    name = " ".join(str(county.get("name") or "").split())
+    return name or "Orange County"
 
 
 def chapter_plan_exists(client_id, plans_dir=None):
@@ -201,16 +316,52 @@ def clear_chapter_json(out_dir):
         old.unlink()
 
 
+def _statewide_records(frame):
+    if frame is None or getattr(frame, "empty", True):
+        return None
+    if hasattr(frame, "to_dict"):
+        return frame.to_dict("records")
+    return list(frame)
+
+
+def write_geography_menu(statewide, default):
+    """Write the browser file, or remove a stale one when statewide data is absent."""
+    records = _statewide_records(statewide)
+    if not records:
+        geographies.clear_payload()
+        return None
+    payload = geographies.build_payload(records, default)
+    path = geographies.write_payload(payload)
+    print(
+        f"Geography menu: {len(payload['places'])} places, "
+        f"{len(payload['indicators'])} indicators, {path.stat().st_size} bytes. "
+        f"Default is {payload['default_geography']}."
+    )
+    if payload.get("omitted_other"):
+        print(
+            f"Left {payload['omitted_other']} other geographies out of the menu "
+            "so the browser file stays small."
+        )
+    return payload
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from-csv", default=None, help="Read rows from this CSV instead of Athena (for testing)")
+    parser.add_argument(
+        "--statewide-csv",
+        default=None,
+        help="Read statewide rows from this CSV instead of cha.chirs_statewide (for testing)",
+    )
     parser.add_argument("--out-dir", default=str(convert.OUT_DIR))
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
     clear_chapter_json(out_dir)
+    geographies.clear_payload()
 
     cfg = pipeline_config.load()
+    default = default_geography()
     found = "none"
     if args.from_csv:
         source = pd.read_csv(args.from_csv)
@@ -219,13 +370,43 @@ def main():
         if "client" in rows.columns:
             rows = rows[rows["client"] == cfg["client_id"]]
     else:
-        rows = read_athena(cfg)
+        rows = read_published(cfg)
         if rows.empty:
             try:
                 import awswrangler as wr
                 found = list_indicator_datasets(cfg, wr)
             except Exception as exc:
-                found = f"could not list cha.indicators datasets ({type(exc).__name__}: {exc})"
+                found = f"could not list cha.indicators datasets ({_one_line(exc)})"
+
+    if args.statewide_csv:
+        statewide = pd.read_csv(args.statewide_csv)
+    elif args.from_csv:
+        statewide = None
+    else:
+        try:
+            statewide = read_statewide(cfg)
+        except Exception as exc:
+            print(
+                "::warning::Statewide CHIRS view is not available "
+                f"({_one_line(exc)}). The site will keep the published county rows."
+            )
+            statewide = None
+
+    write_geography_menu(statewide, default)
+    chosen, how = geographies.choose_published(rows, _statewide_records(statewide), default)
+    if how == "empty":
+        convert.fail(
+            no_rows_message(cfg["client_id"], found)
+            + f" cha.chirs_statewide had no rows for {default}."
+        )
+    if how == "statewide":
+        print(
+            f"Public rows were empty. Publishing {default} from cha.chirs_statewide "
+            "so the site is not empty."
+        )
+        rows = pd.DataFrame(chosen)
+    else:
+        rows = chosen if isinstance(chosen, pd.DataFrame) else pd.DataFrame(chosen)
 
     if rows.empty:
         convert.fail(no_rows_message(cfg["client_id"], found))

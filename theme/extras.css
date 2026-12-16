@@ -746,6 +746,39 @@ body:has(.cha-hero) #title-block-header { display: none !important; }
   main.content, #quarto-document-content { padding-bottom: 4.5rem; }
 }
 
+.cha-geo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--cha-surface);
+  border: 1px solid var(--cha-line);
+  max-width: none;
+}
+.cha-geo label {
+  font-weight: 650;
+}
+.cha-geo select {
+  min-height: 44px;
+  min-width: 16rem;
+  font: inherit;
+  color: var(--cha-ink);
+  background: var(--cha-bg);
+  border: 1px solid var(--cha-line);
+  padding: 0.35rem 0.6rem;
+}
+.cha-geo select:focus-visible {
+  outline: 3px solid var(--cha-focus);
+  outline-offset: 2px;
+}
+.cha-geo-note {
+  margin: 0;
+  flex-basis: 100%;
+  color: var(--cha-muted);
+}
+
 @media (max-width: 420px) {
   .cha-stats,
   .cha-chapters { grid-template-columns: 1fr; }

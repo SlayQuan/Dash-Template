@@ -106,7 +106,13 @@ def failure_warning(filename, cfg, exc):
     if "AccessDenied" in detail:
         cause = (
             "The build role is missing glue:CreateTable and glue:UpdateTable "
-            "on cha.indicators_public, so the view was not replaced. "
+            f"for the view in {filename}, so that view was not replaced. "
+        )
+    elif "chirs_statewide" in filename:
+        cause = (
+            f"{detail} "
+            "The statewide view was not created. The site will keep the rows "
+            "already published from cha.indicators_public. "
         )
     else:
         cause = (
@@ -122,7 +128,11 @@ def failure_warning(filename, cfg, exc):
 
 
 def run_plan(cfg, planned, apply=apply_statement):
-    """Apply idempotent files. A failure warns and returns 0 so the deploy continues."""
+    """Apply idempotent files. A failure warns and the next file still runs.
+
+    The deploy continues either way (this returns 0). One view that the role
+    cannot replace must not skip the other views.
+    """
     for path, run, parsed in planned:
         if not run:
             print(
@@ -136,7 +146,7 @@ def run_plan(cfg, planned, apply=apply_statement):
                 result = apply(statement, cfg)
             except Exception as exc:
                 print(failure_warning(path.name, cfg, exc))
-                return 0
+                break
             query_id = _execution_id(result)
             suffix = f" ({query_id})" if query_id else ""
             print(f"Applied {path.name}{suffix}")

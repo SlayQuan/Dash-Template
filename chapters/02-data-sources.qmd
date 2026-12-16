@@ -5,6 +5,8 @@ description: "Where the numbers come from, and how to read a comparison."
 
 Each table and chart names its source and year underneath the numbers. A row is one indicator, for one geography, for one year, optionally next to one comparison geography such as the state.
 
+When statewide figures are published with the site, a geography menu starts on this county. Picking another New York county or region shows that place's latest year for the same indicators. The striped bar is New York State excluding New York City when that figure is in the file. If the statewide file is not available, the page stays on this county's published indicators.
+
 **Higher** and **lower** mean this county's number is larger or smaller than the comparison. They are not a grade. A death rate that is higher is a different kind of finding from a graduation rate that is higher, and the report does not color either one red or green.
 
 **Reliability** sits on the county estimate in every table. The label is Reportable, Caution, Suppress, or Not assessed. Color repeats the word. It does not replace it.

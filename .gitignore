@@ -34,6 +34,10 @@ pipeline/lambdas/chat/build/
 # Copied from the installed plotly package during pre-render.
 assets/js/plotly.min.js
 
+# Written by fetch_from_athena.py when cha.chirs_statewide can be read.
+# The geography menu is built at publish time. Do not commit the extract.
+assets/geographies.json
+
 # Chapter generator: eval runs and scratch plans
 chapter-gen/eval/runs/
 plan.json

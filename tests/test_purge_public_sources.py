@@ -441,12 +441,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(purge_text.index('= "false"'), purge_text.index("--execute"))
         self.assertIn("python scripts/purge_public_sources.py\n", purge_text)
 
-    def test_public_view_plan_is_the_idempotent_excel_view(self):
+    def test_public_view_plan_is_the_idempotent_published_view(self):
         path, parsed = purge.public_view_plan()
         self.assertEqual(path.name, "02_create_indicators_public_view.sql")
         self.assertEqual(len(parsed), 1)
         self.assertTrue(parsed[0].upper().startswith("CREATE OR REPLACE VIEW"))
         self.assertIn("WHERE dataset IN ('template','reference','reference_sql')", parsed[0])
+        self.assertLess(parsed[0].index("WHERE dataset IN ("), parsed[0].index("WHERE rn = 1"))
+        self.assertNotIn("cdc-places", parsed[0].lower())
         self.assertNotIn("DROP TABLE", parsed[0].upper())
 
 

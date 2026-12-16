@@ -133,8 +133,9 @@ def assign_rows(rows, path=MAP_PATH):
     An also_cite_in chapter slug copies the indicator into that chapter as
     well (leading-cause deaths stay with their disease and are also listed
     under mortality). Copies follow the chapter's own rows.
-    Table and figure numbers are reassigned from 1 inside each chapter so
-    two indicators cannot share a number after they move.
+    Table and figure numbers are reassigned from 1 inside each chapter and
+    geography so two indicators in one place cannot share a number after
+    they move. Another geography may reuse the same number.
     """
     exact, folded = load_lookup(path)
     prepared = []
@@ -172,6 +173,7 @@ def assign_rows(rows, path=MAP_PATH):
 
     prepared.sort(key=lambda item: (
         str(item.get("chapter") or ""),
+        str(item.get("geography") or "").casefold(),
         int(item.get("_cite_rank") or 0),
         int(item.get("_order") or 0),
         str(item.get("indicator_name") or "").casefold(),
@@ -183,8 +185,9 @@ def assign_rows(rows, path=MAP_PATH):
     for item in prepared:
         kind = str(item.get("type") or "").strip().lower()
         item["type"] = kind
-        counters[(item["chapter"], kind)] += 1
-        item["number"] = counters[(item["chapter"], kind)]
+        geography = str(item.get("geography") or "").strip().casefold()
+        counters[(item["chapter"], kind, geography)] += 1
+        item["number"] = counters[(item["chapter"], kind, geography)]
         item.pop("_order", None)
         item.pop("_cite_rank", None)
         output.append(item)
