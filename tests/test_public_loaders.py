@@ -19,7 +19,7 @@ from pipeline.loaders.chapter_map_io import append_mappings, choose_title  # noq
 from pipeline.loaders.chr import _scale, build_indicators as build_chr, event_count  # noqa: E402
 from pipeline.loaders.geography import Place, load_place  # noqa: E402
 from pipeline.loaders.places import _prefer_age_adjusted  # noqa: E402
-from pipeline.loaders.publish import columns_in_add_sql, partition_statements  # noqa: E402
+from pipeline.loaders.publish import columns_in_add_sql, partition_statements, sql_statements, view_statement  # noqa: E402
 from pipeline.loaders.schema import ci_from_se, se_from_ci, se_from_moe, to_frame  # noqa: E402
 
 
@@ -274,6 +274,106 @@ class MapAndSqlTests(unittest.TestCase):
         self.assertIn("dataset = 'cdc-places'", statements[0])
         self.assertIn("s3://dq-cha-data-2026/curated/indicators/client=orange-county-ny/dataset=acs/", statements[1])
         self.assertNotIn("{{", "".join(statements))
+
+    def test_extracted_sql_starts_at_the_keyword_and_drops_comments(self):
+        view = view_statement()
+        self.assertTrue(view.upper().startswith("CREATE OR REPLACE VIEW"))
+        self.assertNotIn("--", view)
+        self.assertNotIn("it is CREATE OR REPLACE VIEW", view)
+        self.assertNotIn("PLACEHOLDER", view)
+        self.assertIn("standard_error", view)
+        self.assertIn("AS numerator", view)
+
+        comment_first = (
+            "-- The publish workflow tries to apply this file (it is CREATE OR REPLACE VIEW).\n"
+            "CREATE OR REPLACE VIEW cha.example AS SELECT 1 AS value;\n"
+        )
+        extracted = view_statement(comment_first)
+        self.assertEqual(extracted, "CREATE OR REPLACE VIEW cha.example AS SELECT 1 AS value")
+
+        columns_text = (ROOT / "pipeline" / "sql" / "06_add_reliability_columns.sql").read_text(encoding="utf-8")
+        column_statements = sql_statements(
+            "-- ADD COLUMNS (sneaky double)\n" + columns_text
+        )
+        self.assertEqual(len(column_statements), 1)
+        self.assertTrue(column_statements[0].upper().startswith("ALTER TABLE"))
+        self.assertNotIn("--", column_statements[0])
+        self.assertNotIn("reliability badge", column_statements[0])
+        self.assertNotIn("sneaky", column_statements[0])
+        names = [name for name, _kind in columns_in_add_sql("-- ADD COLUMNS (sneaky double)\n" + columns_text)]
+        self.assertEqual(names, ["standard_error", "ci_lower", "ci_upper", "source_url"])
+
+        partition_text = (ROOT / "pipeline" / "sql" / "07_register_public_source_partitions.sql").read_text(encoding="utf-8")
+        partition_sql = sql_statements(partition_text)
+        self.assertEqual(len(partition_sql), 3)
+        for statement in partition_sql:
+            self.assertTrue(statement.upper().startswith("ALTER TABLE"))
+            self.assertNotIn("--", statement)
+            self.assertNotIn("One Parquet", statement)
+            self.assertNotIn("filled from county-config", statement)
+
+    def test_upload_and_athena_failures_name_the_step(self):
+        import io
+        from contextlib import redirect_stderr
+
+        import pipeline.loaders.run as run_mod
+
+        def fake_loader(_place):
+            return {
+                "indicators": [{"indicator_name": "Example rate"}],
+                "detail": "ok",
+                "indicators_n": 1,
+                "county_rows": 1,
+                "state_rows": 0,
+            }
+
+        places = run_mod.LOADERS["places"]
+        originals = (
+            run_mod.LOADERS["places"],
+            run_mod.to_frame,
+            run_mod.write_parquet,
+            run_mod.upload_parquet,
+            run_mod.apply_ddl,
+        )
+        run_mod.LOADERS["places"] = (places[0], fake_loader, places[2], places[3])
+        run_mod.to_frame = lambda indicators, base: indicators
+        run_mod.write_parquet = lambda frame, path: None
+
+        def fail_upload(*_args, **_kwargs):
+            raise RuntimeError("put failed")
+
+        def fail_ddl(*_args, **_kwargs):
+            raise RuntimeError("mismatched input ')'")
+
+        def ddl_should_not_run(*_args, **_kwargs):
+            raise AssertionError("ddl should not run")
+
+        try:
+            run_mod.upload_parquet = fail_upload
+            run_mod.apply_ddl = ddl_should_not_run
+            upload_buf = io.StringIO()
+            with redirect_stderr(upload_buf):
+                upload_code = run_mod.main(["--upload", "--sources", "places"])
+            upload_text = upload_buf.getvalue()
+            self.assertEqual(upload_code, 1)
+            self.assertIn("::error::upload failed for cdc-places: put failed", upload_text)
+
+            run_mod.upload_parquet = lambda *_args, **_kwargs: "s3://dq-cha-data-2026/key"
+            run_mod.apply_ddl = fail_ddl
+            athena_buf = io.StringIO()
+            with redirect_stderr(athena_buf):
+                athena_code = run_mod.main(["--upload", "--sources", "places"])
+            athena_text = athena_buf.getvalue()
+            self.assertEqual(athena_code, 1)
+            self.assertIn("::error::Athena DDL failed: mismatched input ')'", athena_text)
+        finally:
+            (
+                run_mod.LOADERS["places"],
+                run_mod.to_frame,
+                run_mod.write_parquet,
+                run_mod.upload_parquet,
+                run_mod.apply_ddl,
+            ) = originals
 
     def test_loader_policy_cannot_delete_the_indicators_table(self):
         policy = json.loads((ROOT / "pipeline" / "iam" / "public-loader-policy.json").read_text(encoding="utf-8"))

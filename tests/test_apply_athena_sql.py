@@ -70,7 +70,7 @@ class ApplySqlTests(unittest.TestCase):
         planned = apply_athena_sql.plan(ROOT / "pipeline" / "sql")
 
         def denied(statement, loaded):
-            raise RuntimeError("not authorized to perform: glue:UpdateTable")
+            raise RuntimeError("AccessDeniedException: not authorized to perform: glue:UpdateTable")
 
         import io
         from contextlib import redirect_stdout
@@ -85,6 +85,27 @@ class ApplySqlTests(unittest.TestCase):
         self.assertIn("glue:UpdateTable", text)
         self.assertIn("existing view", text)
         self.assertIn("Skipped 01_check_table.sql", text)
+
+    def test_other_athena_errors_are_not_blamed_on_permissions(self):
+        cfg = {"aws_region": "us-east-1", "athena_workgroup": "cha-orange-county-ny"}
+        planned = apply_athena_sql.plan(ROOT / "pipeline" / "sql")
+
+        def missing_column(statement, loaded):
+            raise RuntimeError("Column 'standard_error' cannot be resolved")
+
+        import io
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = apply_athena_sql.run_plan(cfg, planned, apply=missing_column)
+        text = buf.getvalue()
+        self.assertEqual(code, 0)
+        self.assertIn("::warning::", text)
+        self.assertIn("Column 'standard_error' cannot be resolved", text)
+        self.assertIn("Load public sources", text)
+        self.assertNotIn("glue:CreateTable", text)
+        self.assertNotIn("glue:UpdateTable", text)
 
 
 if __name__ == "__main__":
