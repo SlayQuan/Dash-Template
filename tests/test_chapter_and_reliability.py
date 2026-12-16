@@ -197,6 +197,43 @@ class ReliabilityTests(unittest.TestCase):
         self.assertIn("Caution", chart)
         self.assertIn("cha-badge-caution", chart)
 
+    def test_plan_section_heading_keeps_one_figure_and_the_badge(self):
+        rows = [
+            _row(indicator_name="Birth rate", type="table", number=1, section="Population", section_id="population", reliability="Reportable"),
+            _row(indicator_name="Birth rate", type="figure", number=1, section="Population", section_id="population", reliability="Reportable"),
+        ]
+        from unittest.mock import patch
+        with patch.object(render_helpers, "load", return_value=rows):
+            html = render_helpers.render_chapter("05-demographics")
+        self.assertIn("## Population {#population}", html)
+        self.assertIn("<h3>Birth rate</h3>", html)
+        self.assertEqual(html.count('class="cha-indicator"'), 1)
+        self.assertIn("cha-badge-reportable", html)
+
+
+class PlanWinsOverLookupTests(unittest.TestCase):
+    def test_lookup_runs_only_when_no_plan_exists(self):
+        import tempfile
+        import pandas as pd
+        import fetch_from_athena
+
+        frame = pd.DataFrame([_row(
+            indicator_name="Birth rate per 1,000 population",
+            chapter="08-leading-health-issues",
+            type="table",
+            unit="per 1,000",
+        )])
+        with tempfile.TemporaryDirectory() as tmp:
+            plans = Path(tmp)
+            without = fetch_from_athena.place_and_rate(frame, "orange-county-ny", plans)
+            self.assertEqual(without.iloc[0]["chapter"], "05-demographics")
+            self.assertTrue(str(without.iloc[0]["reliability"]))
+            (plans / "orange-county-ny.plan.json").write_text("{}", encoding="utf-8")
+            with_plan = fetch_from_athena.place_and_rate(frame, "orange-county-ny", plans)
+        self.assertEqual(with_plan.iloc[0]["chapter"], "08-leading-health-issues")
+        self.assertEqual(len(with_plan), 1)
+        self.assertTrue(str(with_plan.iloc[0]["reliability"]))
+
 
 if __name__ == "__main__":
     unittest.main()

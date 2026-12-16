@@ -1,0 +1,261 @@
+{
+  "county": "Example County D",
+  "state": "OH",
+  "population": 120000,
+  "indicators": [
+    {
+      "id": "d001",
+      "name": "Population under 18 years",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Age"
+    },
+    {
+      "id": "d002",
+      "name": "Percent speaking English less than very well",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Language"
+    },
+    {
+      "id": "d003",
+      "name": "Percent of adults reporting fair or poor health",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Quality of Life"
+    },
+    {
+      "id": "d004",
+      "name": "High school completion",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Education"
+    },
+    {
+      "id": "d005",
+      "name": "Children in single-parent households",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Family & Social Support"
+    },
+    {
+      "id": "d006",
+      "name": "Social associations",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Family & Social Support"
+    },
+    {
+      "id": "d007",
+      "name": "Households with no vehicle available",
+      "source": "ACS 5-year",
+      "topic": "Housing",
+      "subgroup": "Transportation"
+    },
+    {
+      "id": "d008",
+      "name": "Income inequality",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Income"
+    },
+    {
+      "id": "d009",
+      "name": "Mental health providers",
+      "source": "County Health Rankings",
+      "topic": "Clinical Care",
+      "subgroup": "Access to Care"
+    },
+    {
+      "id": "d010",
+      "name": "Mammography screening",
+      "source": "County Health Rankings",
+      "topic": "Clinical Care",
+      "subgroup": "Quality of Care"
+    },
+    {
+      "id": "d011",
+      "name": "Visits to dentist or dental clinic among adults",
+      "source": "CDC PLACES",
+      "topic": "Prevention",
+      "subgroup": "Dental"
+    },
+    {
+      "id": "d012",
+      "name": "Current lack of health insurance among adults aged 18-64 years",
+      "source": "CDC PLACES",
+      "topic": "Prevention",
+      "subgroup": "Insurance"
+    },
+    {
+      "id": "d013",
+      "name": "Short sleep duration among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Risk Behaviors",
+      "subgroup": "Sleep"
+    },
+    {
+      "id": "d014",
+      "name": "Binge drinking among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Risk Behaviors",
+      "subgroup": "Alcohol"
+    },
+    {
+      "id": "d015",
+      "name": "Current asthma among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Asthma"
+    },
+    {
+      "id": "d016",
+      "name": "Chronic kidney disease among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Kidney"
+    },
+    {
+      "id": "d017",
+      "name": "Cancer (non-skin) or melanoma among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Cancer"
+    },
+    {
+      "id": "d018",
+      "name": "Arthritis among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Arthritis"
+    },
+    {
+      "id": "d019",
+      "name": "Stroke among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Stroke"
+    },
+    {
+      "id": "d020",
+      "name": "Infant mortality",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "d021",
+      "name": "Infant mortality",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life",
+      "stratifier": "Black non-Hispanic"
+    },
+    {
+      "id": "d022",
+      "name": "Infant mortality",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life",
+      "stratifier": "White non-Hispanic"
+    },
+    {
+      "id": "d023",
+      "name": "Ratio of Black to White infant mortality rates",
+      "source": "State vital statistics",
+      "topic": "Equity",
+      "subgroup": "Infant"
+    },
+    {
+      "id": "d024",
+      "name": "HIV prevalence",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "HIV"
+    },
+    {
+      "id": "d025",
+      "name": "Syphilis rate per 100,000",
+      "source": "State STI surveillance",
+      "topic": "Infectious",
+      "subgroup": "Syphilis"
+    },
+    {
+      "id": "d026",
+      "name": "COVID-19 age-adjusted hospitalization rate",
+      "source": "State surveillance",
+      "topic": "Infectious",
+      "subgroup": "COVID-19"
+    },
+    {
+      "id": "d027",
+      "name": "Injury deaths",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "d028",
+      "name": "Child mortality",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "d029",
+      "name": "Years of potential life lost before age 75",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "d030",
+      "name": "Violent crime rate",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Community Safety"
+    },
+    {
+      "id": "d031",
+      "name": "Juvenile arrests",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Community Safety"
+    },
+    {
+      "id": "d032",
+      "name": "Fall-related emergency department visits, adults 65+",
+      "source": "State hospital data",
+      "topic": "Injury",
+      "subgroup": "Falls"
+    },
+    {
+      "id": "d033",
+      "name": "Depression among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Depression"
+    },
+    {
+      "id": "d034",
+      "name": "Naloxone administrations by EMS",
+      "source": "State EMS",
+      "topic": "Substance Use",
+      "subgroup": "Opioids"
+    },
+    {
+      "id": "d035",
+      "name": "Opioid prescriptions dispensed per 100 persons",
+      "source": "State PDMP",
+      "topic": "Substance Use",
+      "subgroup": "Opioids"
+    },
+    {
+      "id": "d036",
+      "name": "ABC_TEST_FIELD_2",
+      "source": "Unknown",
+      "topic": "",
+      "subgroup": ""
+    }
+  ]
+}

@@ -9,10 +9,12 @@ Reads only the view cha.indicators_public, only for this site's client_id, runs
 convert.py's checks and writes the same data/json/<chapter>.json files that
 convert.py writes.
 
-Chapters stored on the view come from keyword rules. This script overrides
-them with data/indicator-chapter-map.csv. An indicator that is not in the
-lookup keeps the keyword chapter. Each row also gets a reliability rating
-(Reportable, Caution, Suppress, or Not assessed) from county-config.yml.
+Each row gets a reliability rating (Reportable, Caution, Suppress, or Not
+assessed) from county-config.yml. data/indicator-chapter-map.csv overrides
+the stored chapter only when this client has no file at
+chapter-gen/plans/<client_id>.plan.json. A plan wins: chapters stay as stored
+so apply_plan.py can place each row, including on "Not yet sorted". An
+indicator that is not in the lookup keeps the keyword chapter.
 
 Rows whose value the view hid (small counts) arrive with value null and
 "suppressed": true; render_helpers.py shows them as suppressed.
@@ -101,10 +103,32 @@ def _county_config():
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
-def place_and_rate(rows):
-    """Override keyword chapters, then rate each estimate."""
+def chapter_plan_exists(client_id, plans_dir=None):
+    """True when chapter-gen/plans/<client_id>.plan.json is on disk."""
+    import site_plan
+    directory = site_plan.PLANS_DIR if plans_dir is None else plans_dir
+    return site_plan.plan_path(client_id, directory).exists()
+
+
+def place_and_rate(rows, client_id=None, plans_dir=None):
+    """Rate every estimate. Apply the CSV chapter map only when no plan exists.
+
+    A plan at chapter-gen/plans/<client_id>.plan.json wins. Chapters stay as
+    stored so apply_plan.py can place each row. Applying the lookup first
+    would copy indicators into a second chapter the plan never named.
+    """
     config = _county_config()
-    records = chapter_map.assign_rows(rows.to_dict("records"))
+    if client_id is None:
+        client_id = pipeline_config.load()["client_id"]
+    if chapter_plan_exists(client_id, plans_dir):
+        records = rows.to_dict("records")
+        print(
+            f"Chapter plan exists for client={client_id}. "
+            "Leaving stored chapters for apply_plan.py. "
+            "data/indicator-chapter-map.csv is not applied."
+        )
+    else:
+        records = chapter_map.assign_rows(rows.to_dict("records"))
     for record in records:
         reliability.apply_to_row(record, config)
     return pd.DataFrame(records)
@@ -151,7 +175,7 @@ def main():
                      "Check pipeline.client_id and that the data was loaded.")
     rows = tidy(rows)
     try:
-        rows = place_and_rate(rows)
+        rows = place_and_rate(rows, cfg["client_id"])
     except (FileNotFoundError, ValueError) as exc:
         convert.fail(str(exc))
 

@@ -1,0 +1,245 @@
+{
+  "county": "Example County B",
+  "state": "MT",
+  "population": 9000,
+  "indicators": [
+    {
+      "id": "b001",
+      "name": "Total population",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Population"
+    },
+    {
+      "id": "b002",
+      "name": "Median age",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Age"
+    },
+    {
+      "id": "b003",
+      "name": "Percent Hispanic or Latino",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Ethnicity"
+    },
+    {
+      "id": "b004",
+      "name": "Percent of population with a disability",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Disability"
+    },
+    {
+      "id": "b005",
+      "name": "Median household income",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Income"
+    },
+    {
+      "id": "b006",
+      "name": "Children in poverty",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Income"
+    },
+    {
+      "id": "b007",
+      "name": "Unemployment",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Employment"
+    },
+    {
+      "id": "b008",
+      "name": "Some college",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Education"
+    },
+    {
+      "id": "b009",
+      "name": "Broadband access",
+      "source": "County Health Rankings",
+      "topic": "Physical Environment",
+      "subgroup": "Housing & Transit"
+    },
+    {
+      "id": "b010",
+      "name": "Food insecurity",
+      "source": "County Health Rankings",
+      "topic": "Health Behaviors",
+      "subgroup": "Diet & Exercise"
+    },
+    {
+      "id": "b011",
+      "name": "Uninsured adults",
+      "source": "County Health Rankings",
+      "topic": "Clinical Care",
+      "subgroup": "Access to Care"
+    },
+    {
+      "id": "b012",
+      "name": "Primary care physicians",
+      "source": "County Health Rankings",
+      "topic": "Clinical Care",
+      "subgroup": "Access to Care"
+    },
+    {
+      "id": "b013",
+      "name": "Preventable hospital stays",
+      "source": "County Health Rankings",
+      "topic": "Clinical Care",
+      "subgroup": "Quality of Care"
+    },
+    {
+      "id": "b014",
+      "name": "Current smoking among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Risk Behaviors",
+      "subgroup": "Smoking"
+    },
+    {
+      "id": "b015",
+      "name": "No leisure-time physical activity among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Risk Behaviors",
+      "subgroup": "Physical activity"
+    },
+    {
+      "id": "b016",
+      "name": "Obesity among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Obesity"
+    },
+    {
+      "id": "b017",
+      "name": "Excessive drinking",
+      "source": "County Health Rankings",
+      "topic": "Health Behaviors",
+      "subgroup": "Alcohol & Drug Use"
+    },
+    {
+      "id": "b018",
+      "name": "Diagnosed diabetes among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Diabetes"
+    },
+    {
+      "id": "b019",
+      "name": "Coronary heart disease among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Heart disease"
+    },
+    {
+      "id": "b020",
+      "name": "Chronic obstructive pulmonary disease among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "COPD"
+    },
+    {
+      "id": "b021",
+      "name": "Depression among adults",
+      "source": "CDC PLACES",
+      "topic": "Health Outcomes",
+      "subgroup": "Depression"
+    },
+    {
+      "id": "b022",
+      "name": "Frequent mental distress",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Quality of Life"
+    },
+    {
+      "id": "b023",
+      "name": "Suicides",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "b024",
+      "name": "Drug overdose deaths",
+      "source": "County Health Rankings",
+      "topic": "Health Behaviors",
+      "subgroup": "Alcohol & Drug Use"
+    },
+    {
+      "id": "b025",
+      "name": "Motor vehicle crash deaths",
+      "source": "County Health Rankings",
+      "topic": "Health Behaviors",
+      "subgroup": "Other"
+    },
+    {
+      "id": "b026",
+      "name": "Firearm fatalities",
+      "source": "County Health Rankings",
+      "topic": "Social & Economic Factors",
+      "subgroup": "Community Safety"
+    },
+    {
+      "id": "b027",
+      "name": "Life expectancy",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "b028",
+      "name": "Premature death (years of potential life lost before age 75)",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Length of Life"
+    },
+    {
+      "id": "b029",
+      "name": "Low birthweight",
+      "source": "County Health Rankings",
+      "topic": "Health Outcomes",
+      "subgroup": "Quality of Life"
+    },
+    {
+      "id": "b030",
+      "name": "Teen births",
+      "source": "County Health Rankings",
+      "topic": "Health Behaviors",
+      "subgroup": "Sexual Activity"
+    },
+    {
+      "id": "b031",
+      "name": "Sexually transmitted infections (chlamydia rate)",
+      "source": "County Health Rankings",
+      "topic": "Health Behaviors",
+      "subgroup": "Sexual Activity"
+    },
+    {
+      "id": "b032",
+      "name": "Air pollution - particulate matter",
+      "source": "County Health Rankings",
+      "topic": "Physical Environment",
+      "subgroup": "Air & Water Quality"
+    },
+    {
+      "id": "b033",
+      "name": "Drinking water violations",
+      "source": "County Health Rankings",
+      "topic": "Physical Environment",
+      "subgroup": "Air & Water Quality"
+    },
+    {
+      "id": "b034",
+      "name": "Severe housing problems",
+      "source": "County Health Rankings",
+      "topic": "Physical Environment",
+      "subgroup": "Housing & Transit"
+    }
+  ]
+}

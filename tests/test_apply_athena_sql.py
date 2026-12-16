@@ -47,9 +47,13 @@ class ApplySqlTests(unittest.TestCase):
         account = text.index("aws sts get-caller-identity --query Account --output text")
         apply = text.index("python scripts/apply_athena_sql.py")
         fetch = text.index("python scripts/fetch_from_athena.py")
+        artifact = text.index("name: athena-rows")
+        sort_plan = text.index("python scripts/apply_plan.py")
         self.assertLess(sign_in, account)
         self.assertLess(account, apply)
         self.assertLess(apply, fetch)
+        self.assertLess(fetch, artifact)
+        self.assertLess(artifact, sort_plan)
         region_lines = [line for line in text.splitlines() if "aws-region:" in line]
         self.assertEqual(
             region_lines,

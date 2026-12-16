@@ -48,20 +48,29 @@ scripts/            fetch_from_athena.py, render_helpers.py, and the Excel check
 assets/             images/, logos/, files/.
 client-materials/   The Excel template + checklist you send to counties.
 _templates/         Chapter text templates counties fill in.
+chapter-gen/        Plans a county's data chapters from its indicator list (see below).
 ```
 
 ## How data flows
 Athena `cha.indicators_public` → `fetch_from_athena.py` (validates, replaces
-`data/json/*.json`) → `render_helpers.py` draws tables and Plotly charts →
-chapters render them. Fetch overrides the keyword chapter stored in Athena
-with `data/indicator-chapter-map.csv` (keyword rules remain the fallback for
-a title the lookup does not list) and writes a reliability rating on every
-row. A chapter with no rows says "No data loaded for this
-chapter yet." A failed fetch stops the GitHub Actions job before `quarto render`,
-and it deletes any chapter JSON already on disk so an older file cannot be published.
+`data/json/*.json`) → `apply_plan.py` when the client has a chapter plan →
+`render_helpers.py` draws tables and Plotly charts → chapters render them.
+Every row gets a reliability rating. When a plan exists, the plan places each
+row and `data/indicator-chapter-map.csv` is not used. With no plan, fetch
+overrides the stored chapter with that lookup (keyword rules remain the
+fallback for a title it does not list). A chapter with no rows says "No data
+loaded for this chapter yet." A failed fetch stops the GitHub Actions job
+before `quarto render`, and it deletes any chapter JSON already on disk so an
+older file cannot be published.
 
 `convert.py` still checks an Excel file for local validation. The publish workflow
 does not run it.
+
+## Planning chapters from a county's indicators
+`chapter-gen/` holds the rules, chapter menu, examples, and tests that let
+Claude suggest a county's data chapters, their categories, and where each
+indicator goes. No model training is involved. Start with
+**[chapter-gen/README.md](chapter-gen/README.md)**.
 
 ## Optional: "Ask the data" chat
 The site can carry a chat box that answers questions from the published numbers.

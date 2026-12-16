@@ -30,19 +30,31 @@
 --   * "Latest" is the period whose last year is greatest. A single year
 --     (2022) wins over a range that ends in the same year (2020-2022).
 --   * The New York State rate for that same period, when the state file has one.
---   * Chapter stored on the row, from keyword rules (the fallback):
---       indicator title contains mortality or death     -> 06-mortality
+--   * Chapter stored on the row, in this order:
+--       overall death measure: all-cause or total
+--         mortality, total deaths, life expectancy, YPLL,
+--         or a death/mortality title that also says
+--         "premature" or "leading cause"              -> 06-mortality
 --       topic is Health Status and Social Determinants  -> 07-sdoh
 --       topic is Tobacco and Alcohol, Obesity, or Oral Health -> 09-health-behaviors
 --       anything else                                   -> 08-leading-health-issues
---     The site does not publish this chapter as-is. fetch_from_athena.py
---     overrides it with data/indicator-chapter-map.csv. These rules apply
---     only to an indicator the lookup does not list.
+--     A cause-specific death rate (lung cancer mortality, suicide mortality,
+--     infant mortality) follows its topic like any other indicator, so it
+--     sits beside that condition's incidence and hospitalization rates. This
+--     is the chapter-gen standard (mortality_mode with_condition, see
+--     chapter-gen/REQUIREMENTS.md) and how the published Orange County and
+--     Mid-Hudson CHAs are laid out. Until 2026-12 every title containing
+--     "mortality" or "death" went to 06-mortality.
+--     When the client has a chapter plan, apply_plan.py places each row and
+--     the site uses that placement. When it does not, fetch_from_athena.py
+--     overrides this chapter with data/indicator-chapter-map.csv. These
+--     rules then apply only to a title that file does not list.
 --   * One table row and one figure row, numbered from 1 inside each chapter.
---     Order is the CHIRS topic order, then the indicator name. For Orange County
---     that makes 06-mortality #1 "Age-adjusted all cancer mortality rate per
---     100,000" (2022, county 135.8, New York State 120.5). There is no
---     all-cause mortality indicator in that chapter.
+--     Order is the CHIRS topic order, then the indicator name. Cancer
+--     mortality rates now number inside 08-leading-health-issues with the
+--     cancer incidence rates. If the CHIRS file has no overall death measure
+--     for the county, 06-mortality gets no rows and its page says
+--     "No data loaded for this chapter yet." Check with the preview query below.
 --
 -- The public view keeps the newest row for each chapter + type + number.
 -- Running this again without clearing the old load leaves retired numbers on
@@ -156,7 +168,14 @@ classified AS (
   SELECT
     j.*,
     CASE
-      WHEN regexp_like(lower(j.indicator_title), 'mortality|death')
+      -- Overall death measures only. Cause-specific deaths fall through to
+      -- their topic below.
+      WHEN regexp_like(
+             lower(j.indicator_title),
+             'all[- ]cause|total mortality|total deaths|life expectancy|years of potential life|ypll'
+           )
+        OR (regexp_like(lower(j.indicator_title), 'death|mortality')
+            AND regexp_like(lower(j.indicator_title), 'premature|leading cause'))
         THEN '06-mortality'
       WHEN j.topic_area = 'Health Status and Social Determinants of Health'
         THEN '07-sdoh'

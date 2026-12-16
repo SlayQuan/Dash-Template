@@ -1,0 +1,280 @@
+{
+  "county": "Example County C",
+  "state": "NY",
+  "population": 290000,
+  "indicators": [
+    {
+      "id": "c001",
+      "name": "Age-adjusted lung and bronchus cancer incidence rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Lung"
+    },
+    {
+      "id": "c002",
+      "name": "Age-adjusted colorectal cancer incidence rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Colorectal"
+    },
+    {
+      "id": "c003",
+      "name": "Age-adjusted lung and bronchus cancer mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Lung"
+    },
+    {
+      "id": "c004",
+      "name": "Percentage of adults aged 50-75 years who received a colorectal cancer screening",
+      "source": "NYS CHIRS",
+      "topic": "Cancer Indicators",
+      "subgroup": "Screening"
+    },
+    {
+      "id": "c005",
+      "name": "Age-adjusted stroke hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Cardiovascular Disease Indicators",
+      "subgroup": "Stroke"
+    },
+    {
+      "id": "c006",
+      "name": "Age-adjusted coronary heart disease mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cardiovascular Disease Indicators",
+      "subgroup": "CHD"
+    },
+    {
+      "id": "c007",
+      "name": "Age-adjusted percentage of adults with physician diagnosed high blood pressure",
+      "source": "NYS CHIRS",
+      "topic": "Cardiovascular Disease Indicators",
+      "subgroup": "Hypertension"
+    },
+    {
+      "id": "c008",
+      "name": "Age-adjusted diabetes mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cirrhosis, Diabetes, and Kidney Indicators",
+      "subgroup": "Diabetes"
+    },
+    {
+      "id": "c009",
+      "name": "Age-adjusted cirrhosis mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Cirrhosis, Diabetes, and Kidney Indicators",
+      "subgroup": "Cirrhosis"
+    },
+    {
+      "id": "c010",
+      "name": "Age-adjusted chronic lower respiratory disease hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Respiratory Disease Indicators",
+      "subgroup": "CLRD"
+    },
+    {
+      "id": "c011",
+      "name": "Lyme disease incidence per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Communicable Disease Indicators",
+      "subgroup": "Lyme"
+    },
+    {
+      "id": "c012",
+      "name": "Chlamydia case rate per 100,000 females aged 15-44 years",
+      "source": "NYS CHIRS",
+      "topic": "HIV/AIDS and STI Indicators",
+      "subgroup": "Chlamydia"
+    },
+    {
+      "id": "c013",
+      "name": "Hepatitis C newly reported case rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Communicable Disease Indicators",
+      "subgroup": "Hepatitis C"
+    },
+    {
+      "id": "c014",
+      "name": "Percentage of adults aged 65+ years with flu immunization in the past year",
+      "source": "NYS CHIRS",
+      "topic": "Communicable Disease Indicators",
+      "subgroup": "Influenza"
+    },
+    {
+      "id": "c015",
+      "name": "Percentage of births with low birthweight (<2.5 kg)",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Low birthweight"
+    },
+    {
+      "id": "c016",
+      "name": "Percentage of infants exclusively breastfed in the hospital",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Breastfeeding"
+    },
+    {
+      "id": "c017",
+      "name": "Neonatal mortality rate per 1,000 live births",
+      "source": "NYS CHIRS",
+      "topic": "Maternal and Infant Health Indicators",
+      "subgroup": "Neonatal"
+    },
+    {
+      "id": "c018",
+      "name": "Homicide mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Homicide"
+    },
+    {
+      "id": "c019",
+      "name": "Traumatic brain injury hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "TBI"
+    },
+    {
+      "id": "c020",
+      "name": "Work-related hospitalizations per 100,000 employed persons aged 16+ years",
+      "source": "NYS CHIRS",
+      "topic": "Occupational Health Indicators",
+      "subgroup": "Work-related"
+    },
+    {
+      "id": "c021",
+      "name": "Pedestrian injury hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Pedestrian"
+    },
+    {
+      "id": "c022",
+      "name": "Opioid burden (including outpatient ED visits and hospital discharges) per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Opioid Indicators",
+      "subgroup": "Burden"
+    },
+    {
+      "id": "c023",
+      "name": "Age-adjusted suicide attempt hospitalization rate per 10,000",
+      "source": "NYS CHIRS",
+      "topic": "Injury Indicators",
+      "subgroup": "Self-inflicted"
+    },
+    {
+      "id": "c024",
+      "name": "Age-adjusted percentage of adults who participated in leisure time physical activity",
+      "source": "NYS CHIRS",
+      "topic": "Obesity and Related Indicators",
+      "subgroup": "Physical activity"
+    },
+    {
+      "id": "c025",
+      "name": "Percentage of adults who consume one or more sugary drinks per day",
+      "source": "NYS CHIRS",
+      "topic": "Obesity and Related Indicators",
+      "subgroup": "Sugary drinks"
+    },
+    {
+      "id": "c026",
+      "name": "Percentage of high school students who used electronic vapor products",
+      "source": "YRBS",
+      "topic": "Tobacco",
+      "subgroup": "Vaping"
+    },
+    {
+      "id": "c027",
+      "name": "Percentage of 3rd grade children with caries experience",
+      "source": "NYS CHIRS",
+      "topic": "Oral Health Indicators",
+      "subgroup": "Caries"
+    },
+    {
+      "id": "c028",
+      "name": "Percentage of children under 19 years with health insurance",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "Insurance"
+    },
+    {
+      "id": "c029",
+      "name": "Rate of primary care providers per 100,000 population",
+      "source": "HRSA",
+      "topic": "Workforce",
+      "subgroup": "Primary care"
+    },
+    {
+      "id": "c030",
+      "name": "Age-adjusted preventable hospitalization rate per 10,000, aged 18+ years",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "PQI"
+    },
+    {
+      "id": "c031",
+      "name": "Unemployment rate",
+      "source": "BLS",
+      "topic": "Economy",
+      "subgroup": "Employment"
+    },
+    {
+      "id": "c032",
+      "name": "Percentage of renter households spending 30% or more of income on rent",
+      "source": "ACS 5-year",
+      "topic": "Housing",
+      "subgroup": "Cost burden"
+    },
+    {
+      "id": "c033",
+      "name": "Annual average PM2.5 concentration",
+      "source": "EPA",
+      "topic": "Environment",
+      "subgroup": "Air"
+    },
+    {
+      "id": "c034",
+      "name": "Percentage of homes with elevated radon levels",
+      "source": "NYS DOH",
+      "topic": "Environment",
+      "subgroup": "Radon"
+    },
+    {
+      "id": "c035",
+      "name": "Heat-related emergency department visits per 100,000",
+      "source": "NYS EPHT",
+      "topic": "Environment",
+      "subgroup": "Heat"
+    },
+    {
+      "id": "c036",
+      "name": "Age-adjusted all-cause mortality rate per 100,000",
+      "source": "NYS CHIRS",
+      "topic": "Health Status and Social Determinants of Health",
+      "subgroup": "All causes"
+    },
+    {
+      "id": "c037",
+      "name": "Percentage of population that is foreign-born",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Nativity"
+    },
+    {
+      "id": "c038",
+      "name": "Percentage of population who are veterans",
+      "source": "ACS 5-year",
+      "topic": "Demographics",
+      "subgroup": "Veterans"
+    },
+    {
+      "id": "c039",
+      "name": "Data Notes",
+      "source": "NYS CHIRS",
+      "topic": "Metadata",
+      "subgroup": ""
+    }
+  ]
+}

@@ -18,6 +18,11 @@
 #
 # Before the first run: Settings > Pages > Build and deployment > Source: GitHub Actions.
 # (This replaces `quarto publish gh-pages`; use one or the other, not both.)
+#
+# Upload and deploy are separate jobs. deploy-pages only sees the github-pages
+# artifact after the job that uploaded it has finished. Both jobs use the
+# github-pages environment so the AWS role trust (OIDC sub
+# repo:SlayQuan/Dash-Template:environment:github-pages) still matches the build.
 name: Publish site
 
 on:
@@ -37,10 +42,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -74,6 +78,21 @@ jobs:
       - name: Get the numbers from Athena
         run: python scripts/fetch_from_athena.py
 
+      # The same rows the site publishes, as a download on this run's page.
+      # `chapter_gen.py input-from-rows` makes the chapter generator's input from it.
+      - name: Save the fetched rows
+        uses: actions/upload-artifact@v4
+        with:
+          name: athena-rows
+          path: data/athena/indicators_public.csv
+          if-no-files-found: error
+          retention-days: 30
+
+      # Puts the rows in the chapters of chapter-gen/plans/<client_id>.plan.json.
+      # Without a plan it changes nothing.
+      - name: Sort the numbers into the chapter plan
+        run: python scripts/apply_plan.py
+
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
@@ -84,10 +103,18 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload the site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
