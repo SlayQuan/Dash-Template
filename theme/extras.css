@@ -41,6 +41,7 @@ main.content,
 .cha-sample,
 .cha-placeholder,
 .cha-letter,
+.cha-coverage-note,
 .key-takeaway {
   max-width: 68ch;
 }
@@ -698,6 +699,14 @@ body:has(.cha-hero) #title-block-header { display: none !important; }
 
 @media (max-width: 720px) {
   .cha-table-wrap { overflow-x: visible; }
+  /* The stacked rows hide the header row at a 1px width. A caption still
+     sized by that column wraps to one word. Give it the full card width. */
+  table.cha-table caption,
+  .quarto-float table.table caption {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
   table.cha-table thead,
   .quarto-float table.table thead {
     position: absolute;
@@ -798,13 +807,44 @@ body:has(.cha-hero) #title-block-header { display: none !important; }
   .cha-hero h1 { font-size: clamp(2.7rem, 16vw, 4rem); }
 }
 
+.cha-coverage-details {
+  margin: 0.75rem 0 1.25rem;
+  border: 1px solid var(--cha-line);
+  border-radius: 12px;
+  background: var(--cha-surface);
+  padding: 0.15rem 0.9rem 0.8rem;
+}
+.cha-coverage-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--cha-ink);
+  padding: 0.75rem 0.15rem;
+}
+.cha-coverage-details > summary:focus-visible {
+  outline: 2px solid var(--cha-series-a);
+  outline-offset: 3px;
+}
+.cha-coverage-scroll.cha-table-wrap {
+  max-height: 36rem;
+  overflow: auto;
+}
+@media (min-width: 721px) {
+  .cha-coverage-scroll thead th {
+    position: sticky;
+    top: 0;
+    background: var(--cha-surface);
+    z-index: 1;
+  }
+}
+
 @media (forced-colors: active) {
   .cha-swatch,
   .cha-bar-fill,
   .cha-stat,
   .cha-chapter,
   .key-takeaway,
-  .cha-sample {
+  .cha-sample,
+  .cha-coverage-details {
     border: 1px solid CanvasText;
   }
 }

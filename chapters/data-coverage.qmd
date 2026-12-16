@@ -1,0 +1,14 @@
+---
+title: "Data coverage"
+description: "What the statewide CHIRS file contains, and what this site uses."
+number-sections: false
+---
+
+```{python}
+#| echo: false
+#| output: asis
+import sys
+sys.path.append("../scripts")
+from coverage_report import render_page
+print(render_page())
+```

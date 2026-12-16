@@ -55,6 +55,9 @@ chapter-gen/        Plans a county's data chapters from its indicator list (see 
 Athena `cha.indicators_public` → `fetch_from_athena.py` (validates, replaces
 `data/json/*.json`) → `apply_plan.py` when the client has a chapter plan →
 `render_helpers.py` draws tables and Plotly charts → chapters render them.
+`coverage_report.py` separately counts the raw statewide CHIRS file and writes
+the Data coverage page. A denied count warns and that page says so. The county
+chapters still publish.
 Every row gets a reliability rating. When a plan exists, the plan places each
 row and `data/indicator-chapter-map.csv` is not used. With no plan, fetch
 overrides the stored chapter with that lookup (keyword rules remain the

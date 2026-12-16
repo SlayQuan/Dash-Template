@@ -15,6 +15,11 @@
 # If the role cannot replace the view, that step warns and the job still
 # publishes with the view already in Athena.
 #
+# After the fetch, scripts/coverage_report.py counts the raw CHIRS file
+# (cha_raw.chirs_curated_data_2026) with aggregate queries and writes the
+# Data coverage page. A denied query warns and the page says so. That step
+# does not fail the publish.
+#
 # Set:
 #   AWS_ROLE_ARN  arn:aws:iam::<AWS_ACCOUNT_ID>:role/cha-github-build-<client_id>   (PIPELINE.md 2.4)
 #   AWS_REGION    same value as pipeline.aws_region. Falls back to us-east-1 when unset.
@@ -80,6 +85,11 @@ jobs:
 
       - name: Get the numbers from Athena
         run: python scripts/fetch_from_athena.py
+
+      # Counts for the Data coverage page. If Athena denies the raw table,
+      # the script warns, writes a page that says so, and exits 0.
+      - name: Build the data coverage report
+        run: python scripts/coverage_report.py
 
       # The same rows the site publishes, as a download on this run's page.
       # `chapter_gen.py input-from-rows` makes the chapter generator's input from it.

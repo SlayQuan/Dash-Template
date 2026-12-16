@@ -69,6 +69,8 @@ website:
         menu:
           - chapters/14-improvement-foundation.qmd
           - chapters/15-appendices.qmd
+      - text: "Data coverage"
+        href: chapters/data-coverage.qmd
 
   sidebar:
     style: floating
@@ -103,6 +105,7 @@ website:
         contents:
           - chapters/14-improvement-foundation.qmd
           - chapters/15-appendices.qmd
+      - chapters/data-coverage.qmd
 
 format:
   html:
