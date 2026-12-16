@@ -4,11 +4,13 @@
 -- The website build and the chat assistant only ever read this view, never cha.indicators.
 -- One view serves every client in this AWS account; each site and chat reads its own client.
 -- It does three things:
---   1. Keeps only the Excel dataset. scripts/load_to_athena.py writes that
---      partition (dataset = 'template') from the workbook scripts/convert.py
---      reads. Other partitions stay in cha.indicators. They are not in this
---      view, so a public-source load cannot replace an Excel number here.
---   2. Within that dataset, keeps the newest row for each table or figure
+--   1. Keeps the owner's indicator partitions:
+--      dataset IN ('template','reference').
+--      'reference' is the CHIRS load already in Athena. 'template' is the
+--      partition scripts/load_to_athena.py writes from the workbook
+--      scripts/convert.py reads. Public-source partitions stay in
+--      cha.indicators. They are not in this view.
+--   2. Within those datasets, keeps the newest row for each table or figure
 --      (client + chapter + type + number). The dataset filter is applied
 --      before that ranking.
 --   3. Hides small counts.
@@ -34,7 +36,7 @@ WITH ranked AS (
       ORDER BY loaded_at DESC
     ) AS rn
   FROM cha.indicators
-  WHERE dataset = 'template'
+  WHERE dataset IN ('template','reference')
 )
 SELECT
   indicator_name,

@@ -2,8 +2,9 @@
 # cha.indicators partitions, then apply the Athena DDL in pipeline/sql/.
 #
 # Manual only (workflow_dispatch). There is no schedule. The partitions stay
-# in S3 and in cha.indicators. cha.indicators_public allow-lists the Excel
-# dataset, so running this job cannot put those partitions on the site.
+# in S3 and in cha.indicators. cha.indicators_public allow-lists dataset
+# 'template' and 'reference', so running this job cannot put those partitions
+# on the site.
 #
 # The region is the repository variable AWS_REGION. When that variable is
 # unset, this workflow uses us-east-1 (pipeline.aws_region for this account).

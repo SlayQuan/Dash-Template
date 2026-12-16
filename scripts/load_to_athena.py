@@ -30,7 +30,8 @@ DATABASE = "cha"
 TABLE = "indicators"
 
 # Partition this script writes from the Excel workbook convert.py reads.
-# cha.indicators_public allow-lists this value. Keep the view SQL in step.
+# The public view also keeps dataset 'reference' (the CHIRS load). See
+# pipeline/sql/02_create_indicators_public_view.sql.
 EXCEL_DATASET = "template"
 
 # The Athena table's columns, in order. Partition columns (client, dataset) come last.
