@@ -270,16 +270,12 @@ class MapAndSqlTests(unittest.TestCase):
         self.assertNotIn("cron:", text)
         self.assertIn("- acs", text)
 
-    def test_view_statement_allow_lists_the_excel_dataset(self):
-        import load_to_athena
-
-        excel = load_to_athena.EXCEL_DATASET
+    def test_view_statement_allow_lists_template_and_reference(self):
         statement = " ".join(view_statement().split())
-        self.assertIn(f"FROM cha.indicators WHERE dataset = '{excel}'", statement)
-        self.assertLess(
-            statement.index(f"dataset = '{excel}'"),
-            statement.index("WHERE rn = 1"),
-        )
+        allow = "WHERE dataset IN ('template','reference')"
+        self.assertIn(f"FROM cha.indicators {allow}", statement)
+        self.assertEqual(statement.count(allow), 1)
+        self.assertLess(statement.index(allow), statement.index("WHERE rn = 1"))
         for blocked in ("cdc-places", "county-health-rankings", "dataset = 'acs'", "not in"):
             self.assertNotIn(blocked, statement.lower())
 

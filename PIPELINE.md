@@ -78,7 +78,7 @@ The site stays county-agnostic. Titles, the department header, and the author co
 ```
 Excel template ──load_to_athena.py──┐
 CSV drop in S3 ──csv_loader Lambda──┼──> cha.indicators ──> cha.indicators_public (view) ──┬──> fetch_from_athena.py ──> data/json/ ──> site
-Public sources ─Load public sources─┘     (one table, every client)   (template only,      └──> chat Lambda ──> chat box
+Public sources ─Load public sources─┘     (one table, every client)   (template+reference, └──> chat Lambda ──> chat box
                                                                         small counts hidden)
 ```
 
@@ -116,7 +116,7 @@ python -m pipeline.loaders.run --dry-run --update-map
 ```
 
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
-- `cha.indicators_public` allow-lists `dataset = 'template'` (the Excel partition from `load_to_athena.py`, the upload of the workbook `convert.py` reads) before it keeps the newest row for each **client + chapter + type + number**. A CSV drop or a public-source load stays in `cha.indicators` and does not appear on the site.
+- `cha.indicators_public` allow-lists `dataset IN ('template','reference')` before it keeps the newest row for each **client + chapter + type + number**. `reference` is the CHIRS load already in Athena. `template` is the partition `load_to_athena.py` writes from the workbook `convert.py` reads. Public-source partitions (`cdc-places`, `county-health-rankings`, `acs`) and CSV drops stay in `cha.indicators` and do not appear on the site.
 - `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
 - If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), fetch leaves the stored chapters alone and `apply_plan.py` moves each row into the plan's chapter and section. A row the plan does not name goes to "Not yet sorted". Without a plan, fetch applies `data/indicator-chapter-map.csv` and `apply_plan.py` changes nothing. See "Chapters from a plan" in Phase 2.
 

@@ -36,21 +36,20 @@ class ApplySqlTests(unittest.TestCase):
         self.assertIn("CREATE OR REPLACE VIEW", parsed[0].upper())
         self.assertIn("AS numerator", parsed[0])
 
-    def test_public_view_keeps_only_the_excel_dataset(self):
-        """Publish and the load workflow must apply the same Excel-only view."""
+    def test_public_view_keeps_template_and_reference(self):
+        """Publish and the load workflow must apply the same owner-dataset view."""
         sys.path.insert(0, str(ROOT))
         import load_to_athena
         from pipeline.loaders.publish import view_statement
 
-        excel = load_to_athena.EXCEL_DATASET
-        self.assertEqual(excel, "template")
+        self.assertEqual(load_to_athena.EXCEL_DATASET, "template")
         text = (ROOT / "pipeline" / "sql" / "02_create_indicators_public_view.sql").read_text(encoding="utf-8")
         run, parsed = apply_athena_sql.classify(text)
         self.assertTrue(run)
         published = " ".join(view_statement().split())
         self.assertEqual(parsed, [published])
         self.assertEqual(" ".join(view_statement(text).split()), published)
-        allow = f"WHERE dataset = '{excel}'"
+        allow = "WHERE dataset IN ('template','reference')"
         statement = parsed[0]
         self.assertEqual(statement.count(allow), 1)
         self.assertIn(f"FROM cha.indicators {allow}", statement)
