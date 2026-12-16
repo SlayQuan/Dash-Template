@@ -74,9 +74,10 @@ county. The rules in force are repeated at the top of the request.
   4. Obesity, weight, diet, and physical activity go to Health behaviors,
      even for children.
   5. Pregnancy, birth, and infant measures go to Mothers, infants, and
-     children (except who paid for the birth: see 2). Other child and teen measures go to the topic chapter
-     (asthma in children goes to Chronic disease > Asthma and lung disease)
-     with `maternal-child` in `also_relevant_to`.
+     children (except who paid for the birth: see 2). Other child and teen
+     measures go to the topic chapter (asthma in children goes to Chronic
+     disease > Asthma and lung disease) with `maternal-child` in
+     `also_relevant_to`.
   6. Suicide, self-harm, and overdose (non-fatal) go to Mental health and
      substance use, not Injury.
   7. Who is in the schools (English learners, economically disadvantaged
