@@ -179,6 +179,40 @@ class CountTests(unittest.TestCase):
             purge.kept_count_losses(before, vanished),
         )
 
+    def test_missing_keep_datasets_count_as_zero_and_a_change_is_reported(self):
+        before = {("orange-county-ny", "reference_sql"): 612}
+        self.assertEqual(
+            purge.keep_count_changes(before, {("orange-county-ny", "reference_sql"): 612}),
+            [],
+        )
+        self.assertEqual(
+            purge.keep_count_changes(before, {("orange-county-ny", "reference_sql"): 613}),
+            [("orange-county-ny", "reference_sql", 612, 613)],
+        )
+        self.assertEqual(
+            purge.keep_count_changes(before, {}),
+            [("orange-county-ny", "reference_sql", 612, 0)],
+        )
+        self.assertEqual(
+            purge.keep_count_changes(
+                before,
+                {
+                    ("orange-county-ny", "reference_sql"): 612,
+                    ("orange-county-ny", "template"): 1,
+                },
+            ),
+            [("orange-county-ny", "template", 0, 1)],
+        )
+        purge._require_some_keep_rows(before)
+        with self.assertRaises(purge.PurgeRefused):
+            purge._require_some_keep_rows({})
+        with self.assertRaises(purge.PurgeRefused):
+            purge._require_some_keep_rows({
+                ("orange-county-ny", "template"): 0,
+                ("orange-county-ny", "reference"): 0,
+                ("orange-county-ny", "reference_sql"): 0,
+            })
+
     def test_count_sql_is_the_grouped_count(self):
         self.assertEqual(
             purge.COUNT_SQL,
@@ -245,7 +279,66 @@ class RunTests(unittest.TestCase):
         self.assertEqual(s3.deleted, [])
         self.assertEqual(calls, [])
 
-    def test_execute_refuses_when_reference_is_not_visible(self):
+    def test_execute_proceeds_when_template_and_reference_are_absent(self):
+        class S3:
+            def __init__(self):
+                self.deleted = []
+
+            def get_paginator(self, name):
+                class Pages:
+                    def paginate(self, Bucket, Prefix):
+                        if "dataset=acs/" in Prefix:
+                            yield {"Contents": []}
+                        else:
+                            yield {"Contents": [{"Key": Prefix + "indicators.parquet"}]}
+
+                return Pages()
+
+            def delete_objects(self, Bucket, Delete):
+                keys = [item["Key"] for item in Delete["Objects"]]
+                self.deleted.extend(keys)
+                return {"Deleted": [{"Key": key} for key in keys]}
+
+        before = {
+            ("orange-county-ny", "reference_sql"): 612,
+            ("orange-county-ny", "cdc-places"): 80,
+            ("orange-county-ny", "county-health-rankings"): 168,
+        }
+        after = {("orange-county-ny", "reference_sql"): 612}
+        seen = {"n": 0}
+
+        def read_counts():
+            seen["n"] += 1
+            return before if seen["n"] == 1 else after
+
+        s3 = S3()
+        buf = io.StringIO()
+        err = io.StringIO()
+        with redirect_stdout(buf), redirect_stderr(err):
+            code = purge.run(
+                True,
+                self._cfg(),
+                purge.EXPECTED_ACCOUNT,
+                s3,
+                read_counts,
+                lambda statement, cfg: {"QueryExecutionId": "q"},
+            )
+        log = buf.getvalue()
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertEqual(err.getvalue(), "")
+        self.assertEqual(len(s3.deleted), 2)
+        for key in s3.deleted:
+            purge.assert_key_allowed(key)
+            self.assertNotIn("dataset=template", key)
+            self.assertNotIn("dataset=reference", key)
+        self.assertIn("  reference_sql: 612", log)
+        self.assertIn("  template: absent", log)
+        self.assertIn("  reference: absent", log)
+        self.assertIn("Note: template is absent", log)
+        self.assertIn("Note: reference is absent", log)
+        self.assertNotIn("Refusing to delete", log)
+
+    def test_execute_refuses_when_every_keep_dataset_is_absent(self):
         class S3:
             def __init__(self):
                 self.deleted = []
@@ -261,17 +354,31 @@ class RunTests(unittest.TestCase):
                 self.deleted.append(kwargs)
                 raise AssertionError("delete_objects was called")
 
+        def apply(statement, cfg):
+            raise AssertionError("Athena was called")
+
         s3 = S3()
-        before = {("orange-county-ny", "template"): 4}
-        with self.assertRaises(purge.PurgeRefused):
-            purge.run(True, self._cfg(), purge.EXPECTED_ACCOUNT, s3, lambda: before, lambda *_a: None)
+        before = {
+            ("orange-county-ny", "cdc-places"): 80,
+            ("orange-county-ny", "county-health-rankings"): 168,
+        }
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with self.assertRaises(purge.PurgeRefused) as caught:
+                purge.run(True, self._cfg(), purge.EXPECTED_ACCOUNT, s3, lambda: before, apply)
+        log = buf.getvalue()
         self.assertEqual(s3.deleted, [])
+        message = str(caught.exception)
+        self.assertIn("template", message)
+        self.assertIn("reference", message)
+        self.assertIn("reference_sql", message)
+        self.assertIn("greater than 0", message)
+        for name in ("template", "reference", "reference_sql"):
+            self.assertIn(f"  {name}: absent", log)
+            self.assertIn(f"Note: {name} is absent", log)
 
-    def test_execute_refuses_when_reference_sql_is_not_visible(self):
+    def test_execute_fails_when_a_keep_count_changes(self):
         class S3:
-            def delete_objects(self, **kwargs):
-                raise AssertionError("delete_objects was called")
-
             def get_paginator(self, name):
                 class Pages:
                     def paginate(self, Bucket, Prefix):
@@ -279,13 +386,33 @@ class RunTests(unittest.TestCase):
 
                 return Pages()
 
+            def delete_objects(self, **kwargs):
+                raise AssertionError("delete_objects was called")
+
         before = {
-            ("orange-county-ny", "template"): 4,
-            ("orange-county-ny", "reference"): 652,
+            ("orange-county-ny", "reference_sql"): 612,
+            ("orange-county-ny", "cdc-places"): 80,
         }
-        with self.assertRaises(purge.PurgeRefused) as caught:
-            purge.run(True, self._cfg(), purge.EXPECTED_ACCOUNT, S3(), lambda: before, lambda *_a: None)
-        self.assertIn("reference_sql", str(caught.exception))
+        after = {("orange-county-ny", "reference_sql"): 613}
+        seen = {"n": 0}
+
+        def read_counts():
+            seen["n"] += 1
+            return before if seen["n"] == 1 else after
+
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            code = purge.run(
+                True,
+                self._cfg(),
+                purge.EXPECTED_ACCOUNT,
+                S3(),
+                read_counts,
+                lambda statement, cfg: {"QueryExecutionId": "q"},
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("dataset=reference_sql", err.getvalue())
+        self.assertIn("612 -> 613", err.getvalue())
 
     def test_execute_deletes_only_allowed_keys_and_warns_on_denied_partition(self):
         class S3:
