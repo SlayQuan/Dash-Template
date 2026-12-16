@@ -1,0 +1,63 @@
+# Delete CDC PLACES, County Health Rankings, and ACS objects for
+# orange-county-ny, then drop only those cha.indicators partitions.
+#
+# Manual only (workflow_dispatch). Dry run is the default: the job lists
+# row counts and S3 objects and deletes nothing. Uncheck dry_run to delete.
+# template and reference are never deleted. cha.indicators is never dropped.
+#
+# The region is the repository variable AWS_REGION. When that variable is
+# unset, this workflow uses us-east-1 (pipeline.aws_region for this account).
+# The workflow uses environment github-pages so the existing OIDC trust matches.
+# It does not deploy GitHub Pages and it does not share the publish job's
+# concurrency group.
+
+name: Purge public sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List counts and objects only. Uncheck to delete.
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  purge:
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install awswrangler==3.18.0
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Purge public sources
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "${DRY_RUN}" = "false" ]; then
+            python scripts/purge_public_sources.py --execute
+          else
+            python scripts/purge_public_sources.py
+          fi
