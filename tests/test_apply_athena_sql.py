@@ -36,6 +36,35 @@ class ApplySqlTests(unittest.TestCase):
         self.assertIn("CREATE OR REPLACE VIEW", parsed[0].upper())
         self.assertIn("AS numerator", parsed[0])
 
+    def test_public_view_keeps_only_the_excel_dataset(self):
+        """Publish and the load workflow must apply the same Excel-only view."""
+        sys.path.insert(0, str(ROOT))
+        import load_to_athena
+        from pipeline.loaders.publish import view_statement
+
+        excel = load_to_athena.EXCEL_DATASET
+        self.assertEqual(excel, "template")
+        text = (ROOT / "pipeline" / "sql" / "02_create_indicators_public_view.sql").read_text(encoding="utf-8")
+        run, parsed = apply_athena_sql.classify(text)
+        self.assertTrue(run)
+        published = " ".join(view_statement().split())
+        self.assertEqual(parsed, [published])
+        self.assertEqual(" ".join(view_statement(text).split()), published)
+        allow = f"WHERE dataset = '{excel}'"
+        statement = parsed[0]
+        self.assertEqual(statement.count(allow), 1)
+        self.assertIn(f"FROM cha.indicators {allow}", statement)
+        self.assertLess(statement.index(allow), statement.index("WHERE rn = 1"))
+        for blocked in (
+            "cdc-places",
+            "county-health-rankings",
+            "dataset = 'acs'",
+            "dataset <>",
+            "dataset !=",
+            "not in",
+        ):
+            self.assertNotIn(blocked, statement.lower())
+
     def test_create_if_not_exists_is_idempotent_and_insert_is_not(self):
         create = "CREATE TABLE IF NOT EXISTS cha.example (id int);"
         self.assertTrue(apply_athena_sql.classify(create)[0])

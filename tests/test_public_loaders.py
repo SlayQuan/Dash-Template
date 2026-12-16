@@ -263,6 +263,26 @@ class MapAndSqlTests(unittest.TestCase):
             self.assertEqual(rows[1]["needs_review"], "yes")
             self.assertTrue(rows[1]["review_reason"].startswith("New public-source"))
 
+    def test_public_source_load_is_manual_only(self):
+        text = (ROOT / ".github" / "workflows" / "load-public-sources.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", text)
+        self.assertNotIn("schedule:", text)
+        self.assertNotIn("cron:", text)
+        self.assertIn("- acs", text)
+
+    def test_view_statement_allow_lists_the_excel_dataset(self):
+        import load_to_athena
+
+        excel = load_to_athena.EXCEL_DATASET
+        statement = " ".join(view_statement().split())
+        self.assertIn(f"FROM cha.indicators WHERE dataset = '{excel}'", statement)
+        self.assertLess(
+            statement.index(f"dataset = '{excel}'"),
+            statement.index("WHERE rn = 1"),
+        )
+        for blocked in ("cdc-places", "county-health-rankings", "dataset = 'acs'", "not in"):
+            self.assertNotIn(blocked, statement.lower())
+
     def test_view_and_column_sql_expose_reliability_fields(self):
         view = (ROOT / "pipeline" / "sql" / "02_create_indicators_public_view.sql").read_text(encoding="utf-8")
         for name in ("standard_error", "ci_lower", "ci_upper", "source_url"):

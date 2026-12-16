@@ -78,7 +78,7 @@ The site stays county-agnostic. Titles, the department header, and the author co
 ```
 Excel template ──load_to_athena.py──┐
 CSV drop in S3 ──csv_loader Lambda──┼──> cha.indicators ──> cha.indicators_public (view) ──┬──> fetch_from_athena.py ──> data/json/ ──> site
-Public sources ─Load public sources─┘     (one table, every client)   (newest row wins,    └──> chat Lambda ──> chat box
+Public sources ─Load public sources─┘     (one table, every client)   (template only,      └──> chat Lambda ──> chat box
                                                                         small counts hidden)
 ```
 
@@ -100,7 +100,7 @@ Partitions, under `s3://<bucket>/curated/indicators/client=<client_id>/`:
 | `county-health-rankings` | County Health Rankings & Roadmaps |
 | `acs` | American Community Survey 5-year |
 
-The workflow **Load public sources** (`.github/workflows/load-public-sources.yml`) runs on the 8th of each month and on demand. It uses environment `github-pages`, assumes `vars.AWS_ROLE_ARN`, and sets the region from `vars.AWS_REGION`. When that variable is unset, the workflow uses `us-east-1`. After the Parquet upload it applies `pipeline/sql/06_add_reliability_columns.sql` (only columns that are missing), `pipeline/sql/02_create_indicators_public_view.sql`, and `pipeline/sql/07_register_public_source_partitions.sql`. Nobody has to paste those statements into the Athena console.
+The workflow **Load public sources** (`.github/workflows/load-public-sources.yml`) runs only when someone starts it (`workflow_dispatch`). The monthly schedule is off. It uses environment `github-pages`, assumes `vars.AWS_ROLE_ARN`, and sets the region from `vars.AWS_REGION`. When that variable is unset, the workflow uses `us-east-1`. After the Parquet upload it applies `pipeline/sql/06_add_reliability_columns.sql` (only columns that are missing), `pipeline/sql/02_create_indicators_public_view.sql`, and `pipeline/sql/07_register_public_source_partitions.sql`. Nobody has to paste those statements into the Athena console.
 
 The build role's read policy does not allow those writes. Add `pipeline/iam/public-loader-policy.json` as a second inline policy on `cha-github-build-<client_id>` if the first run is denied. It writes only the three dataset prefixes, updates `cha.indicators` (add columns and partitions), and creates or replaces `cha.indicators_public`. It does not delete `cha.indicators`. Fill `<AWS_REGION>` from `pipeline.aws_region`, and the other placeholders the same way as `pipeline/iam/build-role-policy.json`.
 
@@ -114,7 +114,7 @@ python -m pipeline.loaders.run --dry-run --update-map
 ```
 
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
-- A table or figure is identified by **chapter + type + number**, as in the template. If two loads have the same one, the newest wins. For example, a CSV can update Table 1 of `06-mortality` without touching the Excel file.
+- `cha.indicators_public` allow-lists `dataset = 'template'` (the Excel partition from `load_to_athena.py`, the upload of the workbook `convert.py` reads) before it keeps the newest row for each **client + chapter + type + number**. A CSV drop or a public-source load stays in `cha.indicators` and does not appear on the site.
 - `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
 - If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), fetch leaves the stored chapters alone and `apply_plan.py` moves each row into the plan's chapter and section. A row the plan does not name goes to "Not yet sorted". Without a plan, fetch applies `data/indicator-chapter-map.csv` and `apply_plan.py` changes nothing. See "Chapters from a plan" in Phase 2.
 

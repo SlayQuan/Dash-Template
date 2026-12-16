@@ -29,6 +29,10 @@ import pipeline_config  # noqa: E402
 DATABASE = "cha"
 TABLE = "indicators"
 
+# Partition this script writes from the Excel workbook convert.py reads.
+# cha.indicators_public allow-lists this value. Keep the view SQL in step.
+EXCEL_DATASET = "template"
+
 # The Athena table's columns, in order. Partition columns (client, dataset) come last.
 COLUMNS = convert.REQUIRED + convert.OPTIONAL + [
     "numerator", "standard_error", "ci_lower", "ci_upper", "source_url", "loaded_at",
@@ -67,7 +71,7 @@ def to_table(df, client, dataset):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--file", default=str(convert.SOURCE), help="The filled-in template (default: data/source/...)")
-    parser.add_argument("--dataset", default="template", help="Name for this load (default: template)")
+    parser.add_argument("--dataset", default=EXCEL_DATASET, help="Name for this load (default: template)")
     parser.add_argument("--dry-run", action="store_true", help="Check and write data/athena/preview.csv only")
     args = parser.parse_args()
 

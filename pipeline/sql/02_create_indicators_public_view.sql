@@ -3,10 +3,15 @@
 -- If the role cannot replace the view, the job warns and keeps the view already in Athena.
 -- The website build and the chat assistant only ever read this view, never cha.indicators.
 -- One view serves every client in this AWS account; each site and chat reads its own client.
--- It does two things:
---   1. Keeps only the newest row for each table or figure (chapter + type + number).
---      So a later CSV or census load can replace a number from the Excel template.
---   2. Hides small counts.
+-- It does three things:
+--   1. Keeps only the Excel dataset. scripts/load_to_athena.py writes that
+--      partition (dataset = 'template') from the workbook scripts/convert.py
+--      reads. Other partitions stay in cha.indicators. They are not in this
+--      view, so a public-source load cannot replace an Excel number here.
+--   2. Within that dataset, keeps the newest row for each table or figure
+--      (client + chapter + type + number). The dataset filter is applied
+--      before that ranking.
+--   3. Hides small counts.
 --
 -- ===================================================================================
 -- PLACEHOLDER: SUPPRESSION THRESHOLD = 10.
@@ -29,6 +34,7 @@ WITH ranked AS (
       ORDER BY loaded_at DESC
     ) AS rn
   FROM cha.indicators
+  WHERE dataset = 'template'
 )
 SELECT
   indicator_name,
