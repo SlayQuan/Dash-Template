@@ -1,6 +1,14 @@
 project:
   type: website
   output-dir: _site
+  # Quarto otherwise renders every Markdown file it finds, which was publishing
+  # chapter-gen docs, PIPELINE.md, and the client checklist as public pages.
+  # Only the site itself: the home page and the chapter pages (including
+  # chapters/assessment/ once a plan writes them). includes/ is HTML pulled in
+  # by include-in-header, not a page.
+  render:
+    - index.qmd
+    - "chapters/**/*.qmd"
   # Colors and fonts are generated from county-config.yml.
   # Do not run scripts/convert.py or scripts/fetch_from_athena.py here.
   # The publish workflow fetches Athena before rendering. convert.py would
