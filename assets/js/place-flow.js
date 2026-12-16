@@ -210,6 +210,7 @@ export async function initPlaceFlow() {
   };
   const input = root.querySelector("#cha-place-search");
   const list = root.querySelector("#cha-place-list");
+  const select = root.querySelector("#cha-place-select");
   const next = root.querySelector("#cha-place-next");
   const form = root.querySelector("[data-cha-place-form]");
   const status = root.querySelector("#cha-place-status");
@@ -218,6 +219,7 @@ export async function initPlaceFlow() {
   const loadingTitle = root.querySelector("#cha-loading-title");
   const baseTitle = document.title;
   let places = [];
+  let dropdown = { all: [], county: [], region: [] };
   let shown = [];
   let active = -1;
   let selected = null;
@@ -336,11 +338,52 @@ export async function initPlaceFlow() {
     if (nextStatus !== previous) status.textContent = nextStatus;
   }
 
+  function placeOption(place) {
+    const node = document.createElement("option");
+    node.value = place.slug;
+    node.textContent = place.name;
+    return node;
+  }
+
+  function renderSelect() {
+    if (!select) return;
+    const kind = kindFilter();
+    const previous = selected ? selected.slug : select.value;
+    select.replaceChildren();
+    const blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = "Choose a place";
+    select.append(blank);
+    const model = dropdown[kind];
+    if (kind === "all" && Array.isArray(model) && model.some((group) => group && group.options)) {
+      model.forEach((group) => {
+        const box = document.createElement("optgroup");
+        box.label = group.label || "Other";
+        (group.options || []).forEach((place) => box.append(placeOption(place)));
+        select.append(box);
+      });
+    } else if (Array.isArray(model) && model.length && !model[0].options) {
+      model.forEach((place) => select.append(placeOption(place)));
+    } else {
+      filtered().forEach((place) => select.append(placeOption(place)));
+    }
+    const allowed = previous && [...select.options].some((option) => option.value === previous);
+    select.value = allowed ? previous : "";
+    if (previous && !allowed) {
+      selected = null;
+      next.disabled = true;
+      if (input.value && !filtered().some((place) => place.name === input.value)) input.value = "";
+    }
+  }
+
   function choose(place) {
     selected = place;
     input.value = place.name;
     next.disabled = false;
     setError("");
+    if (select && [...select.options].some((option) => option.value === place.slug)) {
+      select.value = place.slug;
+    }
     renderList();
     closeList();
   }
@@ -357,6 +400,11 @@ export async function initPlaceFlow() {
     } else if (!selected || selected.name !== input.value) {
       selected = null;
       next.disabled = true;
+    }
+    if (select) {
+      const slug = selected ? selected.slug : "";
+      const allowed = slug && [...select.options].some((option) => option.value === slug);
+      select.value = allowed ? slug : "";
     }
   }
 
@@ -403,10 +451,26 @@ export async function initPlaceFlow() {
   });
   root.querySelectorAll('input[name="cha-place-kind"]').forEach((radio) => {
     radio.addEventListener("change", () => {
+      renderSelect();
       syncTyped();
       renderList();
     });
   });
+  if (select) {
+    select.addEventListener("change", () => {
+      const slug = select.value;
+      if (!slug) {
+        selected = null;
+        next.disabled = true;
+        input.value = "";
+        renderList();
+        closeList();
+        return;
+      }
+      const place = places.find((item) => item.slug === slug);
+      if (place) choose(place);
+    });
+  }
   document.addEventListener("click", (event) => {
     if (!root.querySelector(".cha-combo").contains(event.target)) closeList();
   });
@@ -751,6 +815,8 @@ export async function initPlaceFlow() {
     if (!response.ok) throw new Error("index");
     const index = await response.json();
     places = Array.isArray(index.places) ? index.places : [];
+    dropdown = index.dropdown && typeof index.dropdown === "object" ? index.dropdown : dropdown;
+    renderSelect();
     input.removeAttribute("aria-busy");
   } catch (failure) {
     input.removeAttribute("aria-busy");

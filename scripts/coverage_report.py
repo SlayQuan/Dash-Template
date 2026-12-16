@@ -11,11 +11,12 @@ the raw rows) and writes assets/coverage.json. The Data coverage page renders
 that file. A denied or failed query prints a warning, writes a page that says
 so, and exits 0 so the county pages still publish.
 
-Per-county readiness uses the same menu rules as scripts/geographies.py: counties
-and regions stay, state totals and the excluding-NYC comparison do not, and
-other places are left out when there are more than 40 of them. Chapter placement
-comes from data/indicator-chapter-map.csv. A title that file does not list is
-unmapped. The keyword rule is only a hint beside that title.
+Per-county readiness uses the Pick a place list: every county and region,
+with reversed combined names such as Essex/Hamilton counted once. State totals,
+the excluding-New York City comparison, and other geography types are not
+listed. Chapter placement comes from data/indicator-chapter-map.csv. A title
+that file does not list is unmapped. The keyword rule is only a hint beside
+that title.
 """
 
 import argparse
@@ -32,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapter_map  # noqa: E402
 import geographies  # noqa: E402
 import pipeline_config  # noqa: E402
+import place_payloads  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PAYLOAD_PATH = ROOT / "assets" / "coverage.json"
@@ -925,34 +927,54 @@ def _title_check(published_rows, csv_titles, default):
     }
 
 
+def _picker_names(places):
+    """Place names on Pick a place: counties and regions, combined names once."""
+    chosen = {}
+    for place in places:
+        name = " ".join(str(place.get("name") or "").split())
+        if not name:
+            continue
+        if place_payloads.menu_kind(name, "") not in {"county", "region"}:
+            continue
+        key = place_payloads.place_identity(name)
+        display = place_payloads.canonical_geography(name)
+        current = chosen.get(key)
+        if current is None or display.casefold() < current.casefold():
+            chosen[key] = display
+    return sorted(chosen.values(), key=str.casefold)
+
+
+def _on_pick_a_place(name):
+    text = " ".join(str(name or "").split())
+    if place_payloads.menu_kind(text, "") not in {"county", "region"}:
+        return False
+    return True
+
+
 def _omit_reason(kind, usable, other_count):
     if kind == "comparison":
-        return "State comparison. The menu does not list it."
+        return "State comparison. Pick a place does not list it."
     if kind == "state":
-        return "State total. The menu does not list it."
+        return "State total. Pick a place does not list it."
     if not usable:
-        return "No numeric or suppressed rate, so the menu has nothing to show."
-    if kind == "other" and other_count > geographies.MAX_OTHER_PLACES:
-        return (
-            "Other places are left out of the menu when there are more than "
-            f"{geographies.MAX_OTHER_PLACES}."
-        )
-    return "Not included in the menu."
+        return "No numeric or suppressed rate, so Pick a place has nothing to show."
+    if kind == "other":
+        return "Pick a place lists counties and regions. Other geography types are not listed."
+    return "Not listed on Pick a place."
 
 
 def _type_note(in_menu, kinds, other_overflow):
     if in_menu:
-        return "Shown in the geography menu."
+        return "Listed on Pick a place."
     if kinds and kinds <= {"comparison", "state"}:
-        return "The geography menu does not list state totals or the excluding-New York City comparison."
-    if other_overflow and kinds <= {"other"}:
         return (
-            "Other places are left out of the menu when there are more than "
-            f"{geographies.MAX_OTHER_PLACES}."
+            "Pick a place does not list state totals or the excluding-New York City comparison."
         )
+    if kinds <= {"other"}:
+        return "Pick a place lists counties and regions. Other geography types are not listed."
     if kinds == {"county"} or kinds == {"region"}:
         return "No place of this type has a numeric or suppressed rate."
-    return "No place of this type is in the menu."
+    return "No place of this type is on Pick a place."
 
 
 def build_report(grain, published_rows, default_geography, map_path=None):
@@ -1063,8 +1085,8 @@ def build_report(grain, published_rows, default_geography, map_path=None):
             "topic_area": group["topic"],
         })
     payload = geographies.build_payload(synthetic, default)
-    menu_names = [place["name"] for place in payload.get("places") or []]
-    menu_keys = {name.casefold() for name in menu_names}
+    menu_names = _picker_names(payload.get("places") or [])
+    menu_keys = {place_payloads.place_identity(name) for name in menu_names}
     shown_keys = set((payload.get("indicators") or {}))
     csv_place_keys = set(places)
     default_only = (
@@ -1081,7 +1103,7 @@ def build_report(grain, published_rows, default_geography, map_path=None):
 
     omitted = []
     for slot in places.values():
-        if slot["place"].casefold() in menu_keys:
+        if place_payloads.place_identity(slot["place"]) in menu_keys and _on_pick_a_place(slot["place"]):
             continue
         omitted.append({
             "place": slot["place"],
@@ -1104,7 +1126,10 @@ def build_report(grain, published_rows, default_geography, map_path=None):
         bucket["places"].add(slot["place"].casefold())
         bucket["rows"] += slot["rows"]
         bucket["kinds"].add(slot["kind"])
-        if slot["place"].casefold() in menu_keys:
+        if (
+            place_payloads.place_identity(slot["place"]) in menu_keys
+            and _on_pick_a_place(slot["place"])
+        ):
             bucket["menu_places"] += 1
     geography_types = []
     overflow = other_count > geographies.MAX_OTHER_PLACES
@@ -1271,14 +1296,13 @@ def build_report(grain, published_rows, default_geography, map_path=None):
             ),
             "thin": (
                 "A county or region is thin when it has a numeric or suppressed rate for fewer "
-                f"than {int(THIN_FRACTION * 100)}% of the indicators the site menu uses."
+                f"than {int(THIN_FRACTION * 100)}% of the indicators Pick a place can show."
             ),
             "numeric_rate": "The numeric-rate share is rows whose rate_percent_num can be read as a number.",
             "menu": (
-                "The site menu lists counties, regions, and other places when there are "
-                f"{geographies.MAX_OTHER_PLACES} or fewer other places. State totals and the "
-                "excluding-New York City comparison are not listed. Only the latest year of each "
-                "indicator is shown."
+                "Pick a place lists every county and region, and a combined county such as "
+                "Essex/Hamilton once. State totals, the excluding-New York City comparison, "
+                "and other geography types are not listed. The place report includes every year."
             ),
             "chapters": (
                 "Chapter counts use data/indicator-chapter-map.csv. A title that file does not "
@@ -1415,9 +1439,10 @@ def render_report(report):
     thin_percent = report.get("thin_percent", int(THIN_FRACTION * 100))
     parts = [
         _p(
-            "This page counts what is in the statewide CHIRS file and what this site uses. "
-            "It does not build a chapter for each county. The county chapters are still the "
-            f"published rows for {default}."
+            "This page counts what is in the statewide CHIRS file and what Pick a place uses. "
+            "Pick a place is the search and list on the home page. Choosing a county or region "
+            "opens that place's report. The written chapters stay the published rows for "
+            f"{default}."
         ),
         _p(
             f"The counts come from {report.get('source_table') or RAW_TABLE}. "
@@ -1446,8 +1471,8 @@ def render_report(report):
     ]
     if report["geography_row_types"]:
         parts.append(html_table(
-            "Places and rows by geography type, and whether that type is in the site menu",
-            ["Geography type", "Places", "Rows", "In the site menu", "Note"],
+            "Places and rows by geography type, and whether that type is on Pick a place",
+            ["Geography type", "Places", "Rows", "On Pick a place", "Note"],
             [
                 [
                     item["geography_row_type"],
@@ -1467,7 +1492,7 @@ def render_report(report):
         "## Per-county readiness",
         _p(
             "This is the section to use when deciding whether a county or region can support "
-            "its own report. The site menu currently uses "
+            "its own report. Pick a place can show "
             f"{fmt_int(site['indicators_shown'])} indicators. Each place is compared with that list."
         ),
         _p(report["notes"]["recent_year"]),
@@ -1485,7 +1510,7 @@ def render_report(report):
         parts.append(_p("This table scrolls so every county and region stays on the page."))
     if report["counties"]:
         parts.append(html_table(
-            f"County and region readiness. Thin means fewer than {thin_percent} percent of the indicators the site menu uses.",
+            f"County and region readiness. Thin means fewer than {thin_percent} percent of the indicators Pick a place can show.",
             [
                 "Place",
                 "Type",
@@ -1518,30 +1543,30 @@ def render_report(report):
         "## What the site shows",
         "### Places",
         _p(
-            f"The menu lists {fmt_int(site['menu_places'])} places. "
+            f"Pick a place lists {fmt_int(site['menu_places'])} places. "
             f"The file has {fmt_int(site['all_places'])}."
         ),
     ])
     if site.get("default_listed_without_rows"):
         parts.append(_p(
-            f"The menu lists {default} because it is this site's default county, "
+            f"Pick a place lists {default} because it is this site's default county, "
             "and the file has no row for it."
         ))
     omitted = site["omitted_places"]
     if omitted:
         table = html_table(
-            "Places in the file that are not in the site menu",
-            ["Place", "Geography type", "Why it is not in the menu"],
+            "Places in the file that are not on Pick a place",
+            ["Place", "Geography type", "Why it is not on Pick a place"],
             [[item["place"], item["geography_row_type"], item["reason"]] for item in omitted],
             scroll=len(omitted) > COLLAPSE_AT,
         )
         parts.append(maybe_collapse(
-            f"{len(omitted)} places are not in the menu",
+            f"{len(omitted)} places are not on Pick a place",
             table,
             len(omitted),
         ))
     else:
-        parts.append(_p("Every place in the file is in the menu."))
+        parts.append(_p("Every place in the file is on Pick a place."))
 
     parts.extend([
         "### Indicators",
@@ -1579,12 +1604,12 @@ def render_report(report):
             len(missing),
         ))
     else:
-        parts.append(_p("Every indicator title in the file is in the geography menu."))
+        parts.append(_p("Every indicator title in the file is available on Pick a place."))
 
     parts.extend([
         "### Years",
         _p(
-            "The site shows only the latest year of each indicator. "
+            "Pick a place shows every year of an indicator for the county or region you choose. "
             "The file usually has more than one year. Year labels below are distinct "
             "values of data_year_title for that indicator, across every place."
         ),

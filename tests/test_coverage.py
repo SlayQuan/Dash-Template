@@ -162,7 +162,7 @@ class ReportTests(unittest.TestCase):
             "New York State",
             "New York State excluding NYC",
         })
-        self.assertEqual(self.report["site_vs_csv"]["menu_places"], 5)
+        self.assertEqual(self.report["site_vs_csv"]["menu_places"], 4)
         self.assertEqual(self.report["site_vs_csv"]["all_places"], 8)
 
     def test_county_readiness_flags_thin_places(self):
@@ -268,7 +268,8 @@ class MenuCapTests(unittest.TestCase):
         omitted = [item["place"] for item in report["site_vs_csv"]["omitted_places"]]
         self.assertEqual(len(omitted), geographies.MAX_OTHER_PLACES + 1)
         self.assertNotIn("Orange County", omitted)
-        self.assertIn("40", types["neighborhood"]["note"])
+        self.assertIn("Other geography types are not listed", types["neighborhood"]["note"])
+        self.assertIn("Pick a place", coverage_report.render_report(report))
 
     def test_long_lists_collapse_and_the_county_table_scrolls(self):
         rows = []
