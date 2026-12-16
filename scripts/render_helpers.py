@@ -33,10 +33,16 @@ import reliability
 ROOT = Path(__file__).resolve().parent.parent
 JSON_DIR = ROOT / "data" / "json"
 CONFIG_PATH = ROOT / "county-config.yml"
+# Written by `python scripts/chapter_gen.py pages` when the county has a chapter
+# plan. When it exists, the home page lists the plan's chapters instead of 05-09.
+PLAN_CHAPTERS_PATH = ROOT / "chapters" / "assessment" / "_chapters.json"
+NOT_SORTED = "not-yet-sorted"
 
 SUPPRESSED_LABEL = "Suppressed"   # shown when the value was hidden for a small count
 
 # Home-page chapter index. Keep this aligned with the sidebar in _quarto.yml.
+# With a chapter plan, "The assessment" comes from PLAN_CHAPTERS_PATH instead
+# (see _chapter_groups), and the cards are numbered in order.
 CHAPTERS = [
     ("About", [
         ("chapters/00-acknowledgments.html", "00", "Acknowledgments", "People and partners who built this assessment."),
@@ -758,25 +764,52 @@ def _indicator_groups(data):
     return groups
 
 
+def _md_heading(title, anchor):
+    """A Markdown section heading, so Quarto numbers it and lists it under "On this page"."""
+    text = str(title or "Other").strip()
+    for ch in "\\`*_[]<>#":
+        text = text.replace(ch, "\\" + ch)
+    ident = "".join(c for c in str(anchor or "") if c.isalnum() or c in "-_")
+    return f"## {text}" + (f" {{#{ident}}}" if ident else "")
+
+
 def render_chapter(chapter, href=""):
     """Every indicator in a chapter, in file order. Empty when Athena wrote no rows.
 
     Each indicator is stored as a table and a figure. The figure already
     includes the data table, so the page shows the figure once.
+
+    Rows sorted by a chapter plan carry a "section"; each new section starts
+    with a Markdown heading, and the indicator headings move one level down.
+    With no plan, a lookup subsection is an HTML heading instead.
     """
     data = load(chapter)
     if not data:
         return _empty_note()
     parts = [stat_row(data, href=href or f"{chapter}.html", limit=3)]
+    sectioned = any(item.get("section") for item in data)
+    current_section = None
     current_sub = None
     for items in _indicator_groups(data):
-        sub = next((_blank_reason(item.get("subsection")) for item in items if _blank_reason(item.get("subsection"))), "")
-        if sub and sub != current_sub:
-            parts.append(f'<h2 class="cha-subsection">{_esc(sub)}</h2>')
-            current_sub = sub
         figure = next((item for item in items if item.get("type") == "figure"), None)
         table_row = next((item for item in items if item.get("type") == "table"), None)
         item = figure or table_row or items[0]
+        if sectioned:
+            key = (item.get("section"), item.get("section_id"))
+            if key != current_section:
+                current_section = key
+                # Blank lines around the heading so Pandoc reads it as Markdown, not HTML.
+                parts.append("\n" + _md_heading(item.get("section"), item.get("section_id")) + "\n")
+            heading = "h3"
+        else:
+            sub = next(
+                (_blank_reason(row.get("subsection")) for row in items if _blank_reason(row.get("subsection"))),
+                "",
+            )
+            if sub and sub != current_sub:
+                parts.append(f'<h2 class="cha-subsection">{_esc(sub)}</h2>')
+                current_sub = sub
+            heading = "h3" if sub else "h2"
         name = str(item.get("indicator_name") or "Indicator")
         kind = item.get("type") or "figure"
         anchor = _esc(f'{chapter}-{kind}-{item.get("number")}')
@@ -784,7 +817,6 @@ def render_chapter(chapter, href=""):
             body = _figure_html(figure, standalone=True)
         else:
             body = _table_html(item, standalone=True)
-        heading = "h3" if sub else "h2"
         readout = _esc(_difference_sentence(item))
         parts.append(
             f'<section class="cha-indicator" id="{anchor}">'
@@ -813,9 +845,23 @@ def _fmt_date(value):
     return text, ""
 
 
+def _plan_chapters():
+    """The chapter plan's chapter list, or None when the county has no plan."""
+    if not PLAN_CHAPTERS_PATH.exists():
+        return None
+    return json.loads(PLAN_CHAPTERS_PATH.read_text(encoding="utf-8")).get("chapters") or []
+
+
+def _spotlights():
+    planned = _plan_chapters()
+    if planned is None:
+        return SPOTLIGHTS
+    return [(c["chapter_id"], c["title"], c["href"]) for c in planned if c.get("spotlight")]
+
+
 def _spotlight_cards():
     cards = []
-    for chapter, kicker, href in SPOTLIGHTS:
+    for chapter, kicker, href in _spotlights():
         path = JSON_DIR / f"{chapter}.json"
         if not path.exists():
             continue
@@ -846,14 +892,44 @@ def _glance_parts():
     return prose, cards
 
 
-def _chapter_nav():
+def _chapter_groups():
+    """CHAPTERS, with the plan's chapters in "The assessment" when there is a plan.
+
+    Cards are numbered 00, 01, ... in order. The "Not yet sorted" card shows
+    only when a build put rows there, and it has no number.
+    """
+    planned = _plan_chapters()
     groups = []
     for section, items in CHAPTERS:
+        if planned is not None and section == "The assessment":
+            items = [(c["href"], "", c["title"], c.get("description") or "") for c in planned]
+            if (JSON_DIR / f"{NOT_SORTED}.json").exists():
+                items.append((f"chapters/assessment/{NOT_SORTED}.html", None, "Not yet sorted",
+                              "Numbers the chapter plan does not cover yet."))
+        groups.append((section, items))
+    count = 0
+    numbered = []
+    for section, items in groups:
+        out = []
+        for href, number, title, desc in items:
+            if number is None:
+                out.append((href, "", title, desc))
+                continue
+            out.append((href, f"{count:02d}", title, desc))
+            count += 1
+        numbered.append((section, out))
+    return numbered
+
+
+def _chapter_nav():
+    groups = []
+    for section, items in _chapter_groups():
         cards = []
         for href, number, title, desc in items:
+            num = f'<span class="cha-chapter-num">{_esc(number)}</span>' if number else ""
             cards.append(
                 f'<a class="cha-chapter" href="{_esc(href)}">'
-                f'<span class="cha-chapter-num">{_esc(number)}</span>'
+                f"{num}"
                 f'<span class="cha-chapter-title">{_esc(title)}</span>'
                 f'<span class="cha-chapter-desc">{_esc(desc)}</span>'
                 "</a>"

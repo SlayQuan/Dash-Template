@@ -1,4 +1,6 @@
 -- 02_create_indicators_public_view.sql
+-- The publish workflow tries to apply this file on every build (it is CREATE OR REPLACE VIEW).
+-- If the role cannot replace the view, the job warns and keeps the view already in Athena.
 -- The website build and the chat assistant only ever read this view, never cha.indicators.
 -- One view serves every client in this AWS account; each site and chat reads its own client.
 -- It does two things:

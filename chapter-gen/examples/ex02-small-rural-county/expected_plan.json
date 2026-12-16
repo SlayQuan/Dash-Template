@@ -1,0 +1,521 @@
+{
+  "county": "Example County B",
+  "taxonomy_version": 1,
+  "mortality_mode": "with_condition",
+  "chapters": [
+    {
+      "chapter_id": "community-profile",
+      "title": "Community profile",
+      "order": 1,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "population",
+          "title": "Population size and growth"
+        },
+        {
+          "category_id": "age-sex",
+          "title": "Age and sex"
+        },
+        {
+          "category_id": "race-ethnicity-language",
+          "title": "Race, ethnicity, and language"
+        },
+        {
+          "category_id": "disability-veterans",
+          "title": "Disability and veterans"
+        }
+      ]
+    },
+    {
+      "chapter_id": "mortality",
+      "title": "Mortality",
+      "order": 2,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "overall-mortality",
+          "title": "Life expectancy and all deaths"
+        },
+        {
+          "category_id": "premature-death",
+          "title": "Premature death"
+        }
+      ]
+    },
+    {
+      "chapter_id": "social-drivers",
+      "title": "Social determinants of health",
+      "order": 3,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "economic-stability",
+          "title": "Income, jobs, and food"
+        },
+        {
+          "category_id": "education",
+          "title": "Education"
+        },
+        {
+          "category_id": "neighborhood-built-environment",
+          "title": "Housing, transportation, and neighborhoods"
+        }
+      ]
+    },
+    {
+      "chapter_id": "health-care-access",
+      "title": "Health care access and quality",
+      "order": 4,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "insurance",
+          "title": "Health insurance"
+        },
+        {
+          "category_id": "providers-workforce",
+          "title": "Doctors and other providers"
+        },
+        {
+          "category_id": "quality-preventable-hospitalization",
+          "title": "Preventable hospital stays"
+        }
+      ]
+    },
+    {
+      "chapter_id": "health-behaviors",
+      "title": "Health behaviors",
+      "order": 5,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "tobacco-vaping",
+          "title": "Tobacco and vaping"
+        },
+        {
+          "category_id": "alcohol",
+          "title": "Alcohol use"
+        },
+        {
+          "category_id": "nutrition-activity-weight",
+          "title": "Nutrition, activity, and weight"
+        }
+      ]
+    },
+    {
+      "chapter_id": "maternal-child",
+      "title": "Mothers, infants, and children",
+      "order": 6,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "birth-outcomes",
+          "title": "Births and birth outcomes"
+        },
+        {
+          "category_id": "teen-reproductive-health",
+          "title": "Teen and reproductive health"
+        }
+      ]
+    },
+    {
+      "chapter_id": "chronic-disease",
+      "title": "Chronic disease",
+      "order": 7,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "heart-disease-stroke",
+          "title": "Heart disease and stroke"
+        },
+        {
+          "category_id": "diabetes-kidney",
+          "title": "Diabetes and kidney disease"
+        },
+        {
+          "category_id": "respiratory",
+          "title": "Asthma and lung disease"
+        }
+      ]
+    },
+    {
+      "chapter_id": "infectious-disease",
+      "title": "Infectious disease",
+      "order": 8,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "sti-hiv",
+          "title": "HIV and sexually transmitted infections"
+        }
+      ]
+    },
+    {
+      "chapter_id": "mental-health-substance-use",
+      "title": "Mental health and substance use",
+      "order": 9,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "mental-wellbeing",
+          "title": "Mental health"
+        },
+        {
+          "category_id": "suicide-self-harm",
+          "title": "Suicide and self-harm"
+        },
+        {
+          "category_id": "substance-use-overdose",
+          "title": "Drug use and overdose"
+        }
+      ]
+    },
+    {
+      "chapter_id": "injury-violence",
+      "title": "Injury and violence",
+      "order": 10,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "transportation",
+          "title": "Motor vehicle and traffic safety"
+        },
+        {
+          "category_id": "violence-firearms",
+          "title": "Violence and firearms"
+        }
+      ]
+    },
+    {
+      "chapter_id": "environmental-health",
+      "title": "Environmental health",
+      "order": 11,
+      "from_taxonomy": true,
+      "data_gap": false,
+      "rationale": "",
+      "categories": [
+        {
+          "category_id": "air-quality",
+          "title": "Air quality"
+        },
+        {
+          "category_id": "water",
+          "title": "Drinking water"
+        }
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "indicator_id": "b001",
+      "chapter_id": "community-profile",
+      "category_id": "population",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "population size and growth"
+    },
+    {
+      "indicator_id": "b002",
+      "chapter_id": "community-profile",
+      "category_id": "age-sex",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "age and sex"
+    },
+    {
+      "indicator_id": "b003",
+      "chapter_id": "community-profile",
+      "category_id": "race-ethnicity-language",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "race, ethnicity, and language"
+    },
+    {
+      "indicator_id": "b004",
+      "chapter_id": "community-profile",
+      "category_id": "disability-veterans",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "disability and veterans"
+    },
+    {
+      "indicator_id": "b005",
+      "chapter_id": "social-drivers",
+      "category_id": "economic-stability",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "income, jobs, and food"
+    },
+    {
+      "indicator_id": "b006",
+      "chapter_id": "social-drivers",
+      "category_id": "economic-stability",
+      "also_relevant_to": [
+        "maternal-child"
+      ],
+      "confidence": "medium",
+      "reason": "child poverty is an income measure; links to children"
+    },
+    {
+      "indicator_id": "b007",
+      "chapter_id": "social-drivers",
+      "category_id": "economic-stability",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "income, jobs, and food"
+    },
+    {
+      "indicator_id": "b008",
+      "chapter_id": "social-drivers",
+      "category_id": "education",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "education"
+    },
+    {
+      "indicator_id": "b009",
+      "chapter_id": "social-drivers",
+      "category_id": "neighborhood-built-environment",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "housing, transportation, and neighborhoods"
+    },
+    {
+      "indicator_id": "b010",
+      "chapter_id": "social-drivers",
+      "category_id": "economic-stability",
+      "also_relevant_to": [],
+      "confidence": "medium",
+      "reason": "food insecurity is part of economic stability in Healthy People 2030"
+    },
+    {
+      "indicator_id": "b011",
+      "chapter_id": "health-care-access",
+      "category_id": "insurance",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "health insurance"
+    },
+    {
+      "indicator_id": "b012",
+      "chapter_id": "health-care-access",
+      "category_id": "providers-workforce",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "doctors and other providers"
+    },
+    {
+      "indicator_id": "b013",
+      "chapter_id": "health-care-access",
+      "category_id": "quality-preventable-hospitalization",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "preventable hospital stays"
+    },
+    {
+      "indicator_id": "b014",
+      "chapter_id": "health-behaviors",
+      "category_id": "tobacco-vaping",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "tobacco and vaping"
+    },
+    {
+      "indicator_id": "b015",
+      "chapter_id": "health-behaviors",
+      "category_id": "nutrition-activity-weight",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "nutrition, activity, and weight"
+    },
+    {
+      "indicator_id": "b016",
+      "chapter_id": "health-behaviors",
+      "category_id": "nutrition-activity-weight",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "nutrition, activity, and weight"
+    },
+    {
+      "indicator_id": "b017",
+      "chapter_id": "health-behaviors",
+      "category_id": "alcohol",
+      "also_relevant_to": [
+        "mental-health-substance-use"
+      ],
+      "confidence": "high",
+      "reason": "alcohol use"
+    },
+    {
+      "indicator_id": "b018",
+      "chapter_id": "chronic-disease",
+      "category_id": "diabetes-kidney",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "diabetes and kidney disease"
+    },
+    {
+      "indicator_id": "b019",
+      "chapter_id": "chronic-disease",
+      "category_id": "heart-disease-stroke",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "heart disease and stroke"
+    },
+    {
+      "indicator_id": "b020",
+      "chapter_id": "chronic-disease",
+      "category_id": "respiratory",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "asthma and lung disease"
+    },
+    {
+      "indicator_id": "b021",
+      "chapter_id": "mental-health-substance-use",
+      "category_id": "mental-wellbeing",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "mental health"
+    },
+    {
+      "indicator_id": "b022",
+      "chapter_id": "mental-health-substance-use",
+      "category_id": "mental-wellbeing",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "mental health"
+    },
+    {
+      "indicator_id": "b023",
+      "chapter_id": "mental-health-substance-use",
+      "category_id": "suicide-self-harm",
+      "also_relevant_to": [
+        "mortality"
+      ],
+      "confidence": "medium",
+      "reason": "suicide deaths stay with mental health (mortality_mode with_condition)"
+    },
+    {
+      "indicator_id": "b024",
+      "chapter_id": "mental-health-substance-use",
+      "category_id": "substance-use-overdose",
+      "also_relevant_to": [
+        "mortality"
+      ],
+      "confidence": "medium",
+      "reason": "overdose deaths stay with substance use (mortality_mode with_condition)"
+    },
+    {
+      "indicator_id": "b025",
+      "chapter_id": "injury-violence",
+      "category_id": "transportation",
+      "also_relevant_to": [
+        "mortality"
+      ],
+      "confidence": "medium",
+      "reason": "traffic deaths stay with injury (mortality_mode with_condition)"
+    },
+    {
+      "indicator_id": "b026",
+      "chapter_id": "injury-violence",
+      "category_id": "violence-firearms",
+      "also_relevant_to": [
+        "mortality"
+      ],
+      "confidence": "medium",
+      "reason": "firearm deaths stay with injury (mortality_mode with_condition)"
+    },
+    {
+      "indicator_id": "b027",
+      "chapter_id": "mortality",
+      "category_id": "overall-mortality",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "life expectancy and all deaths"
+    },
+    {
+      "indicator_id": "b028",
+      "chapter_id": "mortality",
+      "category_id": "premature-death",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "premature death"
+    },
+    {
+      "indicator_id": "b029",
+      "chapter_id": "maternal-child",
+      "category_id": "birth-outcomes",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "births and birth outcomes"
+    },
+    {
+      "indicator_id": "b030",
+      "chapter_id": "maternal-child",
+      "category_id": "teen-reproductive-health",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "teen and reproductive health"
+    },
+    {
+      "indicator_id": "b031",
+      "chapter_id": "infectious-disease",
+      "category_id": "sti-hiv",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "chlamydia is a sexually transmitted infection"
+    },
+    {
+      "indicator_id": "b032",
+      "chapter_id": "environmental-health",
+      "category_id": "air-quality",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "air quality"
+    },
+    {
+      "indicator_id": "b033",
+      "chapter_id": "environmental-health",
+      "category_id": "water",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "drinking water"
+    },
+    {
+      "indicator_id": "b034",
+      "chapter_id": "social-drivers",
+      "category_id": "neighborhood-built-environment",
+      "also_relevant_to": [],
+      "confidence": "high",
+      "reason": "housing, transportation, and neighborhoods"
+    }
+  ],
+  "unassigned": [],
+  "notes": [
+    "Small county with thin data: Infectious disease has 1 indicator and several chapters have 2 or 3. They still stand as chapters, because the chapter list comes from what a CHA must cover, not from how much data there is.",
+    "Food insecurity comes from the County Health Rankings 'Health Behaviors' topic but is placed by meaning (economic stability), not by the source's topic.",
+    "No indicators are broken down by race, ethnicity, sex, age, or place. PHAB 1.1.1 and NYS guidance require the CHA to show disparities."
+  ]
+}

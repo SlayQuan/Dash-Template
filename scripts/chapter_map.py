@@ -1,10 +1,10 @@
 """
 chapter_map.py — put each indicator in the chapter the lookup names.
 
-The Athena load still stores a keyword chapter (mortality/death in the title,
-then topic area). See the CASE in pipeline/sql/05_indicators_from_reference.sql.
-That chapter is a fallback. fetch_from_athena.py overrides it with
-data/indicator-chapter-map.csv before the site is written.
+The Athena load stores a keyword chapter. See the CASE in
+pipeline/sql/05_indicators_from_reference.sql. fetch_from_athena.py applies
+this lookup only when the client has no chapter plan. When a plan exists,
+apply_plan.py places every row and this file is not used.
 
 Rows in the lookup with needs_review=yes were placed by a keyword match that
 could not be confirmed, or by a judgment call (an alternate chapter, a generic
@@ -30,7 +30,7 @@ def normalize_title(value):
 
 
 def keyword_chapter(indicator_name, topic_area="", current=""):
-    """Same rules as the Athena load. Used only when the lookup has no row.
+    """Fallback when the lookup has no row and there is no chapter plan.
 
     Without a topic area, a title that does not mention mortality or death
     keeps `current`, which is the chapter the load already stored.

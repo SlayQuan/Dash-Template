@@ -1,0 +1,1600 @@
+{
+  "case": "orange-county-ny-published",
+  "about": "Real indicator list from the published Orange County, NY CHA 2025-2030 (OCDOH-Epidemiology/Orange-County-CHA-2025-2030, docs/chapters 05-09): every table and figure, one row per object (a table and figure of the same data count once). Answer key: where OC published each one, translated to taxonomy.yml chapters. oc_published_section records the original chapter and section. alt_chapters lists other homes that are also right under the standard (for example, OC put Obesity in Leading health issues, which maps to Chronic disease as an alternate).",
+  "expect": {
+    "oc001": {
+      "chapter": "community-profile",
+      "category": "population",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "demographics-sum"
+    },
+    "oc002": {
+      "chapter": "community-profile",
+      "category": "population",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "pop"
+    },
+    "oc003": {
+      "chapter": "community-profile",
+      "category": "population",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "pop-growth"
+    },
+    "oc004": {
+      "chapter": "community-profile",
+      "category": "population",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "pop-housing-density"
+    },
+    "oc005": {
+      "chapter": "community-profile",
+      "category": "age-sex",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "pop-sex-age"
+    },
+    "oc006": {
+      "chapter": "community-profile",
+      "category": "age-sex",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "median-age"
+    },
+    "oc007": {
+      "chapter": "community-profile",
+      "category": "race-ethnicity-language",
+      "alt_chapters": [],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "pop-race-ethnicity"
+    },
+    "oc008": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [
+        "community-profile"
+      ],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "employed-civilians-industry"
+    },
+    "oc009": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [
+        "community-profile"
+      ],
+      "oc_published_section": "05-demographics > (chapter intro)",
+      "oc_object": "employed-civilian-occupations"
+    },
+    "oc010": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.1 All-Cause Mortality",
+      "oc_object": "all-cause-mortal-rate-age-zip-code-rande"
+    },
+    "oc011": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.1 All-Cause Mortality",
+      "oc_object": "all-cause-mortal-aar-rande"
+    },
+    "oc012": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.1 All-Cause Mortality",
+      "oc_object": "all-cause-mortal-rate-zip"
+    },
+    "oc013": {
+      "chapter": "mortality",
+      "category": "overall-mortality",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.1 All-Cause Mortality",
+      "oc_object": "all-cause-mortal-aar-sex"
+    },
+    "oc014": {
+      "chapter": "mortality",
+      "category": "leading-causes",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.2 Leading Causes of Death",
+      "oc_object": "top-five-leading-death-count-aar"
+    },
+    "oc015": {
+      "chapter": "mortality",
+      "category": "leading-causes",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.2 Leading Causes of Death",
+      "oc_object": "number-deaths-leading-sex"
+    },
+    "oc016": {
+      "chapter": "mortality",
+      "category": "premature-death",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.3 Premature Death",
+      "oc_object": "premature-death-mcd"
+    },
+    "oc017": {
+      "chapter": "mortality",
+      "category": "premature-death",
+      "alt_chapters": [],
+      "oc_published_section": "06-mortality > 7.3 Premature Death",
+      "oc_object": "premature-deaths-rande"
+    },
+    "oc018": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "income-poverty-gini"
+    },
+    "oc019": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "poverty-threshold"
+    },
+    "oc020": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "poverty-age-rande"
+    },
+    "oc021": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "poverty-pop"
+    },
+    "oc022": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "poverty-individual-rande"
+    },
+    "oc023": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "poverty-family-rande"
+    },
+    "oc024": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "children-poverty-threshold"
+    },
+    "oc025": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "employment"
+    },
+    "oc026": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > (chapter intro)",
+      "oc_object": "labor-force-unemployed"
+    },
+    "oc027": {
+      "chapter": "social-drivers",
+      "category": "education",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.1 Education Access and Quality",
+      "oc_object": "graudation-rate-demographic"
+    },
+    "oc028": {
+      "chapter": "social-drivers",
+      "category": "education",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.1 Education Access and Quality",
+      "oc_object": "educational-attain"
+    },
+    "oc029": {
+      "chapter": "social-drivers",
+      "category": "education",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.1 Education Access and Quality",
+      "oc_object": "hs-graduation-rande"
+    },
+    "oc030": {
+      "chapter": "community-profile",
+      "category": "race-ethnicity-language",
+      "alt_chapters": [
+        "social-drivers"
+      ],
+      "oc_published_section": "07-SDOH > 8.1 Education Access and Quality",
+      "oc_object": "language-spoken-home"
+    },
+    "oc031": {
+      "chapter": "social-drivers",
+      "category": "student-population",
+      "alt_chapters": [
+        "community-profile"
+      ],
+      "oc_published_section": "07-SDOH > 8.1 Education Access and Quality",
+      "oc_object": "english-language-eco-disad-disability"
+    },
+    "oc032": {
+      "chapter": "health-care-access",
+      "category": "quality-preventable-hospitalization",
+      "alt_chapters": [
+        "social-drivers"
+      ],
+      "oc_published_section": "07-SDOH > 8.2 Health Care Access and Quality",
+      "oc_object": "preventable-hosp-25"
+    },
+    "oc033": {
+      "chapter": "health-care-access",
+      "category": "insurance",
+      "alt_chapters": [
+        "social-drivers"
+      ],
+      "oc_published_section": "07-SDOH > 8.2 Health Care Access and Quality",
+      "oc_object": "uninsured-rande"
+    },
+    "oc034": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "cars-household"
+    },
+    "oc035": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "commute-work"
+    },
+    "oc036": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "house-tenure-vacancy"
+    },
+    "oc037": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "house-unit-age"
+    },
+    "oc038": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "house-characteristics-homeowner"
+    },
+    "oc039": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "owner-occupied-housing-units"
+    },
+    "oc040": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "house-characteristics-renters"
+    },
+    "oc041": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "renter-occupied-housing-units"
+    },
+    "oc042": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "own-vs-rent-per-room"
+    },
+    "oc043": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "owner-renter-occupancy-per-room"
+    },
+    "oc044": {
+      "chapter": "environmental-health",
+      "category": "lead-toxics",
+      "alt_chapters": [
+        "social-drivers",
+        "maternal-child"
+      ],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "high-bll"
+    },
+    "oc045": {
+      "chapter": "social-drivers",
+      "category": "neighborhood-built-environment",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.3 Neighborhood and Built Environment",
+      "oc_object": "internet-access"
+    },
+    "oc046": {
+      "chapter": "social-drivers",
+      "category": "economic-stability",
+      "alt_chapters": [],
+      "oc_published_section": "07-SDOH > 8.4 Social and Community Context",
+      "oc_object": "pop-served-ocdss"
+    },
+    "oc047": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.1 Diseases of the Circulatory System",
+      "oc_object": "dzcircsystem-count-rate-age-rande-zip"
+    },
+    "oc048": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.1 Diseases of the Circulatory System",
+      "oc_object": "dzcircsystem-mortal-aar"
+    },
+    "oc049": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.1 Diseases of the Circulatory System",
+      "oc_object": "dzcircsystem-mortal-rande"
+    },
+    "oc050": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.1 Diseases of the Circulatory System",
+      "oc_object": "dzcircsystem-mortal-zip"
+    },
+    "oc051": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.1 Diseases of the Circulatory System",
+      "oc_object": "dzcircsystem-mortal-sex-aar"
+    },
+    "oc052": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.2 Diseases of the Heart",
+      "oc_object": "heartdz-count-rate-age-rande-zip"
+    },
+    "oc053": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.2 Diseases of the Heart",
+      "oc_object": "heartdz-mortal-aar"
+    },
+    "oc054": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.2 Diseases of the Heart",
+      "oc_object": "heartdz-mortal-rande"
+    },
+    "oc055": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.2 Diseases of the Heart",
+      "oc_object": "heartdz-mortal-zip"
+    },
+    "oc056": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.2 Diseases of the Heart",
+      "oc_object": "heartdz-mortal-sex-aar"
+    },
+    "oc057": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.1.3 Cerebrovascular Disease",
+      "oc_object": "cerebrovascdz-hosp-rande-aar"
+    },
+    "oc058": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.3 Cerebrovascular Disease",
+      "oc_object": "cerebrovascdz-count-rate-age-rande-zip"
+    },
+    "oc059": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.3 Cerebrovascular Disease",
+      "oc_object": "cerebrovascdz-mortal-aar"
+    },
+    "oc060": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.3 Cerebrovascular Disease",
+      "oc_object": "cerebrovascdz-mortal-sex-aar"
+    },
+    "oc061": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.4 Other Diseases of the Circulatory System",
+      "oc_object": "other-dzcircsystem-count-rate-age-rande-zip"
+    },
+    "oc062": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.4 Other Diseases of the Circulatory System",
+      "oc_object": "other-dzcircsystem-mortal-aar"
+    },
+    "oc063": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.4 Other Diseases of the Circulatory System",
+      "oc_object": "other-dzcircsystem-mortal-rande"
+    },
+    "oc064": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.4 Other Diseases of the Circulatory System",
+      "oc_object": "circsystemdz-mortal-zip"
+    },
+    "oc065": {
+      "chapter": "chronic-disease",
+      "category": "heart-disease-stroke",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.4 Other Diseases of the Circulatory System",
+      "oc_object": "circsystemdz-mortal-sex-aar"
+    },
+    "oc066": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.1.5 Chronic Lower Respiratory Disease",
+      "oc_object": "clrd-hosp-rande-aar"
+    },
+    "oc067": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.5 Chronic Lower Respiratory Disease",
+      "oc_object": "clrd-count-rate-age-rande-zip"
+    },
+    "oc068": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.5 Chronic Lower Respiratory Disease",
+      "oc_object": "clrd-mortal-aar"
+    },
+    "oc069": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.5 Chronic Lower Respiratory Disease",
+      "oc_object": "clrd-mortal-sex-aar"
+    },
+    "oc070": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.1.6 Asthma",
+      "oc_object": "asthma-hosp-rande-aar"
+    },
+    "oc071": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [
+        "maternal-child",
+        "health-care-access"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.6 Asthma",
+      "oc_object": "asthma-hosp-0to17-rande-aar"
+    },
+    "oc072": {
+      "chapter": "health-care-access",
+      "category": "quality-preventable-hospitalization",
+      "alt_chapters": [
+        "chronic-disease",
+        "maternal-child"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.1.6 Asthma",
+      "oc_object": "ppasthma-2to17-crude"
+    },
+    "oc073": {
+      "chapter": "health-care-access",
+      "category": "quality-preventable-hospitalization",
+      "alt_chapters": [
+        "infectious-disease",
+        "chronic-disease"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.2 Pneumonia and Influenza",
+      "oc_object": "pppneumonia-adult-aar"
+    },
+    "oc074": {
+      "chapter": "infectious-disease",
+      "category": "respiratory-infections",
+      "alt_chapters": [
+        "chronic-disease",
+        "health-care-access",
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.2 Pneumonia and Influenza",
+      "oc_object": "pneumoniaflu-count-rate-age-rande-zip"
+    },
+    "oc075": {
+      "chapter": "infectious-disease",
+      "category": "respiratory-infections",
+      "alt_chapters": [
+        "chronic-disease",
+        "health-care-access",
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.2 Pneumonia and Influenza",
+      "oc_object": "pneumoniaflu-mortal-aar"
+    },
+    "oc076": {
+      "chapter": "infectious-disease",
+      "category": "respiratory-infections",
+      "alt_chapters": [
+        "chronic-disease",
+        "health-care-access",
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.2 Pneumonia and Influenza",
+      "oc_object": "pneumoniaflu-mortal-sex-aar"
+    },
+    "oc077": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.3 Diabetes",
+      "oc_object": "dm-anydx-hosp-rande-aar"
+    },
+    "oc078": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.3 Diabetes",
+      "oc_object": "dm-primarydx-hosp-rande-aar"
+    },
+    "oc079": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.3 Diabetes",
+      "oc_object": "dm-count-rate-age-rande-zip"
+    },
+    "oc080": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.3 Diabetes",
+      "oc_object": "dm-mortal-aar"
+    },
+    "oc081": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.3 Diabetes",
+      "oc_object": "dm-mortal-sex-aar"
+    },
+    "oc082": {
+      "chapter": "health-behaviors",
+      "category": "nutrition-activity-weight",
+      "alt_chapters": [
+        "chronic-disease"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.4 Obesity",
+      "oc_object": "overweight-obese-adult"
+    },
+    "oc083": {
+      "chapter": "health-behaviors",
+      "category": "nutrition-activity-weight",
+      "alt_chapters": [
+        "chronic-disease"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.4 Obesity",
+      "oc_object": "obese-adult"
+    },
+    "oc084": {
+      "chapter": "health-behaviors",
+      "category": "nutrition-activity-weight",
+      "alt_chapters": [
+        "chronic-disease",
+        "maternal-child"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.4 Obesity",
+      "oc_object": "childhood-obesity"
+    },
+    "oc085": {
+      "chapter": "chronic-disease",
+      "category": "liver-digestive",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.5 Cirrhosis",
+      "oc_object": "liverdz-count-rate-age-rande-zip"
+    },
+    "oc086": {
+      "chapter": "chronic-disease",
+      "category": "liver-digestive",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.5 Cirrhosis",
+      "oc_object": "liverdz-mortal-aar"
+    },
+    "oc087": {
+      "chapter": "chronic-disease",
+      "category": "liver-digestive",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.5 Cirrhosis",
+      "oc_object": "liverdz-mortal-sex-aar"
+    },
+    "oc088": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.6 Chronic Kidney Disease",
+      "oc_object": "ckd-edvisit-aar"
+    },
+    "oc089": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.6 Chronic Kidney Disease",
+      "oc_object": "ckd-hosp-rate"
+    },
+    "oc090": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.1 Cancer Incidence (All Sites Combined)",
+      "oc_object": "allsitesca-incidence-aar"
+    },
+    "oc091": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.1 Cancer Incidence (All Sites Combined)",
+      "oc_object": "allsitesca-incidence-rande-aar"
+    },
+    "oc092": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.2 Malignant Neoplasms",
+      "oc_object": "neoplasm-count-rate-age-rande-zip"
+    },
+    "oc093": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.2 Malignant Neoplasms",
+      "oc_object": "neoplasm-mortal-aar"
+    },
+    "oc094": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.2 Malignant Neoplasms",
+      "oc_object": "neoplasm-mortal-rande"
+    },
+    "oc095": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.2 Malignant Neoplasms",
+      "oc_object": "neoplasm-mortal-zip"
+    },
+    "oc096": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.2 Malignant Neoplasms",
+      "oc_object": "neoplasm-mortal-sex-aar"
+    },
+    "oc097": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.3 All-Cancer Mortality",
+      "oc_object": "cancerall-mortal-aar-three"
+    },
+    "oc098": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.3 All-Cancer Mortality",
+      "oc_object": "cancerall-mortal-aar-five"
+    },
+    "oc099": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.3 All-Cancer Mortality",
+      "oc_object": "cancerall-incidence-rande-aar-five"
+    },
+    "oc100": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.4 Lung and Bronchus Cancer",
+      "oc_object": "lungbronchus-incidence-aar-single"
+    },
+    "oc101": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.4 Lung and Bronchus Cancer",
+      "oc_object": "lungbronchus-incidence-aar-five"
+    },
+    "oc102": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.4 Lung and Bronchus Cancer",
+      "oc_object": "lungbronchus-incidence-rande-aar-five"
+    },
+    "oc103": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.4 Lung and Bronchus Cancer",
+      "oc_object": "lungbronchus-mortal-aar-single"
+    },
+    "oc104": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.4 Lung and Bronchus Cancer",
+      "oc_object": "lungbronchus-mortal-aar-five"
+    },
+    "oc105": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.4 Lung and Bronchus Cancer",
+      "oc_object": "lungbronchus-mortal-rande-aar-five"
+    },
+    "oc106": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.5 Colon and Rectum Cancer",
+      "oc_object": "colonrectum-incidence-aar-five"
+    },
+    "oc107": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.5 Colon and Rectum Cancer",
+      "oc_object": "colonrectum-incidence-rande-aar-five"
+    },
+    "oc108": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.5 Colon and Rectum Cancer",
+      "oc_object": "colonrectum-mortal-aar-five"
+    },
+    "oc109": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.5 Colon and Rectum Cancer",
+      "oc_object": "colonrectum-mortal-rande-aar-five"
+    },
+    "oc110": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.6 Breast Cancer",
+      "oc_object": "femalebreast-incidence-aar-single"
+    },
+    "oc111": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.6 Breast Cancer",
+      "oc_object": "femalebreast-incidence-aar-five"
+    },
+    "oc112": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.6 Breast Cancer",
+      "oc_object": "femalebreast-incidence-rande-aar-five"
+    },
+    "oc113": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.6 Breast Cancer",
+      "oc_object": "femalebreast-mortal-aar-single"
+    },
+    "oc114": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.6 Breast Cancer",
+      "oc_object": "femalebreast-mortal-aar-five"
+    },
+    "oc115": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.6 Breast Cancer",
+      "oc_object": "femalebreast-mortal-rande-aar-five"
+    },
+    "oc116": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.7 Cervix Uteri Cancer",
+      "oc_object": "cervixuteri-incidence-aar-single"
+    },
+    "oc117": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.7 Cervix Uteri Cancer",
+      "oc_object": "cervixuteri-incidence-aar-five"
+    },
+    "oc118": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.7 Cervix Uteri Cancer",
+      "oc_object": "cervixuteri-mortal-aar-single"
+    },
+    "oc119": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.7 Cervix Uteri Cancer",
+      "oc_object": "cervixuteri-mortal-aar-five"
+    },
+    "oc120": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.8 Prostate Cancer",
+      "oc_object": "prostate-incidence-aar-single"
+    },
+    "oc121": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.8 Prostate Cancer",
+      "oc_object": "prostate-incidence-aar-five"
+    },
+    "oc122": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.7.8 Prostate Cancer",
+      "oc_object": "prostate-incidence-rande-aar-five"
+    },
+    "oc123": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.8 Prostate Cancer",
+      "oc_object": "prostate-mortal-aar-single"
+    },
+    "oc124": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.8 Prostate Cancer",
+      "oc_object": "prostate-mortal-aar-five"
+    },
+    "oc125": {
+      "chapter": "chronic-disease",
+      "category": "cancer",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.7.8 Prostate Cancer",
+      "oc_object": "prostate-mortal-rande-aar-five"
+    },
+    "oc126": {
+      "chapter": "infectious-disease",
+      "category": "vector-foodborne",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.8.1 General Communicable Disease",
+      "oc_object": "cd-count-rate"
+    },
+    "oc127": {
+      "chapter": "infectious-disease",
+      "category": "hepatitis",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.9 Hepatitis",
+      "oc_object": "hepatitisa-rate"
+    },
+    "oc128": {
+      "chapter": "infectious-disease",
+      "category": "hepatitis",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.9 Hepatitis",
+      "oc_object": "hepatitisb-chronic-rate"
+    },
+    "oc129": {
+      "chapter": "infectious-disease",
+      "category": "hepatitis",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.9 Hepatitis",
+      "oc_object": "hepatitisc-acute-rate"
+    },
+    "oc130": {
+      "chapter": "infectious-disease",
+      "category": "hepatitis",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.9 Hepatitis",
+      "oc_object": "hepatitisc-chronic-rate"
+    },
+    "oc131": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.1 Chlamydia",
+      "oc_object": "chlamydia-count-rate-sex-rande-age-zip"
+    },
+    "oc132": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.1 Chlamydia",
+      "oc_object": "chlamydia-aar"
+    },
+    "oc133": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.1 Chlamydia",
+      "oc_object": "chlamydia-rande"
+    },
+    "oc134": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.2 Gonorrhea",
+      "oc_object": "gonorrhea-count-rate-sex-rande-age-zip"
+    },
+    "oc135": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.2 Gonorrhea",
+      "oc_object": "gonorrhea-aar"
+    },
+    "oc136": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.2 Gonorrhea",
+      "oc_object": "gonorrhea-rande"
+    },
+    "oc137": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.3 HIV",
+      "oc_object": "hiv-prevalence-rate-rande-age-sex"
+    },
+    "oc138": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.3 HIV",
+      "oc_object": "hiv-aids-incidence-aar"
+    },
+    "oc139": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.3 HIV",
+      "oc_object": "hiv-prevalence-transmission-category"
+    },
+    "oc140": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [
+        "health-care-access"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.10.3 HIV",
+      "oc_object": "hiv-linkage-care-rande"
+    },
+    "oc141": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [
+        "health-care-access"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.10.3 HIV",
+      "oc_object": "prep-coverage"
+    },
+    "oc142": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.4 Syphilis",
+      "oc_object": "syphilis-count-rate-sex-rande-age-zip"
+    },
+    "oc143": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.4 Syphilis",
+      "oc_object": "syphilis-early-aar"
+    },
+    "oc144": {
+      "chapter": "infectious-disease",
+      "category": "sti-hiv",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.10.4 Syphilis",
+      "oc_object": "syphilis-rande"
+    },
+    "oc145": {
+      "chapter": "maternal-child",
+      "category": "birth-outcomes",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.1 Fertility",
+      "oc_object": "fertility-rate-age-rande-zip"
+    },
+    "oc146": {
+      "chapter": "maternal-child",
+      "category": "birth-outcomes",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.1 Fertility",
+      "oc_object": "fertility"
+    },
+    "oc147": {
+      "chapter": "maternal-child",
+      "category": "birth-outcomes",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.1 Fertility",
+      "oc_object": "fertility-rande"
+    },
+    "oc148": {
+      "chapter": "maternal-child",
+      "category": "birth-outcomes",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.1 Fertility",
+      "oc_object": "fertility-sex"
+    },
+    "oc149": {
+      "chapter": "maternal-child",
+      "category": "teen-reproductive-health",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.2 Teen Births",
+      "oc_object": "allbirths-under17-age-rande-zip"
+    },
+    "oc150": {
+      "chapter": "health-care-access",
+      "category": "insurance",
+      "alt_chapters": [
+        "maternal-child"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.11.3 Medicaid",
+      "oc_object": "allbirths-medicaid-selfpay-age-rande-zip"
+    },
+    "oc151": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.11.4 Mortality",
+      "oc_object": "maternal-mortal"
+    },
+    "oc152": {
+      "chapter": "maternal-child",
+      "category": "child-adolescent-health",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.11.4 Mortality",
+      "oc_object": "child-adolescent-mortal"
+    },
+    "oc153": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "08-leading-health-issues > 9.11.4 Mortality",
+      "oc_object": "infant-mortal"
+    },
+    "oc154": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "early-pnc-age-rande-zip"
+    },
+    "oc155": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "late-no-pnc-age-rande-zip"
+    },
+    "oc156": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "early-pnc"
+    },
+    "oc157": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "early-pnc-rande"
+    },
+    "oc158": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "early-pnc-zip"
+    },
+    "oc159": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "late-no-pnc"
+    },
+    "oc160": {
+      "chapter": "maternal-child",
+      "category": "prenatal-care",
+      "alt_chapters": [],
+      "oc_published_section": "08-leading-health-issues > 9.11.5 Prenatal Care",
+      "oc_object": "late-no-pnc-rande"
+    },
+    "oc161": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.1 Hospitalizations",
+      "oc_object": "ed-any-drug-od-aar"
+    },
+    "oc162": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.1 Hospitalizations",
+      "oc_object": "outpatiented-hopsitaldc-opioid-abuse-depend-crude"
+    },
+    "oc163": {
+      "chapter": "maternal-child",
+      "category": "infant-health",
+      "alt_chapters": [
+        "mental-health-substance-use"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.1 Hospitalizations",
+      "oc_object": "neonatal-withdraw-maternal-drug-crude"
+    },
+    "oc164": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-care-access",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.2 Controlled Substance Prescribing Patterns",
+      "oc_object": "opioid-rx-aar"
+    },
+    "oc165": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-care-access",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.2 Controlled Substance Prescribing Patterns",
+      "oc_object": "opioid-na-ve-7day-rx"
+    },
+    "oc166": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-care-access",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.2 Controlled Substance Prescribing Patterns",
+      "oc_object": "benzo-rx-aar"
+    },
+    "oc167": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-care-access",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.2 Controlled Substance Prescribing Patterns",
+      "oc_object": "opioidud-atleast1rx-bup-aar"
+    },
+    "oc168": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-care-access",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.2 Controlled Substance Prescribing Patterns",
+      "oc_object": "opioidud-continuous-bup-rx"
+    },
+    "oc169": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-behaviors",
+        "maternal-child"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.3 Youth Substance Use and Perception",
+      "oc_object": "lifetime-su"
+    },
+    "oc170": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-behaviors",
+        "maternal-child"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.3 Youth Substance Use and Perception",
+      "oc_object": "tlb-past-30day-su"
+    },
+    "oc171": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-behaviors",
+        "maternal-child"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.3 Youth Substance Use and Perception",
+      "oc_object": "source-marijuana-ifused"
+    },
+    "oc172": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "health-behaviors",
+        "maternal-child"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.3 Youth Substance Use and Perception",
+      "oc_object": "perception-harm-su"
+    },
+    "oc173": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "mortality",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.4 Overdose Fatalities",
+      "oc_object": "opioid-od-fatal-age-sex"
+    },
+    "oc174": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "mortality",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.4 Overdose Fatalities",
+      "oc_object": "opioid-od-fatal"
+    },
+    "oc175": {
+      "chapter": "mental-health-substance-use",
+      "category": "substance-use-overdose",
+      "alt_chapters": [
+        "mortality",
+        "health-behaviors"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.4 Overdose Fatalities",
+      "oc_object": "opioid-od-fatal-age"
+    },
+    "oc176": {
+      "chapter": "health-behaviors",
+      "category": "alcohol",
+      "alt_chapters": [
+        "mental-health-substance-use",
+        "maternal-child"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.5 Alcohol Use",
+      "oc_object": "tlb-source-alcohol-ifused"
+    },
+    "oc177": {
+      "chapter": "health-behaviors",
+      "category": "alcohol",
+      "alt_chapters": [
+        "mental-health-substance-use"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.5 Alcohol Use",
+      "oc_object": "binge-drinking-last-month"
+    },
+    "oc178": {
+      "chapter": "injury-violence",
+      "category": "transportation",
+      "alt_chapters": [
+        "health-behaviors",
+        "mortality",
+        "mental-health-substance-use"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.1.5 Alcohol Use",
+      "oc_object": "alcohol-mva-injury-death"
+    },
+    "oc179": {
+      "chapter": "health-behaviors",
+      "category": "tobacco-vaping",
+      "alt_chapters": [],
+      "oc_published_section": "09-Health Behaviors > 10.1.6 Smoking",
+      "oc_object": "current-smoker"
+    },
+    "oc180": {
+      "chapter": "injury-violence",
+      "category": "unintentional-injury",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
+      "oc_object": "unintent-injury-mortal-age-rande-zip"
+    },
+    "oc181": {
+      "chapter": "injury-violence",
+      "category": "unintentional-injury",
+      "alt_chapters": [],
+      "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
+      "oc_object": "unintent-injury-hospital-rande-aar"
+    },
+    "oc182": {
+      "chapter": "injury-violence",
+      "category": "unintentional-injury",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
+      "oc_object": "unintent-injury-mortal-aar"
+    },
+    "oc183": {
+      "chapter": "injury-violence",
+      "category": "unintentional-injury",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
+      "oc_object": "unintent-injury-mortal-age"
+    },
+    "oc184": {
+      "chapter": "injury-violence",
+      "category": "unintentional-injury",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
+      "oc_object": "unintent-injury-mortal-zip"
+    },
+    "oc185": {
+      "chapter": "injury-violence",
+      "category": "unintentional-injury",
+      "alt_chapters": [
+        "mortality"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.1 Unintentional Injury",
+      "oc_object": "unintent-injury-mortal-sex-aar"
+    },
+    "oc186": {
+      "chapter": "injury-violence",
+      "category": "falls",
+      "alt_chapters": [],
+      "oc_published_section": "09-Health Behaviors > 10.2.2 Falls",
+      "oc_object": "falls-65-rande"
+    },
+    "oc187": {
+      "chapter": "mental-health-substance-use",
+      "category": "suicide-self-harm",
+      "alt_chapters": [
+        "injury-violence"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.3 Self-harm",
+      "oc_object": "self-inflict-injury-hospital-aar"
+    },
+    "oc188": {
+      "chapter": "mental-health-substance-use",
+      "category": "suicide-self-harm",
+      "alt_chapters": [
+        "injury-violence"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.3 Self-harm",
+      "oc_object": "self-inflict-injury-hospital-15-19"
+    },
+    "oc189": {
+      "chapter": "mental-health-substance-use",
+      "category": "suicide-self-harm",
+      "alt_chapters": [
+        "injury-violence",
+        "mortality"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.2.3 Self-harm",
+      "oc_object": "suicide-mortal-aar"
+    },
+    "oc190": {
+      "chapter": "health-care-access",
+      "category": "preventive-care-screening",
+      "alt_chapters": [
+        "chronic-disease"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.3 Preventative Screenings",
+      "oc_object": "50to64-colorectal-screen"
+    },
+    "oc191": {
+      "chapter": "health-care-access",
+      "category": "preventive-care-screening",
+      "alt_chapters": [
+        "chronic-disease"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.3 Preventative Screenings",
+      "oc_object": "21to64-women-cervical-ca-screen"
+    },
+    "oc192": {
+      "chapter": "health-care-access",
+      "category": "preventive-care-screening",
+      "alt_chapters": [
+        "chronic-disease"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.3 Preventative Screenings",
+      "oc_object": "50to74-women-breast-ca-screen"
+    },
+    "oc193": {
+      "chapter": "chronic-disease",
+      "category": "respiratory",
+      "alt_chapters": [
+        "health-care-access"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.3 Preventative Screenings",
+      "oc_object": "adults-asthma"
+    },
+    "oc194": {
+      "chapter": "chronic-disease",
+      "category": "diabetes-kidney",
+      "alt_chapters": [
+        "health-care-access"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.3 Preventative Screenings",
+      "oc_object": "md-dx-dm-predm"
+    },
+    "oc195": {
+      "chapter": "health-care-access",
+      "category": "preventive-care-screening",
+      "alt_chapters": [
+        "chronic-disease"
+      ],
+      "oc_published_section": "09-Health Behaviors > 10.3 Preventative Screenings",
+      "oc_object": "test-high-bs-dm"
+    }
+  }
+}

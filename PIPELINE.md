@@ -26,7 +26,7 @@ Athena (already created, do not recreate for this client):
 - Source table `cha_raw.reference` (all 62 NYS counties, plus state rows)
 - GitHub OIDC role `arn:aws:iam::013845942397:role/cha-github-build-orange-county-ny`, trusted for this repo's `environment:github-pages` and `refs/heads/main`
 
-Published rows for `orange-county-ny` (each indicator is both a `table` and a `figure`, numbered from 1):
+Published rows for `orange-county-ny` as last loaded (each indicator is both a `table` and a `figure`, numbered from 1):
 
 | Chapter | Indicators |
 |---|---|
@@ -35,9 +35,13 @@ Published rows for `orange-county-ny` (each indicator is both a `table` and a `f
 | `08-leading-health-issues` | 164 |
 | `09-health-behaviors` | 25 |
 
-Those counts are the chapters stored by the keyword rules in `pipeline/sql/05_indicators_from_reference.sql` (any title with mortality or death lands in `06-mortality`, which is why Demographics was empty). The site does not publish that assignment. `scripts/fetch_from_athena.py` overrides it with `data/indicator-chapter-map.csv` and leaves the keyword chapter only for a title the lookup does not list. Rows flagged `needs_review` in that file were keyword-matched or guessed. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of the indicator values in the repo.
+**These counts are from the old death rule.** `05_indicators_from_reference.sql` now keeps only overall death measures (all-cause, life expectancy, premature death, YPLL, leading causes) in `06-mortality`. Cause-specific death rates go with their topic, mostly to `08-leading-health-issues`. The site keeps the old numbers until the SQL is run again: delete `s3://dq-cha-data-2026/curated/indicators/client=orange-county-ny/dataset=reference/`, run the file in workgroup `cha-orange-county-ny`, then run the publish workflow. Expect `06-mortality` to shrink a lot, possibly to zero rows, and `08-leading-health-issues` to grow. Run the preview query in the file first to see the new counts.
 
-`cha.indicators_public` can pass `numerator` through (see `pipeline/sql/02_create_indicators_public_view.sql`). The site uses it, with any standard error or 95% confidence interval columns on the view, to rate each county estimate. Thresholds live in `county-config.yml` under `reliability`. A row with none of those inputs is rated Not assessed.
+Those counts are the rows already loaded in Athena. `pipeline/sql/05_indicators_from_reference.sql` rebuilds from whatever is in `cha_raw.reference`, so a later CHIRS vintage can land on different counts. A chapter with no rows shows "No data loaded for this chapter yet." The site does not keep a copy of the indicator values in the repo.
+
+When the client has a chapter plan, `apply_plan.py` places every row and `data/indicator-chapter-map.csv` is not applied. A row the plan does not name goes to the "Not yet sorted" page. The lookup is used only when there is no plan: fetch then overrides the stored chapter, and the keyword rules remain the fallback for a title the lookup does not list. Rows flagged `needs_review` in that file were keyword-matched or guessed.
+
+`cha.indicators_public` can pass `numerator` through (see `pipeline/sql/02_create_indicators_public_view.sql`). Each publish tries to run that file before the fetch, because it is `CREATE OR REPLACE VIEW`. If the role cannot replace the view, the job warns and still publishes with the view already in Athena. Other files in `pipeline/sql/` are not idempotent, so the build skips them. The site uses a numerator, standard error, or 95% confidence interval on the view to rate each county estimate. Thresholds live in `county-config.yml` under `reliability`. A row with none of those inputs is rated Not assessed. Sign-in uses the `AWS_REGION` repository variable when it is set, and `us-east-1` otherwise. The SQL script then reads that exported region, then `pipeline.aws_region` in `county-config.yml`.
 
 The chat widget is not included. `includes/chat.html` stays in the repo. Uncomment `include-after-body` in `_quarto.yml` after the Bedrock chat Lambda is deployed (Phase 3).
 
@@ -112,6 +116,7 @@ python -m pipeline.loaders.run --dry-run --update-map
 - Every row carries the template's columns plus `client` (from `pipeline.client_id`) and `dataset` (template, acs, or the CSV's name).
 - A table or figure is identified by **chapter + type + number**, as in the template. If two loads have the same one, the newest wins. For example, a CSV can update Table 1 of `06-mortality` without touching the Excel file.
 - `fetch_from_athena.py` writes the same `data/json/<chapter>.json` files that `convert.py` writes, with the same checks, so chapters and `render_helpers.py` don't change.
+- If the county has a chapter plan (`chapter-gen/plans/<client_id>.plan.json`), fetch leaves the stored chapters alone and `apply_plan.py` moves each row into the plan's chapter and section. A row the plan does not name goes to "Not yet sorted". Without a plan, fetch applies `data/indicator-chapter-map.csv` and `apply_plan.py` changes nothing. See "Chapters from a plan" in Phase 2.
 
 ## Decisions still open
 
@@ -134,6 +139,10 @@ county-config.yml                 pipeline: block, the per-client settings (clie
 scripts/pipeline_config.py        reads that block
 scripts/load_to_athena.py         Excel template -> Athena
 scripts/fetch_from_athena.py      Athena -> data/json/ (replaces convert.py in the build)
+scripts/apply_plan.py             data/json/ -> the county's plan chapters (no plan: no change)
+scripts/site_plan.py              plan -> chapter pages and menus; used by chapter_gen.py and apply_plan.py
+chapter-gen/plans/                each county's approved chapter plan and the input it was made from
+chapters/assessment/              chapter pages made from the plan (by `chapter_gen.py pages`)
 scripts/convert.py                unchanged behaviour; its checks are now shared with the two above
 scripts/render_helpers.py         now shows "Suppressed" for a hidden value instead of failing
 includes/chat.html                the chat box (left in the repo; include it from _quarto.yml after Phase 3)
@@ -282,6 +291,8 @@ For this repo those variables are `AWS_ROLE_ARN` = `arn:aws:iam::013845942397:ro
 *Done looks like:* a green run and the live site showing the client's numbers. It also runs every Monday, so new CSV and Census loads reach the site within a week.
 
 If the build fails at "Get the numbers from Athena", the log says why (no rows for the client, or the same template problems `convert.py` reports). Nothing is published until it passes.
+
+**2.6 Chapters from a plan (when you're ready).** Each run saves the rows it published as a download named `athena-rows`. Make the chapter generator's input from it, have Claude plan the chapters, review the plan, and run `chapter_gen.py pages`. Steps: [`chapter-gen/README.md`, "From plan to website"](chapter-gen/README.md#from-plan-to-website). After that, the step "Sort the numbers into the chapter plan" puts each build's rows into the plan's chapters. Indicators the plan doesn't know yet are published on a "Not yet sorted" page and listed as warnings in the run.
 
 ---
 
