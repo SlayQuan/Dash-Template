@@ -97,14 +97,41 @@ def _run_query(place, sql: str) -> list[list[str]]:
     return rows
 
 
-def _statements(text: str) -> list[str]:
-    cleaned = re.sub(r"--.*?$", "", text, flags=re.MULTILINE)
-    return [part.strip() for part in cleaned.split(";") if part.strip()]
+# A keyword inside a -- comment is not a statement. The view file's header
+# mentions "CREATE OR REPLACE VIEW", and matching that sent Athena a fragment
+# that starts at the comment's closing parenthesis.
+_LINE_COMMENT = re.compile(r"--[^\n]*")
+_STATEMENT_START = re.compile(
+    r"(?im)^\s*(?:CREATE\s+OR\s+REPLACE\s+VIEW|ALTER\s+TABLE)\b"
+)
+
+
+def strip_sql_comments(text: str) -> str:
+    """Remove -- comments. These SQL files do not use -- inside string literals."""
+    return _LINE_COMMENT.sub("", text)
+
+
+def sql_statements(text: str) -> list[str]:
+    """Statements whose keyword starts a line, with -- comments removed."""
+    cleaned = strip_sql_comments(text)
+    found = []
+    for part in cleaned.split(";"):
+        match = _STATEMENT_START.search(part)
+        if not match:
+            continue
+        statement = part[match.start():].strip()
+        if statement:
+            found.append(statement)
+    return found
 
 
 def columns_in_add_sql(text: str) -> list[tuple[str, str]]:
     """Column names and types from pipeline/sql/06_add_reliability_columns.sql."""
-    match = re.search(r"ADD\s+COLUMNS\s*\((.*)\)", text, flags=re.IGNORECASE | re.DOTALL)
+    body = next(
+        (item for item in sql_statements(text) if re.search(r"(?i)\bADD\s+COLUMNS\b", item)),
+        "",
+    )
+    match = re.search(r"ADD\s+COLUMNS\s*\((.*)\)", body, flags=re.IGNORECASE | re.DOTALL)
     if not match:
         raise RuntimeError(f"{COLUMNS_SQL.name} has no ADD COLUMNS statement.")
     found = re.findall(r"([A-Za-z_][A-Za-z0-9_]*)\s+(double|string|bigint|int|timestamp)", match.group(1), re.I)
@@ -118,15 +145,24 @@ def columns_in_add_sql(text: str) -> list[tuple[str, str]]:
     return columns
 
 
-def _view_statement() -> str:
-    text = VIEW_SQL.read_text(encoding="utf-8")
-    start = text.upper().find("CREATE OR REPLACE VIEW")
-    if start < 0:
+def view_statement(text: str | None = None) -> str:
+    """The CREATE OR REPLACE VIEW statement, comments removed.
+
+    The match has to start a line. A mention of the same words inside a
+    -- comment is not the statement Athena should run.
+    """
+    raw = VIEW_SQL.read_text(encoding="utf-8") if text is None else text
+    matches = [
+        item for item in sql_statements(raw)
+        if re.match(r"(?i)^CREATE\s+OR\s+REPLACE\s+VIEW\b", item)
+    ]
+    if len(matches) != 1:
         raise RuntimeError(f"{VIEW_SQL.name} has no CREATE OR REPLACE VIEW statement.")
-    statement = text[start:].strip()
-    if statement.endswith(";"):
-        statement = statement[:-1].strip()
-    return statement
+    return matches[0]
+
+
+def _view_statement() -> str:
+    return view_statement()
 
 
 def _check_place(place) -> None:
@@ -141,7 +177,7 @@ def partition_statements(place, datasets: list[str]) -> list[str]:
     _check_place(place)
     wanted = set(datasets)
     statements = []
-    for statement in _statements(PARTITION_SQL.read_text(encoding="utf-8")):
+    for statement in sql_statements(PARTITION_SQL.read_text(encoding="utf-8")):
         if not any(f"dataset = '{name}'" in statement or f'dataset = "{name}"' in statement for name in wanted):
             continue
         filled = (

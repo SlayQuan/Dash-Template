@@ -101,15 +101,23 @@ def apply_statement(statement, cfg):
 
 
 def failure_warning(filename, cfg, exc):
-    """One-line GitHub annotation. Names the Glue actions CREATE OR REPLACE VIEW needs."""
+    """One-line GitHub annotation. Permissions are blamed only for AccessDenied."""
     detail = " ".join(f"{type(exc).__name__}: {exc}".split())
+    if "AccessDenied" in detail:
+        cause = (
+            "The build role is missing glue:CreateTable and glue:UpdateTable "
+            "on cha.indicators_public, so the view was not replaced. "
+        )
+    else:
+        cause = (
+            f"{detail} "
+            "The Load public sources workflow may need to run first. "
+        )
     return (
         f"::warning::Could not apply {filename} in workgroup {cfg['athena_workgroup']} "
         f"({cfg['aws_region']}, database {DATABASE}). "
-        "The build role is missing glue:CreateTable and glue:UpdateTable "
-        "on cha.indicators_public, so the view was not replaced. "
-        "The site will publish with the existing view. "
-        f"{detail}"
+        f"{cause}"
+        "The site will publish with the existing view."
     )
 
 

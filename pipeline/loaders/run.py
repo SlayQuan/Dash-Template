@@ -111,7 +111,13 @@ def main(argv=None):
             added = append_mappings(result["indicators"], result["source_label"], period)
             print(f"Chapter map: added {added} title(s) for {result['dataset']}.")
         if args.upload:
-            uri = upload_parquet(place, result["dataset"], path)
+            try:
+                uri = upload_parquet(place, result["dataset"], path)
+            except Exception as exc:
+                failures.append(f"upload {result['dataset']}: {exc}")
+                print(f"::error::upload failed for {result['dataset']}: {exc}", file=sys.stderr)
+                traceback.print_exc()
+                continue
             print(f"Uploaded {uri}")
         written.append(result["dataset"])
 
@@ -121,7 +127,8 @@ def main(argv=None):
                 print(f"Athena: {note}")
         except Exception as exc:
             failures.append(f"athena: {exc}")
-            print(f"Athena DDL failed: {exc}", file=sys.stderr)
+            print(f"::error::Athena DDL failed: {exc}", file=sys.stderr)
+            traceback.print_exc()
 
     if not args.upload:
         print(f"Dry run: local Parquet is in {OUT_DIR}. Nothing was sent to AWS.")
