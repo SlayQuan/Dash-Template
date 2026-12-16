@@ -3,7 +3,10 @@
 #
 # Manual only (workflow_dispatch). Dry run is the default: the job lists
 # row counts and S3 objects and deletes nothing. Uncheck dry_run to delete.
-# template, reference, and reference_sql are never deleted. cha.indicators is never dropped.
+# template, reference, and reference_sql are never deleted. A missing one is
+# logged as absent and counts as 0. The delete still runs when another of
+# those three has rows, and afterward each keep count has to match.
+# cha.indicators is never dropped.
 #
 # The region is the repository variable AWS_REGION. When that variable is
 # unset, this workflow uses us-east-1 (pipeline.aws_region for this account).

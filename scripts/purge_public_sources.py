@@ -17,7 +17,14 @@ drop warns and the run continues. After a real delete it re-applies
 pipeline/sql/02_create_indicators_public_view.sql the same way
 scripts/apply_athena_sql.py does.
 
-Exit code 1 if a kept dataset has fewer rows afterward than it did before.
+A delete is refused unless at least one of template, reference, and
+reference_sql has more than 0 rows for this client. A keep dataset the
+count query does not return is logged as absent and counts as 0. Those
+three datasets are never deleted.
+
+Exit code 1 if a keep dataset's row count changes (a missing dataset
+counts as 0 before and after), or if any other non-public dataset has
+fewer rows afterward than it did before.
 """
 
 import argparse
@@ -188,6 +195,37 @@ def print_counts(label, counts):
     print(format_counts(counts))
 
 
+def keep_names():
+    return tuple(sorted(PROTECTED_DATASETS | _NEVER))
+
+
+def keep_count(counts, name):
+    """Rows for one keep dataset. Omitted from the count query means 0."""
+    return int(counts.get((CLIENT_ID, name), 0))
+
+
+def keep_count_changes(before, after):
+    """Keep datasets whose row count changed. A missing dataset counts as 0."""
+    changes = []
+    for name in keep_names():
+        old = keep_count(before, name)
+        new = keep_count(after, name)
+        if old != new:
+            changes.append((CLIENT_ID, name, old, new))
+    return changes
+
+
+def print_keep_datasets(label, counts):
+    """Print each keep dataset's count. An omitted dataset is noted as absent."""
+    print(f"{label} keep datasets for client={CLIENT_ID}:")
+    for name in keep_names():
+        if (CLIENT_ID, name) not in counts:
+            print(f"  {name}: absent")
+            print(f"Note: {name} is absent for client={CLIENT_ID} and counts as 0.")
+        else:
+            print(f"  {name}: {keep_count(counts, name)}")
+
+
 def is_access_denied(exc):
     detail = f"{type(exc).__name__}: {exc}".lower()
     return (
@@ -304,18 +342,18 @@ def _drop_partition(dataset, cfg, apply, problems):
     print(f"Dropped partition dataset={dataset}{suffix}")
 
 
-def _require_protected_visible(before):
-    missing = [
-        name for name in sorted(PROTECTED_DATASETS | _NEVER)
-        if (CLIENT_ID, name) not in before
-    ]
-    if missing:
-        raise PurgeRefused(
-            "Refusing to delete. The count query did not return "
-            + ", ".join(missing)
-            + f" for client={CLIENT_ID}. "
-            f"{_KEPT_NAMES} have to be visible before anything is deleted."
-        )
+def _require_some_keep_rows(before):
+    """Refuse a delete when every keep dataset is missing or has 0 rows."""
+    counts = [(name, keep_count(before, name)) for name in keep_names()]
+    if any(count > 0 for _, count in counts):
+        return
+    detail = ", ".join(f"{name}={count}" for name, count in counts)
+    raise PurgeRefused(
+        "Refusing to delete. None of "
+        f"{_KEPT_NAMES} has rows greater than 0 for client={CLIENT_ID} "
+        f"({detail}). At least one keep dataset has to have rows "
+        "before anything is deleted."
+    )
 
 
 def run(execute, cfg, account_id, s3, read_counts, apply):
@@ -331,12 +369,7 @@ def run(execute, cfg, account_id, s3, read_counts, apply):
 
     before = read_counts()
     print_counts("before", before)
-    for name in sorted(PROTECTED_DATASETS):
-        if (CLIENT_ID, name) not in before:
-            print(
-                f"::warning::No rows counted for client={CLIENT_ID} dataset={name} "
-                "before this run."
-            )
+    print_keep_datasets("before", before)
 
     grouped = {}
     for dataset, prefix in allowed_prefixes().items():
@@ -353,7 +386,7 @@ def run(execute, cfg, account_id, s3, read_counts, apply):
             "and cha.indicators_public was not replaced."
         )
     else:
-        _require_protected_visible(before)
+        _require_some_keep_rows(before)
         for dataset in sorted(grouped):
             keys = grouped[dataset]
             try:
@@ -373,14 +406,26 @@ def run(execute, cfg, account_id, s3, read_counts, apply):
 
     after = read_counts()
     print_counts("after", after)
+    print_keep_datasets("after", after)
     losses = kept_count_losses(before, after)
+    changes = keep_count_changes(before, after)
+    reported = set()
     for client, dataset, old, new in losses:
+        reported.add((client, dataset, old, new))
         print(
             f"::error::Kept dataset count dropped: client={client} dataset={dataset} "
             f"{old} -> {new}",
             file=sys.stderr,
         )
-    if losses or problems:
+    for client, dataset, old, new in changes:
+        if (client, dataset, old, new) in reported:
+            continue
+        print(
+            f"::error::Keep dataset count changed: client={client} dataset={dataset} "
+            f"{old} -> {new}",
+            file=sys.stderr,
+        )
+    if losses or changes or problems:
         return 1
     return 0
 
