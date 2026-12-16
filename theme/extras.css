@@ -853,8 +853,240 @@ body:has(.cha-hero) #title-block-header { display: none !important; }
   .cha-reading,
   #cha-chat,
   .navbar,
-  .sidebar { display: none !important; }
+  .sidebar,
+  [data-cha-page="pick"],
+  [data-cha-page="loading"] { display: none !important; }
   body { background: #fff; color: #000; }
   .cha-stat, .cha-chapter, .cha-indicator, table { break-inside: avoid; }
   a { text-decoration: underline; }
+}
+
+/* Place search, loading, and dashboard. A deep link sets data-cha-boot
+   before paint so the picker does not flash. */
+html[data-cha-boot="loading"] [data-cha-page="pick"],
+html[data-cha-boot="dashboard"] [data-cha-page="pick"],
+html[data-cha-boot="dashboard"] [data-cha-page="loading"] {
+  display: none !important;
+}
+html[data-cha-boot="loading"] [data-cha-page="loading"],
+html[data-cha-boot="dashboard"] [data-cha-page="dashboard"] {
+  display: block !important;
+}
+
+.cha-pick h1,
+[data-cha-page="loading"] h1,
+.cha-dash-head h1 {
+  margin: 0.2rem 0 0.6rem;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.cha-place-form { margin-top: 1.25rem; max-width: 36rem; }
+.cha-segment {
+  border: 0;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.cha-segment legend {
+  flex: 1 0 100%;
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+.cha-segment label {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 44px;
+}
+.cha-segment input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.cha-segment span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--cha-line);
+  border-radius: 999px;
+  background: var(--cha-surface);
+  color: var(--cha-ink);
+  font-weight: 650;
+}
+.cha-segment input:checked + span {
+  background: var(--cha-nav);
+  color: var(--cha-nav-ink);
+  border-color: var(--cha-nav);
+}
+.cha-segment input:focus-visible + span {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 3px;
+}
+.cha-combo { position: relative; }
+.cha-combo label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.cha-combo input[type="text"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--cha-line);
+  border-radius: 10px;
+  background: var(--cha-surface);
+  color: var(--cha-ink);
+  font: inherit;
+}
+.cha-combo input[type="text"]:focus-visible {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 2px;
+}
+.cha-combo-list {
+  position: static;
+  z-index: 1;
+  margin: 0.35rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 12rem;
+  overflow: auto;
+  border: 1px solid var(--cha-line);
+  border-radius: 10px;
+  background: var(--cha-surface);
+}
+.cha-combo-list[hidden] { display: none !important; }
+.cha-place-option {
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cha-place-option[aria-selected="true"],
+.cha-place-option.cha-place-active,
+.cha-place-option:hover {
+  background: var(--cha-grid);
+}
+.cha-place-kind {
+  display: block;
+  color: var(--cha-muted);
+  font-size: 0.82rem;
+}
+.cha-place-next {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  min-width: 7.5rem;
+  margin-top: 0.9rem;
+  padding: 0.65rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cha-nav);
+  color: var(--cha-nav-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cha-place-next:disabled { cursor: not-allowed; }
+.cha-place-next:focus-visible {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 3px;
+}
+.ix-stack { display: grid; }
+.ix-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  opacity: 0;
+}
+.ix-face[data-face="idle"] { opacity: 1; }
+.ix-spin {
+  transform-origin: center;
+  animation: cha-spin 0.7s linear infinite;
+}
+@keyframes cha-spin { to { transform: rotate(360deg); } }
+.cha-place-error {
+  margin: 0.6rem 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: var(--cha-badge-caution-bg);
+  color: var(--cha-badge-caution-fg);
+  font-weight: 650;
+}
+.cha-flow h1 { overflow-wrap: anywhere; }
+[data-cha-page] { scroll-margin-top: 4.75rem; }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.cha-steps { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.cha-steps li {
+  min-height: 44px;
+  padding: 0.55rem 0;
+  color: var(--cha-muted);
+  border-bottom: 1px solid var(--cha-line);
+}
+.cha-steps li[aria-current="step"] { color: var(--cha-ink); font-weight: 750; }
+.cha-change button {
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cha-series-a);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 44px;
+  cursor: pointer;
+}
+.cha-change button:focus-visible {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 3px;
+}
+.cha-trend {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.4rem 0 0.8rem;
+  color: var(--cha-ink);
+}
+.cha-trend-line { fill: none; stroke: var(--cha-series-a); stroke-width: 2.5; }
+.cha-trend-dot { fill: var(--cha-series-a); }
+.cha-trend text { fill: currentColor; font-size: 12px; }
+.cha-dash-updated { color: var(--cha-muted); }
+
+@media (max-width: 720px) {
+  .cha-segment label { flex: 1 0 100%; }
+  .cha-place-next { width: 100%; }
+  .cha-flow .cha-hero h1,
+  [data-cha-page="loading"] h1 {
+    font-size: clamp(1.75rem, 8vw, 2.4rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (forced-colors: active) {
+  .cha-place-next,
+  .cha-segment span,
+  .cha-combo-list,
+  .cha-trend {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ix-spin { animation: none; }
 }

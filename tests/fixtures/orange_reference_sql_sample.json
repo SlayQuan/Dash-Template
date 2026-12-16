@@ -1,0 +1,11 @@
+[
+  {"indicator_name": "Total population", "year": "2023", "value": 401000, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "figure"},
+  {"indicator_name": "Total population", "year": "2023", "value": 401000, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "table"},
+  {"indicator_name": "Percentage of adults who smoke", "year": "2022", "value": 16.4, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "figure"},
+  {"indicator_name": "Percentage of adults who smoke", "year": "2022", "value": 16.4, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "table"},
+  {"indicator_name": "Percentage of population in poverty", "year": "2022", "value": 13.5, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "figure"},
+  {"indicator_name": "Age-adjusted total mortality rate per 100,000", "year": "2023", "value": 680.4, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "figure"},
+  {"indicator_name": "Only published rate", "year": "2022", "value": 4, "suppressed": false, "geography": "Orange County", "dataset": "reference_sql", "type": "figure"},
+  {"indicator_name": "Total population", "year": "2023", "value": 1, "suppressed": false, "geography": "Albany County", "dataset": "reference_sql", "type": "figure"},
+  {"indicator_name": "Percentage of adults who smoke", "year": "2022", "value": 1, "suppressed": false, "geography": "Orange County", "dataset": "template", "type": "figure"}
+]

@@ -12,10 +12,11 @@ datasets the view keeps is the allow-list in
 pipeline/sql/02_create_indicators_public_view.sql. If that view returns no
 rows, the same allow-list is read from the file and applied to cha.indicators.
 
-When cha.chirs_statewide can be queried, the latest year of each indicator
-in each geography is written to assets/geographies.json for the geography
-menu. That file is not committed. If the statewide view is missing, the
-published county rows are unchanged and the menu is left off. The build
+When cha.chirs_statewide can be queried, its latest year can fill this
+county's pages if cha.indicators_public is empty. Place files for every
+county and region are written by scripts/place_payloads.py, which is a
+separate publish step. If that step fails, these county pages still
+publish and the home page stays the current county report. The build
 stops only when neither source has rows, so an empty site is not published.
 
 Each row gets a reliability rating (Reportable, Caution, Suppress, or Not
@@ -392,7 +393,7 @@ def main():
             )
             statewide = None
 
-    write_geography_menu(statewide, default)
+    geographies.clear_payload()
     chosen, how = geographies.choose_published(rows, _statewide_records(statewide), default)
     if how == "empty":
         convert.fail(

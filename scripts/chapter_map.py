@@ -23,10 +23,42 @@ MAP_PATH = ROOT / "data" / "indicator-chapter-map.csv"
 _CHAPTER_SLUG = re.compile(r"^\d{2}-[a-z0-9-]+$")
 _MORTALITY = re.compile(r"mortality|death", re.IGNORECASE)
 _BEHAVIOR_TOPIC = re.compile(r"Tobacco and Alcohol|Obesity|Oral Health")
+# Population composition belongs in demographics. The lookup still wins when a
+# title is listed. Education, income, and poverty titles share some of these
+# words and stay out of this fallback.
+_DEMOGRAPHIC = re.compile(
+    r"(?i)(?:"
+    r"\btotal population\b"
+    r"|\bmedian age\b"
+    r"|\bbirth rate\b"
+    r"|\bfertility rate\b"
+    r"|\bpercentage of (?:the )?population aged\b"
+    r"|\bpercentage of (?:the )?population (?:that is|who (?:is|are))\b"
+    r"|\bforeign[- ]born\b"
+    r"|\blanguage other than english\b"
+    r"|\bdifferent residence\b"
+    r"|\bwith disability\b"
+    r"|\bdisability among\b"
+    r")"
+)
+_NOT_DEMOGRAPHIC = re.compile(
+    r"(?i)poverty|income|unemploy|school|college|degree|insurance|"
+    r"homeless|food stamp|\bsnap\b|prenatal|birthweight|speak english"
+)
 
 
 def normalize_title(value):
     return " ".join(str(value or "").replace("\u00a0", " ").split())
+
+
+def is_demographic_title(indicator_name):
+    """True for an unmapped population, age, language, or disability title."""
+    name = str(indicator_name or "")
+    if not _DEMOGRAPHIC.search(name):
+        return False
+    if _NOT_DEMOGRAPHIC.search(name):
+        return False
+    return True
 
 
 def keyword_chapter(indicator_name, topic_area="", current=""):
@@ -34,11 +66,15 @@ def keyword_chapter(indicator_name, topic_area="", current=""):
 
     Without a topic area, a title that does not mention mortality or death
     keeps `current`, which is the chapter the load already stored.
+    A demographic title is 05-demographics even when its topic area is the
+    broad social-determinants bucket. The lookup overrides this.
     """
     name = str(indicator_name or "")
     topic = str(topic_area or "").strip()
     if _MORTALITY.search(name):
         return "06-mortality"
+    if is_demographic_title(name):
+        return "05-demographics"
     if topic == "Health Status and Social Determinants of Health":
         return "07-sdoh"
     if topic and _BEHAVIOR_TOPIC.search(topic):

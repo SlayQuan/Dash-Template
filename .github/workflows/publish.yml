@@ -15,7 +15,9 @@
 # If the role cannot replace the view, that step warns and the job still
 # publishes with the view already in Athena.
 #
-# After the fetch, scripts/coverage_report.py counts the raw CHIRS file
+# After the fetch, scripts/place_payloads.py writes one JSON file per county
+# and region from cha.chirs_statewide. A failed query warns and the home page
+# stays the published county report. scripts/coverage_report.py then counts the raw CHIRS file
 # (cha_raw.chirs_curated_data_2026) with aggregate queries and writes the
 # Data coverage page. A denied query warns and the page says so. That step
 # does not fail the publish.
@@ -85,6 +87,14 @@ jobs:
 
       - name: Get the numbers from Athena
         run: python scripts/fetch_from_athena.py
+
+      # Per-place CHIRS payloads for the picker and dashboard. A failed query
+      # warns, writes nothing, and exits 0. continue-on-error keeps the
+      # Orange County pages publishing if the query hangs.
+      - name: Build place reports from CHIRS
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python scripts/place_payloads.py
 
       # Counts for the Data coverage page. If Athena denies the raw table,
       # the script warns, writes a page that says so, and exits 0.

@@ -147,62 +147,13 @@ def load(chapter):
     return select_published_geography(data)
 
 
-def _geography_payload():
-    path = geographies.PAYLOAD_PATH
-    if not path.exists():
-        return None
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not payload.get("places"):
-        return None
-    return payload
-
-
 def geography_picker():
-    """County and region menu. Absent when the statewide file was not written.
+    """Retired. The home page is the place search, then a per-place dashboard.
 
-    The selected place is county.name, so the page the server rendered is the
-    one the menu shows first. Choosing another place is handled in the browser.
+    The old dropdown swapped the latest year in place. assets/places/<slug>.json
+    is the report for a county or region now.
     """
-    payload = _geography_payload()
-    if not payload:
-        return ""
-    default = payload.get("default_geography") or default_place()
-    groups = (("county", "Counties"), ("region", "Regions"), ("other", "Other places"))
-    buckets = {key: [] for key, _label in groups}
-    for place in payload["places"]:
-        kind = place.get("kind") if place.get("kind") in buckets else "other"
-        buckets[kind].append(place)
-    options = []
-    for key, label in groups:
-        places = buckets[key]
-        if not places:
-            continue
-        items = []
-        for place in places:
-            name = str(place.get("name") or "")
-            if not name:
-                continue
-            selected = " selected" if name.casefold() == str(default).casefold() else ""
-            items.append(f'<option value="{_esc(name)}"{selected}>{_esc(name)}</option>')
-        if items:
-            options.append(f'<optgroup label="{_esc(label)}">{"".join(items)}</optgroup>')
-    if not options:
-        return ""
-    comparison = payload.get("comparison_label") or geographies.COMPARISON_LABEL
-    note = (
-        f"Showing {default}. Each figure is the latest year for the place you pick. "
-        f"Where the file has it, the striped bar is {comparison}."
-    )
-    return (
-        '<form class="cha-geo" data-cha-geo>'
-        '<label for="cha-geography">Geography</label>'
-        f'<select id="cha-geography" name="geography">{"".join(options)}</select>'
-        f'<p class="cha-geo-note" data-cha-geo-note>{_esc(note)}</p>'
-        "</form>"
-    )
+    return ""
 
 
 def _config():
@@ -996,11 +947,8 @@ def _glance_parts():
     cards = _spotlight_cards()
     if not cards:
         return _empty_note(), ""
-    prose = (
-        "<p>Each number is the latest year in the data file. The line under it "
-        "compares this county with the other geography in that row. Higher and "
-        "lower describe the size of the number, not whether the result is good or bad.</p>"
-    )
+    import place_payloads
+    prose = f"<p>{_esc(place_payloads.GLANCE_PROSE)}</p>"
     return prose, cards
 
 
