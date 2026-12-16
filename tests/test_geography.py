@@ -210,17 +210,7 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(orange["v"], 16.4)
         self.assertEqual(orange["c"], 12.1)
 
-        import tempfile
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "geographies.json"
-            geographies.write_payload(payload, path)
-            with patch.object(geographies, "PAYLOAD_PATH", path):
-                html = render_helpers.geography_picker()
-        self.assertIn('value="Orange County" selected', html)
-        self.assertIn("Albany County", html)
-        self.assertNotIn('value="Albany County" selected', html)
-        self.assertNotIn("<h2>", html)
-        self.assertIn("New York State excluding NYC", html)
+        self.assertEqual(render_helpers.geography_picker(), "")
 
     def test_page_shows_the_default_county_when_the_file_has_several(self):
         rows = [

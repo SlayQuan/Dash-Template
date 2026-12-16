@@ -35,8 +35,11 @@ pipeline/lambdas/chat/build/
 assets/js/plotly.min.js
 
 # Written by fetch_from_athena.py when cha.chirs_statewide can be read.
-# The geography menu is built at publish time. Do not commit the extract.
+# The geography menu is retired. Do not commit a leftover extract.
 assets/geographies.json
+
+# One JSON file per county and region, written by scripts/place_payloads.py.
+assets/places/
 
 # Written by coverage_report.py on each publish. Do not commit the counts.
 assets/coverage.json

@@ -6,15 +6,16 @@
 -- Do not drop, replace, or recreate that table. This file is only
 -- CREATE OR REPLACE VIEW, so scripts/apply_athena_sql.py may run it.
 --
--- The view keeps one row per source row. It does not keep only the latest
--- year: fetch_from_athena.py aggregates latest-per-indicator-per-geography
--- so the site does not download the full extract. geography_row_type and
--- dsrip_region stay on the view.
+-- The view keeps one row per source row, including every year.
+-- scripts/place_payloads.py writes one compact file per county and region.
+-- It does not ship these raw rows. geography_row_type and dsrip_region
+-- stay on the view.
 --
--- Chapter is the same keyword fallback as 05_indicators_from_reference.sql.
--- When the client has a chapter plan, apply_plan.py places the published
--- rows. With no plan, fetch applies data/indicator-chapter-map.csv. This
--- chapter column is what a direct query of the view shows.
+-- Chapter is a keyword fallback, including demographics for population,
+-- age, language, and disability titles. scripts/place_payloads.py assigns
+-- the published chapter from data/indicator-chapter-map.csv and uses this
+-- keyword only when a title is not in that file. Keep the demographic
+-- pattern aligned with chapter_map.is_demographic_title.
 --
 -- Check after the view exists (workgroup cha-orange-county-ny, database cha):
 --   SELECT count(*) AS n FROM cha.chirs_statewide
@@ -81,6 +82,15 @@ SELECT
         AND regexp_like(lower(t.indicator_name), 'premature|leading cause')
       )
       THEN '06-mortality'
+    WHEN regexp_like(
+           lower(t.indicator_name),
+           'total population|median age|birth rate|fertility rate|percentage of the population aged|percentage of population aged|percentage of the population that is|percentage of population that is|percentage of the population who is|percentage of population who is|percentage of the population who are|percentage of population who are|foreign[- ]born|language other than english|different residence|with disability|disability among'
+         )
+      AND NOT regexp_like(
+           lower(t.indicator_name),
+           'poverty|income|unemploy|school|college|degree|insurance|homeless|food stamp|snap|prenatal|birthweight|speak english'
+         )
+      THEN '05-demographics'
     WHEN t.topic_area = 'Health Status and Social Determinants of Health'
       THEN '07-sdoh'
     WHEN regexp_like(coalesce(t.topic_area, ''), 'Tobacco and Alcohol|Obesity|Oral Health')

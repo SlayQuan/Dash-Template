@@ -1,0 +1,782 @@
+/**
+ * Pick a place, show a short loading step tied to the fetch, then the
+ * precomputed dashboard. Deep links use ?place=orange-county. A place
+ * already in sessionStorage skips the loading page.
+ *
+ * The Next button's state machine is ported from
+ * https://www.interior.dev/docs/loading-button (MIT).
+ * The search box follows the ARIA combobox pattern.
+ */
+
+const CACHE_PREFIX = "cha-place-v1:";
+const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 };
+const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 };
+const INSTANT = { duration: 0 };
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const ICONS = {
+  pending: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.22"/><path d="M10.5 6A4.5 4.5 0 0 0 6 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  success: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.6 6.3 4.9 8.6 9.4 3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  error: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.9v3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6 9.05h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+};
+
+function asset(path) {
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.getAttribute("content") || "";
+  return new URL(offset + path, document.baseURI).href;
+}
+
+function slugOk(value) {
+  return SLUG.test(value || "");
+}
+
+function readCache(slug) {
+  try {
+    const text = sessionStorage.getItem(CACHE_PREFIX + slug);
+    if (!text) return null;
+    const payload = JSON.parse(text);
+    return payload && payload.slug === slug ? payload : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function writeCache(slug, payload) {
+  try {
+    sessionStorage.setItem(CACHE_PREFIX + slug, JSON.stringify(payload));
+  } catch (error) {
+    /* private mode or a full store */
+  }
+}
+
+function formatNumber(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  if (Number.isNaN(n)) return null;
+  if (Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n).toLocaleString("en-US");
+  return n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+function withUnit(shown, unit) {
+  if (!shown || shown === "Suppressed" || shown === "Not available") return shown;
+  return unit ? `${shown} ${unit}` : shown;
+}
+
+function difference(county, other) {
+  if (county === null || county === undefined || other === null || other === undefined) {
+    return "No comparison reported";
+  }
+  const delta = Number(county) - Number(other);
+  const shown = formatNumber(Math.abs(delta));
+  if (shown === null || shown === "0") return "About the same";
+  return delta > 0 ? `${shown} higher` : `${shown} lower`;
+}
+
+function sentence(diff, label) {
+  if (diff === "Not available") return "The number is suppressed and is not compared.";
+  if (diff === "About the same") return `About the same as ${label}.`;
+  if (diff === "No comparison reported") return "No comparison was reported for this indicator.";
+  return `${diff} than ${label}.`;
+}
+
+function latest(points) {
+  return points && points.length ? points[points.length - 1] : null;
+}
+
+function comparisonLabel(payload, point) {
+  if (!point || point[3] === null || point[3] === undefined) return payload.comparison;
+  return point[5] ? "New York State" : payload.comparison;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function fallbackAnimate(node, keyframes) {
+  if (keyframes.opacity != null) node.style.opacity = String(keyframes.opacity);
+  if (keyframes.filter != null) node.style.filter = keyframes.filter;
+  if (keyframes.y != null) node.style.transform = `translateY(${keyframes.y}px)`;
+  return { finished: Promise.resolve(), stop() {} };
+}
+
+async function motionAnimate() {
+  const load = import("https://cdn.jsdelivr.net/npm/motion@14/+esm")
+    .then((motion) => motion.animate)
+    .catch(() => fallbackAnimate);
+  const timed = new Promise((resolve) => {
+    setTimeout(() => resolve(fallbackAnimate), 1200);
+  });
+  return Promise.race([load, timed]);
+}
+
+function loadingButton(button, { action, animate, pendingLabel, successLabel, errorLabel, resetAfter = 1400 }) {
+  /* Ported from https://www.interior.dev/docs/loading-button (MIT) */
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const texts = {
+    idle: "Next",
+    pending: pendingLabel,
+    success: successLabel,
+    error: errorLabel,
+  };
+  button.type = "button";
+  button.textContent = "";
+  button.classList.add("ix-loading-btn");
+  const stack = el("span", "ix-stack");
+  stack.setAttribute("aria-hidden", "true");
+  const faces = {};
+  for (const key of ["idle", "pending", "success", "error"]) {
+    const face = el("span", "ix-face");
+    face.dataset.face = key;
+    if (ICONS[key]) face.insertAdjacentHTML("beforeend", ICONS[key]);
+    face.append(document.createTextNode(texts[key]));
+    stack.append(face);
+    faces[key] = face;
+  }
+  button.append(stack);
+  const live = el("span", "visually-hidden");
+  live.setAttribute("role", "status");
+  live.setAttribute("aria-live", "polite");
+  button.after(live);
+  const spinner = faces.pending.querySelector("svg");
+  let status = "idle";
+  let runId = 0;
+  let timer = null;
+
+  function show(next, transition) {
+    status = next;
+    const t = transition || (reduced.matches ? INSTANT : CROSSFADE);
+    for (const [key, face] of Object.entries(faces)) {
+      animate(
+        face,
+        key === next
+          ? { opacity: 1, y: 0, filter: "blur(0px)" }
+          : { opacity: 0, y: 3, filter: "blur(3px)" },
+        t,
+      );
+    }
+    button.setAttribute("aria-label", texts[next]);
+    if (next === "pending") button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+    if (spinner) spinner.classList.toggle("ix-spin", next === "pending" && !reduced.matches);
+    live.textContent = next === "success" ? successLabel : next === "error" ? errorLabel : "";
+  }
+
+  function run() {
+    if (button.disabled || status === "pending") return;
+    clearTimeout(timer);
+    const id = ++runId;
+    show("pending");
+    const settle = (next) => {
+      if (id !== runId) return;
+      show(next);
+      timer = setTimeout(() => { if (id === runId) show("idle"); }, resetAfter);
+    };
+    Promise.resolve()
+      .then(() => action())
+      .then(() => settle("success"), () => settle("error"));
+  }
+
+  const pressDown = () => {
+    if (button.disabled || status === "pending" || reduced.matches) return;
+    animate(button, { y: 1 }, CELL);
+  };
+  const pressUp = () => animate(button, { y: 0 }, reduced.matches ? INSTANT : CELL);
+  button.addEventListener("pointerdown", pressDown);
+  for (const type of ["pointerup", "pointerleave", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(type, pressUp);
+  }
+  window.addEventListener("blur", pressUp);
+  button.addEventListener("click", (event) => {
+    if (button.disabled || status === "pending") {
+      event.preventDefault();
+      return;
+    }
+    run();
+  });
+  show("idle", INSTANT);
+}
+
+export async function initPlaceFlow() {
+  const root = document.querySelector("[data-cha-flow]");
+  if (!root || root.dataset.chaReady === "1") return;
+  root.dataset.chaReady = "1";
+
+  const pages = {
+    pick: root.querySelector('[data-cha-page="pick"]'),
+    loading: root.querySelector('[data-cha-page="loading"]'),
+    dashboard: root.querySelector('[data-cha-page="dashboard"]'),
+  };
+  const input = root.querySelector("#cha-place-search");
+  const list = root.querySelector("#cha-place-list");
+  const next = root.querySelector("#cha-place-next");
+  const form = root.querySelector("[data-cha-place-form]");
+  const status = root.querySelector("#cha-place-status");
+  const error = root.querySelector("[data-cha-place-error]");
+  const loadingStatus = root.querySelector("#cha-loading-status");
+  const loadingTitle = root.querySelector("#cha-loading-title");
+  const baseTitle = document.title;
+  let places = [];
+  let shown = [];
+  let active = -1;
+  let selected = null;
+  let open = false;
+
+  function show(name) {
+    document.documentElement.removeAttribute("data-cha-boot");
+    for (const [key, node] of Object.entries(pages)) {
+      const on = key === name;
+      node.hidden = !on;
+      if (on) node.removeAttribute("inert");
+      else node.setAttribute("inert", "");
+    }
+  }
+
+  function setStep(id) {
+    const order = ["pull", "charts", "glance"];
+    const labels = {
+      pull: "Pulling indicators…",
+      charts: "Building charts…",
+      glance: "Writing at-a-glance…",
+    };
+    const index = order.indexOf(id);
+    order.forEach((step, stepIndex) => {
+      const item = root.querySelector(`[data-step="${step}"]`);
+      const mark = item.querySelector("[data-mark]");
+      if (stepIndex < index) {
+        item.removeAttribute("aria-current");
+        mark.textContent = "Done. ";
+      } else if (stepIndex === index) {
+        item.setAttribute("aria-current", "step");
+        mark.textContent = "Current. ";
+      } else {
+        item.removeAttribute("aria-current");
+        mark.textContent = "";
+      }
+    });
+    loadingStatus.textContent = labels[id];
+  }
+
+  function focusHeading(node) {
+    if (!node) return;
+    node.tabIndex = -1;
+    node.focus({ preventScroll: true });
+    const page = node.closest("[data-cha-page]") || node;
+    page.scrollIntoView({ block: "start" });
+  }
+
+  function setError(message) {
+    if (!message) {
+      error.hidden = true;
+      error.textContent = "";
+      return;
+    }
+    error.hidden = false;
+    error.textContent = message;
+  }
+
+  function kindFilter() {
+    return root.querySelector('input[name="cha-place-kind"]:checked')?.value || "all";
+  }
+
+  function filtered() {
+    const kind = kindFilter();
+    const query = input.value.trim().toLowerCase();
+    return places.filter((place) => {
+      if (kind !== "all" && place.kind !== kind) return false;
+      if (!query) return true;
+      return place.name.toLowerCase().includes(query) || place.slug.includes(query);
+    });
+  }
+
+  function closeList() {
+    open = false;
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-activedescendant", "");
+    active = -1;
+  }
+
+  function paintActive() {
+    [...list.children].forEach((option, index) => {
+      option.classList.toggle("cha-place-active", index === active);
+    });
+    const option = list.children[active];
+    input.setAttribute("aria-activedescendant", option ? option.id : "");
+    if (option) option.scrollIntoView({ block: "nearest" });
+  }
+
+  function openList() {
+    open = true;
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    if (active < 0 && shown.length) active = 0;
+    paintActive();
+  }
+
+  function renderList() {
+    const previous = status.textContent;
+    shown = filtered();
+    list.replaceChildren();
+    shown.forEach((place, index) => {
+      const option = el("li", "cha-place-option");
+      option.id = `cha-place-opt-${index}`;
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", selected && selected.slug === place.slug ? "true" : "false");
+      option.append(el("span", "", place.name));
+      option.append(el("span", "cha-place-kind", place.kind === "region" ? "Region" : "County"));
+      option.addEventListener("mousedown", (event) => event.preventDefault());
+      option.addEventListener("click", () => choose(place));
+      list.append(option);
+    });
+    if (active >= shown.length) active = shown.length - 1;
+    if (open) paintActive();
+    const nextStatus = shown.length === 0 ? "No matching places." : "";
+    if (nextStatus !== previous) status.textContent = nextStatus;
+  }
+
+  function choose(place) {
+    selected = place;
+    input.value = place.name;
+    next.disabled = false;
+    setError("");
+    renderList();
+    closeList();
+  }
+
+  function syncTyped() {
+    const query = input.value.trim().toLowerCase();
+    const exact = places.filter((place) => {
+      if (kindFilter() !== "all" && place.kind !== kindFilter()) return false;
+      return place.name.toLowerCase() === query;
+    });
+    if (exact.length === 1) {
+      selected = exact[0];
+      next.disabled = false;
+    } else if (!selected || selected.name !== input.value) {
+      selected = null;
+      next.disabled = true;
+    }
+  }
+
+  function move(delta) {
+    if (!shown.length) return;
+    if (!open) openList();
+    if (active < 0) active = 0;
+    else active = (active + delta + shown.length) % shown.length;
+    paintActive();
+  }
+
+  input.addEventListener("input", () => {
+    syncTyped();
+    renderList();
+    openList();
+  });
+  input.addEventListener("focus", () => {
+    if (!input.value.trim()) return;
+    renderList();
+    openList();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      move(1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      move(-1);
+    } else if (event.key === "Home" && open) {
+      event.preventDefault();
+      active = 0;
+      paintActive();
+    } else if (event.key === "End" && open) {
+      event.preventDefault();
+      active = shown.length - 1;
+      paintActive();
+    } else if (event.key === "Escape") {
+      closeList();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (open && active >= 0 && shown[active]) choose(shown[active]);
+      else if (selected) next.click();
+    }
+  });
+  root.querySelectorAll('input[name="cha-place-kind"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      syncTyped();
+      renderList();
+    });
+  });
+  document.addEventListener("click", (event) => {
+    if (!root.querySelector(".cha-combo").contains(event.target)) closeList();
+  });
+  form.addEventListener("submit", (event) => event.preventDefault());
+
+  function bars(place, label, point, unit) {
+    const wrap = el("div", "cha-bars");
+    if (!point || point[4]) {
+      const note = el("div", "cha-suppressed");
+      note.setAttribute("role", "note");
+      note.append(el("p", "", "Suppressed. The number is withheld. It is not zero."));
+      return note;
+    }
+    if (point[2] === null) {
+      const note = el("div", "cha-suppressed");
+      note.setAttribute("role", "note");
+      note.append(el("p", "", "Not available. This estimate was not published."));
+      return note;
+    }
+    const rows = [{ name: place, value: point[2], pattern: "solid" }];
+    if (point[3] !== null && point[3] !== undefined) {
+      rows.push({ name: label, value: point[3], pattern: "stripe" });
+    }
+    const peak = Math.max(...rows.map((row) => Math.max(0, Number(row.value))), 1);
+    rows.forEach((row) => {
+      const line = el("div", "cha-bar-row");
+      line.append(el("span", "cha-bar-name", row.name));
+      const track = el("span", "cha-bar-track");
+      track.setAttribute("aria-hidden", "true");
+      const fill = el("span", `cha-bar-fill ${row.pattern === "stripe" ? "cha-fill-stripe" : "cha-fill-solid"}`);
+      fill.style.width = `${(Math.max(0, Number(row.value)) / peak) * 100}%`;
+      track.append(fill);
+      line.append(track);
+      line.append(el("span", "cha-bar-value", formatNumber(row.value)));
+      wrap.append(line);
+    });
+    if (unit) wrap.append(el("p", "cha-axis", unit));
+    return wrap;
+  }
+
+  function legend(place, label, point) {
+    const items = [place];
+    if (point && point[3] !== null && point[3] !== undefined && !point[4]) items.push(label);
+    const listNode = el("ul", "cha-legend");
+    items.forEach((name, index) => {
+      const item = el("li");
+      const swatch = el("span", `cha-swatch ${index === 0 ? "cha-swatch-solid" : "cha-swatch-stripe"}`);
+      swatch.setAttribute("aria-hidden", "true");
+      item.append(swatch, document.createTextNode(`${name} (${index === 0 ? "solid bar" : "striped bar"})`));
+      listNode.append(item);
+    });
+    return listNode;
+  }
+
+  function yearsTable(place, label, indicator) {
+    const wrap = el("div", "cha-table-wrap");
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", `${indicator.name} all years`);
+    const table = el("table", "cha-table");
+    const caption = el("caption", "", `All years. ${indicator.name}`);
+    const head = el("thead");
+    const headRow = el("tr");
+    ["Year", place, label].forEach((text) => headRow.append(el("th", "", text)));
+    headRow.querySelectorAll("th").forEach((cell) => cell.scope = "col");
+    head.append(headRow);
+    const body = el("tbody");
+    indicator.points.forEach((point) => {
+      const row = el("tr");
+      const year = el("th", "", point[1] || "Not reported");
+      year.scope = "row";
+      row.append(year);
+      const placeCell = point[4] ? "Suppressed" : (formatNumber(point[2]) || "Not available");
+      const compCell = point[3] === null || point[3] === undefined ? "Not reported" : formatNumber(point[3]);
+      row.append(el("td", "", withUnit(placeCell, indicator.unit)));
+      row.append(el("td", "", point[3] === null || point[3] === undefined ? compCell : withUnit(compCell, indicator.unit)));
+      body.append(row);
+    });
+    table.append(caption, head, body);
+    wrap.append(table);
+    return wrap;
+  }
+
+  function trend(place, indicator) {
+    const numeric = indicator.points.filter((point) => !point[4] && point[2] !== null);
+    if (numeric.length < 2) return null;
+    const width = 640;
+    const height = 160;
+    const pad = 16;
+    const values = numeric.map((point) => Number(point[2]));
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min || 1;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("role", "img");
+    const first = numeric[0];
+    const last = numeric[numeric.length - 1];
+    svg.setAttribute(
+      "aria-label",
+      `Trend of ${indicator.name} in ${place}. ${first[1]}: ${formatNumber(first[2])}. ${last[1]}: ${formatNumber(last[2])}.`,
+    );
+    const coords = numeric.map((point, index) => {
+      const x = pad + (index * (width - pad * 2)) / (numeric.length - 1);
+      const y = height - pad - ((Number(point[2]) - min) / span) * (height - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    poly.setAttribute("points", coords.join(" "));
+    poly.setAttribute("fill", "none");
+    poly.setAttribute("stroke", "var(--cha-series-a)");
+    poly.setAttribute("stroke-width", "3");
+    svg.append(poly);
+    const figure = el("figure", "cha-trend");
+    figure.append(svg);
+    figure.append(el("figcaption", "", "Trend across the years in the file. The table lists every year."));
+    return figure;
+  }
+
+  function altText(place, indicator, point, label) {
+    const year = point && point[1] ? ` in ${point[1]}` : "";
+    if (!point || point[4]) {
+      return `${indicator.name}${year} is suppressed for ${place}. A suppressed value is not zero. Reliability: Suppress.`;
+    }
+    const shown = withUnit(formatNumber(point[2]) || "Not available", indicator.unit);
+    let text = `${indicator.name}${year}. ${place}: ${shown}.`;
+    if (point[3] === null || point[3] === undefined) text += " No comparison was reported.";
+    else {
+      text += ` ${label}: ${withUnit(formatNumber(point[3]), indicator.unit)}. `;
+      text += sentence(difference(point[2], point[3]), label);
+    }
+    text += " Reliability: Not assessed.";
+    return text;
+  }
+
+  function renderIndicator(place, payload, indicator) {
+    const point = latest(indicator.points);
+    const label = comparisonLabel(payload, point);
+    const section = el("section", "cha-indicator");
+    section.append(el("h3", "", indicator.name));
+    const diff = !point || point[4]
+      ? "Not available"
+      : difference(point ? point[2] : null, point ? point[3] : null);
+    section.append(el("p", "cha-readout", sentence(diff, label)));
+    const chart = el("div", "cha-plot");
+    chart.tabIndex = 0;
+    chart.setAttribute("role", "group");
+    chart.setAttribute("aria-label", altText(place, indicator, point, label));
+    chart.append(bars(place, label, point, indicator.unit || ""));
+    const viz = el("div", "cha-viz");
+    viz.append(chart);
+    if (point && !point[4] && point[2] !== null) viz.append(legend(place, label, point));
+    const line = trend(place, indicator);
+    if (line) viz.append(line);
+    viz.append(yearsTable(place, label, indicator));
+    section.append(viz);
+    const bits = [];
+    if (indicator.source) bits.push(`Source ${indicator.source}`);
+    if (point && point[1]) bits.push(`Year ${point[1]}`);
+    bits.push(`Place ${place}`);
+    section.append(el("p", "cha-meta", bits.join(" · ")));
+    return section;
+  }
+
+  function renderGlance(payload) {
+    const section = root.querySelector("[data-cha-dash-glance]");
+    section.replaceChildren();
+    section.append(el("h2", "", "At a glance"));
+    section.querySelector("h2").id = "cha-glance";
+    section.append(el("p", "", payload.glance_note || ""));
+    const row = el("div", "cha-stats");
+    (payload.glance || []).forEach((card) => {
+      const link = el("a", "cha-stat");
+      link.href = `#cha-ch-${card.chapter}`;
+      const year = card.year ? ` · ${card.year}` : "";
+      link.append(el("p", "cha-stat-kicker", `${card.kicker}${year}`));
+      const value = el("p", "cha-stat-value");
+      const shown = card.suppressed ? "Suppressed" : (formatNumber(card.value) || "Not available");
+      value.append(el("span", "cha-stat-num", shown));
+      if (card.unit && !card.suppressed) value.append(el("span", "cha-stat-unit", ` ${card.unit}`));
+      link.append(value);
+      link.append(el("p", "cha-stat-name", card.name));
+      const diff = card.suppressed ? "Not available" : difference(card.value, card.comparison);
+      link.append(el("p", "cha-stat-delta", sentence(diff, card.comparison_label || payload.comparison)));
+      link.append(el("p", "cha-stat-place", payload.place));
+      row.append(link);
+    });
+    if (row.childElementCount) section.append(row);
+    else section.append(el("p", "cha-empty", "No data loaded for this chapter yet."));
+  }
+
+  function renderChapters(payload) {
+    const host = root.querySelector("[data-cha-dash-chapters]");
+    host.replaceChildren();
+    (payload.chapters || []).forEach((chapter) => {
+      const section = el("section", "cha-section cha-chapter-block");
+      section.id = `cha-ch-${chapter.id}`;
+      section.append(el("h2", "", chapter.title));
+      if (chapter.intro) section.append(el("p", "", chapter.intro));
+      if (!chapter.indicators || !chapter.indicators.length) {
+        section.append(el("p", "cha-empty", "No data loaded for this chapter yet."));
+        host.append(section);
+        return;
+      }
+      let subsection = "";
+      chapter.indicators.forEach((indicator) => {
+        if (indicator.subsection && indicator.subsection !== subsection) {
+          subsection = indicator.subsection;
+          section.append(el("h2", "cha-subsection", subsection));
+        }
+        section.append(renderIndicator(payload.place, payload, indicator));
+      });
+      host.append(section);
+    });
+  }
+
+  function renderHero(payload) {
+    const hero = root.querySelector("[data-cha-dash-hero]");
+    hero.replaceChildren();
+    const cycle = root.dataset.cycle || "";
+    hero.append(el("p", "cha-eyebrow", cycle ? `Community Health Assessment · ${cycle}` : "Community Health Assessment"));
+    const title = el("h1", "", payload.place);
+    title.id = "cha-dash-title";
+    title.tabIndex = -1;
+    hero.append(title);
+    if (root.dataset.description) hero.append(el("p", "cha-lede", root.dataset.description));
+    const meta = el("dl", "cha-hero-meta");
+    const homeCounty = (root.dataset.county || "").trim().toLowerCase();
+    const fields = [
+      ["Place", payload.place],
+      ["Updated", root.dataset.updated || ""],
+    ];
+    if (homeCounty && payload.place.trim().toLowerCase() === homeCounty && root.dataset.department) {
+      fields.unshift(["Prepared by", root.dataset.department]);
+    }
+    if (payload.region && payload.kind === "county") {
+      const at = fields.findIndex((field) => field[0] === "Updated");
+      fields.splice(at < 0 ? fields.length : at, 0, ["Region", payload.region]);
+    }
+    fields.forEach(([label, value]) => {
+      if (!value) return;
+      const group = el("div");
+      group.append(el("dt", "", label));
+      const dd = el("dd");
+      if (label === "Prepared by" && root.dataset.website) {
+        const link = el("a", "", value);
+        link.href = root.dataset.website;
+        dd.append(link);
+      } else dd.textContent = value;
+      group.append(dd);
+      meta.append(group);
+    });
+    hero.append(meta);
+  }
+
+  function render(payload, steps) {
+    if (steps) setStep("charts");
+    renderHero(payload);
+    renderChapters(payload);
+    if (steps) setStep("glance");
+    renderGlance(payload);
+    document.title = `${payload.place} · Community Health Assessment`;
+  }
+
+  async function openPlace(slug) {
+    if (!slugOk(slug)) throw new Error("That place is not in the list.");
+    const cached = readCache(slug);
+    if (cached) {
+      render(cached, false);
+      show("dashboard");
+      focusHeading(root.querySelector("#cha-dash-title"));
+      return;
+    }
+    show("loading");
+    focusHeading(loadingTitle);
+    setStep("pull");
+    const response = await fetch(asset(`assets/places/${slug}.json`));
+    if (!response.ok) throw new Error("That report could not be loaded.");
+    const text = await response.text();
+    const payload = JSON.parse(text);
+    if (!payload || payload.slug !== slug) throw new Error("That report could not be read.");
+    writeCache(slug, payload);
+    render(payload, true);
+    show("dashboard");
+    focusHeading(root.querySelector("#cha-dash-title"));
+  }
+
+  function placeUrl(slug) {
+    const url = new URL(location.href);
+    if (slug) url.searchParams.set("place", slug);
+    else url.searchParams.delete("place");
+    url.hash = "";
+    return url;
+  }
+
+  async function go(slug, { historyMode } = { historyMode: "push" }) {
+    setError("");
+    const url = placeUrl(slug);
+    if (historyMode === "push") history.pushState({ place: slug || "" }, "", url);
+    else if (historyMode === "replace") history.replaceState({ place: slug || "" }, "", url);
+    if (!slug) {
+      show("pick");
+      document.title = baseTitle;
+      input.focus();
+      return;
+    }
+    try {
+      await openPlace(slug);
+    } catch (failure) {
+      show("pick");
+      document.title = baseTitle;
+      setError(failure.message || "The report did not load. Try again.");
+      input.focus();
+      throw failure;
+    }
+  }
+
+  root.querySelector("[data-cha-change]").addEventListener("click", () => {
+    go("", { historyMode: "push" }).catch(() => {});
+  });
+  window.addEventListener("popstate", () => {
+    const slug = new URLSearchParams(location.search).get("place") || "";
+    go(slugOk(slug) ? slug : "", { historyMode: "none" }).catch(() => {});
+  });
+
+  const indexPromise = fetch(asset("assets/places/index.json"));
+  const animate = await motionAnimate();
+  loadingButton(next, {
+    animate,
+    pendingLabel: "Loading…",
+    successLabel: "Open",
+    errorLabel: "Try again",
+    action: () => {
+      if (!selected) throw new Error("Choose a place first.");
+      return go(selected.slug, { historyMode: "push" });
+    },
+  });
+
+  try {
+    input.setAttribute("aria-busy", "true");
+    const response = await indexPromise;
+    if (!response.ok) throw new Error("index");
+    const index = await response.json();
+    places = Array.isArray(index.places) ? index.places : [];
+    input.removeAttribute("aria-busy");
+  } catch (failure) {
+    input.removeAttribute("aria-busy");
+    setError("The place list did not load. The published Orange County chapters are in the menu.");
+  }
+
+  const initial = new URLSearchParams(location.search).get("place") || "";
+  if (slugOk(initial)) {
+    const known = places.some((place) => place.slug === initial);
+    if (!known && places.length) {
+      show("pick");
+      setError("That place is not in the list.");
+      history.replaceState({ place: "" }, "", placeUrl(""));
+      input.focus();
+      return;
+    }
+    try {
+      await openPlace(initial);
+      history.replaceState({ place: initial }, "", placeUrl(initial));
+    } catch (failure) {
+      show("pick");
+      setError(failure.message || "The report did not load. Try again.");
+      input.focus();
+    }
+    return;
+  }
+  show("pick");
+  input.focus();
+}

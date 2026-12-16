@@ -1,6 +1,7 @@
 ---
 number-sections: false
 title-block-style: none
+toc: false
 ---
 
 ```{python}
@@ -8,6 +9,7 @@ title-block-style: none
 #| output: asis
 import sys
 sys.path.append("scripts")
+from place_flow import markup
 from render_helpers import render_home
-print(render_home())
+print(markup() or render_home())
 ```

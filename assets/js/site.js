@@ -35,6 +35,11 @@ style.textContent = `
 `;
 document.body.appendChild(style);
 
+if (document.querySelector("[data-cha-flow]")) {
+  const flow = await import("./place-flow.js");
+  await flow.initPlaceFlow();
+}
+
 if (document.querySelector("[data-cha-geo]")) {
   const geography = await import("./geography.js");
   await geography.initGeography();
