@@ -290,6 +290,59 @@ class MapAndSqlTests(unittest.TestCase):
                 self.assertFalse(any(item.endswith("table/cha/indicators") for item in resources))
 
 
+class PlanPlacementTests(unittest.TestCase):
+    def test_public_source_names_use_indicator_id_and_the_plan_wins(self):
+        import site_plan
+
+        known = "Current cigarette smoking among adults"
+        unknown = "Feelings of loneliness among adults"
+        known_id = site_plan.indicator_id(known)
+        self.assertEqual(known_id, site_plan.indicator_id(known))
+        self.assertNotEqual(known_id, site_plan.indicator_id(unknown))
+        plan = {
+            "chapters": [{
+                "chapter_id": "health-behaviors",
+                "title": "Health behaviors",
+                "order": 1,
+                "categories": [{"category_id": "tobacco", "title": "Tobacco"}],
+            }],
+            "assignments": [{
+                "indicator_id": known_id,
+                "chapter_id": "health-behaviors",
+                "category_id": "tobacco",
+            }],
+            "unassigned": [],
+        }
+        rows = [
+            {
+                "indicator_name": known,
+                "chapter": "09-health-behaviors",
+                "type": "table",
+                "number": 11001,
+                "source": "CDC PLACES",
+                "source_url": "https://data.cdc.gov/d/swc5-untb",
+            },
+            {
+                "indicator_name": unknown,
+                "chapter": "07-sdoh",
+                "type": "figure",
+                "number": 11002,
+                "source": "CDC PLACES",
+                "source_url": "https://data.cdc.gov/d/swc5-untb",
+            },
+        ]
+        placed, report = site_plan.apply_plan(rows, plan)
+        by_name = {row["indicator_name"]: row for row in placed}
+        self.assertEqual(by_name[known]["chapter"], "health-behaviors")
+        self.assertEqual(by_name[known]["section"], "Tobacco")
+        self.assertEqual(by_name[known]["source_url"], "https://data.cdc.gov/d/swc5-untb")
+        self.assertEqual(by_name[unknown]["chapter"], "not-yet-sorted")
+        self.assertEqual(report["not_in_plan"], [unknown])
+        self.assertEqual(report["left_out"], [])
+        text = (ROOT / "scripts" / "apply_plan.py").read_text(encoding="utf-8")
+        self.assertIn('"source_url"', text)
+
+
 class SourceLinkTests(unittest.TestCase):
     def test_source_name_is_the_link_text(self):
         html = render_helpers._meta_html({
