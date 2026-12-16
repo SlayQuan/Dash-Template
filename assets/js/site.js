@@ -35,6 +35,11 @@ style.textContent = `
 `;
 document.body.appendChild(style);
 
+if (document.querySelector("[data-cha-geo]")) {
+  const geography = await import("./geography.js");
+  await geography.initGeography();
+}
+
 if (document.querySelector("[data-cha-plotly]")) {
   await import("./cha-charts.js");
 }

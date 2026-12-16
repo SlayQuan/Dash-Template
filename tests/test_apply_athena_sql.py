@@ -15,7 +15,13 @@ class ApplySqlTests(unittest.TestCase):
         planned = apply_athena_sql.plan(ROOT / "pipeline" / "sql")
         applied = [path.name for path, run, _parsed in planned if run]
         skipped = [path.name for path, run, _parsed in planned if not run]
-        self.assertEqual(applied, ["02_create_indicators_public_view.sql"])
+        self.assertEqual(
+            applied,
+            [
+                "02_create_indicators_public_view.sql",
+                "08_create_chirs_statewide_view.sql",
+            ],
+        )
         self.assertEqual(
             skipped,
             [

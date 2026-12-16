@@ -95,6 +95,11 @@ function paintAll() {
   document.querySelectorAll("[data-cha-plotly]").forEach(paint);
 }
 
+export function repaint(host) {
+  if (host) paint(host);
+  else paintAll();
+}
+
 function loadPlotly() {
   if (window.Plotly) return Promise.resolve();
   return new Promise((resolve, reject) => {

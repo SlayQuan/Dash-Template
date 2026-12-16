@@ -1,0 +1,57 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadTheChirsCuratedTable",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetTables",
+        "glue:GetPartition",
+        "glue:GetPartitions"
+      ],
+      "Resource": [
+        "arn:aws:glue:us-east-1:013845942397:catalog",
+        "arn:aws:glue:us-east-1:013845942397:database/cha",
+        "arn:aws:glue:us-east-1:013845942397:database/cha_raw",
+        "arn:aws:glue:us-east-1:013845942397:table/cha/chirs_statewide",
+        "arn:aws:glue:us-east-1:013845942397:table/cha_raw/chirs_curated_data_2026"
+      ]
+    },
+    {
+      "Sid": "ReplaceTheChirsStatewideView",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetTable",
+        "glue:CreateTable",
+        "glue:UpdateTable"
+      ],
+      "Resource": [
+        "arn:aws:glue:us-east-1:013845942397:catalog",
+        "arn:aws:glue:us-east-1:013845942397:database/cha",
+        "arn:aws:glue:us-east-1:013845942397:table/cha/chirs_statewide"
+      ]
+    },
+    {
+      "Sid": "ReadChirsCuratedObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": "arn:aws:s3:::dq-cha-data-2026/tables/chirs_curated_data_2026/*"
+    },
+    {
+      "Sid": "ListTheChirsCuratedPrefix",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::dq-cha-data-2026",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "tables/chirs_curated_data_2026",
+            "tables/chirs_curated_data_2026/*"
+          ]
+        }
+      }
+    }
+  ]
+}

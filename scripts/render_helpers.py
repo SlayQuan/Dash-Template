@@ -28,6 +28,7 @@ from pathlib import Path
 
 import yaml
 
+import geographies
 import reliability
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,12 +100,109 @@ def _empty_note():
     return f'<p class="cha-empty" role="note">{EMPTY_NOTE}</p>'
 
 
+def default_place():
+    """county.name from county-config.yml. This site starts on Orange County."""
+    county = _config().get("county") or {}
+    name = " ".join(str(county.get("name") or "").split())
+    return name or "Orange County"
+
+
+def select_published_geography(data, default=None):
+    """Keep one geography for the static page.
+
+    A chapter file with several counties would otherwise print every county
+    in a stack. The default county is shown. If it is missing, the first
+    geography in the file is shown so the chapter is not blank. The geography
+    menu, when assets/geographies.json exists, swaps the numbers in the browser.
+    """
+    if not data:
+        return data
+    seen = []
+    for item in data:
+        geo = " ".join(str(item.get("geography") or "").split())
+        if geo and geo.casefold() not in {name.casefold() for name in seen}:
+            seen.append(geo)
+    if len(seen) <= 1:
+        return data
+    wanted = (default if default is not None else default_place()).casefold()
+    chosen = [
+        item for item in data
+        if " ".join(str(item.get("geography") or "").split()).casefold() == wanted
+    ]
+    if chosen:
+        return chosen
+    first = seen[0].casefold()
+    return [
+        item for item in data
+        if " ".join(str(item.get("geography") or "").split()).casefold() == first
+    ]
+
+
 def load(chapter):
     """Load a chapter's indicator list from JSON written by fetch_from_athena.py."""
     path = JSON_DIR / f"{chapter}.json"
     if not path.exists():
         return []
-    return json.loads(path.read_text(encoding="utf-8")) or []
+    data = json.loads(path.read_text(encoding="utf-8")) or []
+    return select_published_geography(data)
+
+
+def _geography_payload():
+    path = geographies.PAYLOAD_PATH
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not payload.get("places"):
+        return None
+    return payload
+
+
+def geography_picker():
+    """County and region menu. Absent when the statewide file was not written.
+
+    The selected place is county.name, so the page the server rendered is the
+    one the menu shows first. Choosing another place is handled in the browser.
+    """
+    payload = _geography_payload()
+    if not payload:
+        return ""
+    default = payload.get("default_geography") or default_place()
+    groups = (("county", "Counties"), ("region", "Regions"), ("other", "Other places"))
+    buckets = {key: [] for key, _label in groups}
+    for place in payload["places"]:
+        kind = place.get("kind") if place.get("kind") in buckets else "other"
+        buckets[kind].append(place)
+    options = []
+    for key, label in groups:
+        places = buckets[key]
+        if not places:
+            continue
+        items = []
+        for place in places:
+            name = str(place.get("name") or "")
+            if not name:
+                continue
+            selected = " selected" if name.casefold() == str(default).casefold() else ""
+            items.append(f'<option value="{_esc(name)}"{selected}>{_esc(name)}</option>')
+        if items:
+            options.append(f'<optgroup label="{_esc(label)}">{"".join(items)}</optgroup>')
+    if not options:
+        return ""
+    comparison = payload.get("comparison_label") or geographies.COMPARISON_LABEL
+    note = (
+        f"Showing {default}. Each figure is the latest year for the place you pick. "
+        f"Where the file has it, the striped bar is {comparison}."
+    )
+    return (
+        '<form class="cha-geo" data-cha-geo>'
+        '<label for="cha-geography">Geography</label>'
+        f'<select id="cha-geography" name="geography">{"".join(options)}</select>'
+        f'<p class="cha-geo-note" data-cha-geo-note>{_esc(note)}</p>'
+        "</form>"
+    )
 
 
 def _config():
@@ -316,10 +414,10 @@ def _meta_html(item):
         bits.append(f'<span class="cha-meta-label">Source</span> {source_html}')
     year = item.get("year")
     if year not in (None, ""):
-        bits.append(f'<span class="cha-meta-label">Year</span> {_esc(year)}')
+        bits.append(f'<span class="cha-meta-label">Year</span> <span data-cha-role="year">{_esc(year)}</span>')
     place = item.get("geography")
     if place:
-        bits.append(f'<span class="cha-meta-label">Place</span> {_esc(place)}')
+        bits.append(f'<span class="cha-meta-label">Place</span> <span data-cha-role="place">{_esc(place)}</span>')
     sep = ' <span class="cha-meta-dot" aria-hidden="true">·</span> '
     html_bits = f'<p class="cha-meta">{sep.join(bits)}</p>' if bits else ""
     notes = item.get("notes")
@@ -390,33 +488,34 @@ def _table_html(item, standalone, charted=False, region_id="", caption_text=None
     head = [
         "<thead><tr>",
         '<th scope="col">Measure</th>',
-        f'<th scope="col">{_esc(place)}{place_note}</th>',
+        f'<th scope="col" data-cha-role="place-label">{_esc(place)}{place_note}</th>',
     ]
     if has_comparison:
         comp = rows[1]["label"]
-        head.append(f'<th scope="col">{_esc(comp)}{comp_note}</th>')
+        head.append(f'<th scope="col" data-cha-role="comparison-label">{_esc(comp)}{comp_note}</th>')
         unit = _unit(item)
         unit_sr = f' <span class="visually-hidden">in {_esc(unit)}</span>' if unit else ""
         head.append(f"<th scope=\"col\">Difference{unit_sr}</th>")
     head.append('<th scope="col">Reliability</th>')
     head.append("</tr></thead>")
 
-    def cell(label, text, markup=False):
+    def cell(label, text, markup=False, role=""):
         content = text if markup else _esc(text)
+        role_attr = f' data-cha-role="{role}"' if role else ""
         return (
             f'<td><span class="cha-cell-label" aria-hidden="true">{_esc(label)}</span>'
-            f'<span class="cha-cell-value">{content}</span></td>'
+            f'<span class="cha-cell-value"{role_attr}>{content}</span></td>'
         )
 
     place_cell = _esc(_with_unit(rows[0]["text"], item))
     body = [
         "<tbody><tr>",
         f'<th scope="row">{_esc(name)}</th>',
-        cell(place, place_cell),
+        cell(place, place_cell, role="place-value"),
     ]
     if has_comparison:
-        body.append(cell(rows[1]["label"], _esc(_with_unit(rows[1]["text"], item))))
-        body.append(cell("Difference", _esc(_difference(item))))
+        body.append(cell(rows[1]["label"], _esc(_with_unit(rows[1]["text"], item)), role="comparison-value"))
+        body.append(cell("Difference", _esc(_difference(item)), role="difference"))
     elif not _is_suppressed(item):
         # Keep a single explicit statement so a missing comparison is not a blank cell.
         pass
@@ -489,13 +588,14 @@ def _bars_html(item, rows):
         if year:
             tip += f", {year}"
         tip += f". {kind.capitalize()}."
+        role = "bar-place" if row["key"] == "place" else "bar-comparison"
         bars.append(
             '<div class="cha-bar-row">'
-            f'<span class="cha-bar-name">{_esc(row["label"])}</span>'
+            f'<span class="cha-bar-name" data-cha-role="{role}">{_esc(row["label"])}</span>'
             '<span class="cha-bar-track" aria-hidden="true">'
             f'<span class="cha-bar-fill {fill}" style="width:{width:.4f}%"></span>'
             "</span>"
-            f'<span class="cha-bar-value">{_esc(row["text"])}</span>'
+            f'<span class="cha-bar-value" data-cha-role="{role}-value">{_esc(row["text"])}</span>'
             f'<span class="cha-tip" role="tooltip">{_esc(tip)}</span>'
             "</div>"
         )
@@ -717,20 +817,24 @@ def _stat_card(item, kicker, href):
     unit = _unit(item)
     sentence = _difference_sentence(item)
     year = item.get("year")
-    year_html = f" · {_esc(year)}" if year not in (None, "") else ""
+    year_html = (
+        f' · <span data-cha-role="year">{_esc(year)}</span>' if year not in (None, "") else ""
+    )
     value_html = _esc(shown)
     unit_html = f' <span class="cha-stat-unit">{_esc(unit)}</span>' if unit and shown != SUPPRESSED_LABEL else ""
+    key = geographies.indicator_key(item.get("indicator_name"))
+    attrs = f' data-cha-indicator="{_esc(key)}" data-cha-unit="{_esc(unit)}"'
     inner = (
         f'<p class="cha-stat-kicker">{_esc(kicker)}{year_html}</p>'
-        f'<p class="cha-stat-value"><span class="cha-stat-num">{value_html}</span>{unit_html}</p>'
+        f'<p class="cha-stat-value"><span class="cha-stat-num" data-cha-role="value">{value_html}</span>{unit_html}</p>'
         f'<p class="cha-stat-name">{_esc(item.get("indicator_name") or "")}</p>'
         f'<p class="cha-stat-rating">{_reliability_html(item)}</p>'
-        f'<p class="cha-stat-delta">{_esc(sentence)}</p>'
-        f'<p class="cha-stat-place">{_esc(item.get("geography") or "")}</p>'
+        f'<p class="cha-stat-delta" data-cha-role="delta">{_esc(sentence)}</p>'
+        f'<p class="cha-stat-place" data-cha-role="place">{_esc(item.get("geography") or "")}</p>'
     )
     if href:
-        return f'<a class="cha-stat" href="{_esc(href)}">{inner}</a>'
-    return f'<article class="cha-stat">{inner}</article>'
+        return f'<a class="cha-stat" href="{_esc(href)}"{attrs}>{inner}</a>'
+    return f'<article class="cha-stat"{attrs}>{inner}</article>'
 
 
 def stat_row(data, href="", limit=3):
@@ -788,7 +892,11 @@ def render_chapter(chapter, href=""):
     data = load(chapter)
     if not data:
         return _empty_note()
-    parts = [stat_row(data, href=href or f"{chapter}.html", limit=3)]
+    parts = []
+    picker = geography_picker()
+    if picker:
+        parts.append(picker)
+    parts.append(stat_row(data, href=href or f"{chapter}.html", limit=3))
     sectioned = any(item.get("section") for item in data)
     current_section = None
     current_sub = None
@@ -820,10 +928,12 @@ def render_chapter(chapter, href=""):
         else:
             body = _table_html(item, standalone=True)
         readout = _esc(_difference_sentence(item))
+        key = geographies.indicator_key(name)
         parts.append(
-            f'<section class="cha-indicator" id="{anchor}">'
+            f'<section class="cha-indicator" id="{anchor}" '
+            f'data-cha-indicator="{_esc(key)}" data-cha-unit="{_esc(_unit(item))}">'
             f"<{heading}>{_esc(name)}</{heading}>"
-            f'<p class="cha-readout">{readout}</p>'
+            f'<p class="cha-readout" data-cha-role="readout">{readout}</p>'
             f"{body}</section>"
         )
     return "\n".join(parts)
@@ -970,6 +1080,7 @@ def render_home():
         director_html += "</p>"
 
     glance_prose, glance_cards = _glance_parts()
+    picker = geography_picker()
     markup = f"""
 <header class="cha-hero">
   <p class="cha-eyebrow">Community Health Assessment <span aria-hidden="true">·</span> {_esc(cycle)}</p>
@@ -981,6 +1092,7 @@ def render_home():
     <div><dt>Updated</dt><dd>{time}</dd></div>
   </dl>
 </header>
+{picker}
 <section class="cha-section" aria-labelledby="cha-glance">
   <div class="cha-section-head">
     <h2 id="cha-glance">At a glance</h2>

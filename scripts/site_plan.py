@@ -371,7 +371,8 @@ def apply_plan(rows, plan: dict):
     rows: published rows (dicts with indicator_name and type), in published order.
     Returns (rows for the site, report). The report lists names the plan left
     out on purpose ("left_out") and names it doesn't know ("not_in_plan").
-    Rows of the same chapter and type are numbered 1, 2, 3, ... again.
+    Rows of the same chapter, type, and geography are numbered 1, 2, 3, ... again.
+    The same number may be used in another geography.
     """
     chapters = sorted(plan["chapters"], key=lambda c: c["order"])
     chapter_rank = {c["chapter_id"]: i for i, c in enumerate(chapters)}
@@ -411,7 +412,9 @@ def apply_plan(rows, plan: dict):
     out, counters = [], {}
     for _, new in sorted(keyed, key=lambda pair: pair[0]):
         kind = str(new.get("type") or "").strip().lower()
-        counters[(new["chapter"], kind)] = counters.get((new["chapter"], kind), 0) + 1
-        new["number"] = counters[(new["chapter"], kind)]
+        geography = str(new.get("geography") or "").strip().casefold()
+        key = (new["chapter"], kind, geography)
+        counters[key] = counters.get(key, 0) + 1
+        new["number"] = counters[key]
         out.append(new)
     return out, report
