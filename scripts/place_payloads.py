@@ -14,7 +14,8 @@ data/indicator-chapter-map.csv. A title the map does not list uses the
 keyword fallback, which includes demographics.
 
 Reversed combined names such as Essex/Hamilton and Hamilton/Essex become one
-place. The Orange County lineup compares those values with
+place, Essex/Hamilton County, under the member counties' region. The Orange
+County lineup compares those values with
 cha.indicators_public where dataset is reference_sql. A mismatch is a
 warning. It does not stop the publish.
 
@@ -163,7 +164,7 @@ WHERE client = ?
 
 
 def place_slug(name):
-    """orange-county, essex-hamilton, mid-hudson-region."""
+    """orange-county, essex-hamilton-county, mid-hudson-region."""
     text = str(name or "").casefold().replace("&", " and ").replace("/", " ")
     text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
     return text or "place"
@@ -173,10 +174,18 @@ def _part_key(part):
     return _COUNTY_SUFFIX.sub("", part.strip()).casefold()
 
 
-def canonical_geography(name):
-    """Sort a combined name so Hamilton/Essex and Essex/Hamilton match.
+def _part_label(part):
+    text = " ".join(str(part or "").split())
+    stripped = _COUNTY_SUFFIX.sub("", text).strip()
+    return stripped or text
 
-    A single place is returned unchanged, aside from collapsed whitespace.
+
+def canonical_geography(name):
+    """One display name for every combined-county spelling.
+
+    Reversed order and a trailing 'County' on either part collapse.
+    Essex/Hamilton, Essex County/Hamilton, and Hamilton/Essex County
+    all become Essex/Hamilton County. A single place is unchanged.
     """
     text = " ".join(str(name or "").split())
     if "/" not in text:
@@ -184,11 +193,25 @@ def canonical_geography(name):
     parts = [part.strip() for part in text.split("/") if part.strip()]
     if len(parts) < 2:
         return text
-    keys = [_part_key(part) for part in parts]
+    labels = [_part_label(part) for part in parts]
+    keys = [label.casefold() for label in labels]
     if len(set(keys)) < 2:
         return text
+    ordered = [label for _key, label in sorted(zip(keys, labels), key=lambda item: item[0])]
+    return "/".join(ordered) + " County"
+
+
+def _legacy_combined_slug(name):
+    """Slug the previous sort-only canonical name would have used."""
+    text = " ".join(str(name or "").split())
+    if "/" not in text:
+        return place_slug(text)
+    parts = [part.strip() for part in text.split("/") if part.strip()]
+    keys = [_part_key(part) for part in parts]
+    if len(parts) < 2 or len(set(keys)) < 2:
+        return place_slug(text)
     ordered = [part for _key, part in sorted(zip(keys, parts), key=lambda item: item[0])]
-    return "/".join(ordered)
+    return place_slug("/".join(ordered))
 
 
 def place_identity(name):
@@ -209,6 +232,8 @@ def menu_kind(name, row_type=""):
     if kind in {"comparison", "state"}:
         return kind
     folded = str(name or "").casefold()
+    if "/" in str(name or ""):
+        return "county"
     if kind == "region" or folded.endswith(" region"):
         return "region"
     if "/" in str(name or "") or kind == "county" or folded.endswith(" county"):
@@ -282,11 +307,19 @@ def prepare_series(rows):
         key = _dedupe_key(row)
         display = canonical_geography(row.get("_raw") or row["geography"])
         if key not in grouped:
+            row["geography"] = display
+            row["_names"] = {row["_raw"]}
             grouped[key] = row
             order.append(key)
-            row["geography"] = display
             continue
-        winner, loser = _prefer(grouped[key], row, display)
+        previous = grouped[key]
+        winner, loser = _prefer(previous, row, display)
+        names = set(previous.get("_names") or ())
+        names.update(winner.get("_names") or ())
+        names.add(previous.get("_raw") or "")
+        names.add(row.get("_raw") or "")
+        names.discard("")
+        winner["_names"] = names
         winner["geography"] = display
         grouped[key] = winner
     conflicts = []
@@ -522,12 +555,90 @@ def region_group_key(text):
     return folded
 
 
+def _alias_slugs(name, raw_names):
+    """Old ?place= slugs for this one place. The canonical slug is omitted."""
+    canonical = place_slug(name)
+    found = []
+    seen = {canonical}
+    candidates = []
+    for raw in raw_names:
+        text = " ".join(str(raw or "").split())
+        if text:
+            candidates.append(text)
+    if "/" in name and name.casefold().endswith(" county"):
+        short = name[: -len(" County")].strip()
+        if short:
+            candidates.append(short)
+    for raw in candidates:
+        for slug in (place_slug(raw), _legacy_combined_slug(raw)):
+            if slug and slug not in seen and _SLUG.match(slug):
+                seen.add(slug)
+                found.append(slug)
+    found.sort()
+    return found
+
+
+def _spellings(name, raw_names):
+    """Name variants the search should still find. The display name is omitted."""
+    found = []
+    seen = {name.casefold()}
+    for raw in raw_names:
+        text = " ".join(str(raw or "").split())
+        if not text or text.casefold() in seen:
+            continue
+        seen.add(text.casefold())
+        found.append(text)
+    found.sort(key=str.casefold)
+    return found
+
+
+def _single_county_regions(rows):
+    """Member county name -> region, from counties that are not themselves combined."""
+    found = {}
+    for row in rows:
+        raw = " ".join(str(row.get("_raw") or row.get("geography") or "").split())
+        if not raw or "/" in raw:
+            continue
+        key = _part_key(raw)
+        region = " ".join(str(row.get("dsrip_region") or "").split())
+        if key and region and key not in found:
+            found[key] = region
+    return found
+
+
+def _member_region(name, region_map):
+    """Region for a combined county, from its members in canonical order.
+
+    The combined row's own region is ignored. When members disagree, the
+    first member that has a region is used and the caller records a note.
+    """
+    body = name[: -len(" County")].strip() if name.casefold().endswith(" county") else name
+    parts = [part.strip() for part in body.split("/") if part.strip()]
+    members = [
+        {"county": part, "region": region_map.get(part.casefold(), "")}
+        for part in parts
+    ]
+    chosen = next((member for member in members if member["region"]), None)
+    distinct = []
+    for member in members:
+        region = member["region"]
+        if region and region not in distinct:
+            distinct.append(region)
+    return {
+        "region": chosen["region"] if chosen else "",
+        "from": chosen["county"] if chosen else "",
+        "members": members,
+        "split": len(distinct) > 1,
+    }
+
+
 def dropdown_lists(places):
     """Options for the place <select>, from index rows.
 
-    Counties and regions are flat A–Z lists. All is one group per region:
-    the region option first, then that region's counties A–Z. A place with
-    no region is in Other, last.
+    Counties and regions are flat A–Z lists. All is one group per region
+    place: the region option first, then that region's counties A–Z. Only a
+    region place opens a group, so a combined county cannot become one.
+    A place whose region matches no region place is in Other, last.
     """
     counties = sorted(
         (place for place in places if place.get("kind") == "county"),
@@ -537,35 +648,38 @@ def dropdown_lists(places):
         (place for place in places if place.get("kind") == "region"),
         key=lambda place: place["name"].casefold(),
     )
-    groups = {}
-
-    def ensure(key, label):
-        group = groups.get(key)
-        if group is None:
-            group = {"label": label, "regions": [], "counties": [], "named": False}
-            groups[key] = group
-        return group
+    groups = []
+    by_key = {}
 
     for region in regions:
-        raw = " ".join(str(region.get("region") or "").split()) or region["name"]
-        key = region_group_key(raw) or region_group_key(region["name"])
-        group = ensure(key, region["name"])
+        keys = []
+        for text in (region.get("region"), region.get("name")):
+            key = region_group_key(text)
+            if key and key not in keys:
+                keys.append(key)
+        group = None
+        for key in keys:
+            group = by_key.get(key)
+            if group is not None:
+                break
+        if group is None:
+            group = {"label": region["name"], "regions": [], "counties": []}
+            groups.append(group)
         group["regions"].append(region)
-        group["label"] = region["name"]
-        group["named"] = True
+        for key in keys:
+            by_key[key] = group
 
     other = []
     for county in counties:
-        raw = " ".join(str(county.get("region") or "").split())
-        key = region_group_key(raw)
-        if not key:
+        key = region_group_key(county.get("region") or "")
+        group = by_key.get(key) if key else None
+        if group is None:
             other.append(county)
             continue
-        group = ensure(key, raw)
         group["counties"].append(county)
 
     grouped = []
-    for group in sorted(groups.values(), key=lambda item: item["label"].casefold()):
+    for group in sorted(groups, key=lambda item: item["label"].casefold()):
         options = [
             {"slug": place["slug"], "name": place["name"]}
             for place in sorted(group["regions"], key=lambda place: place["name"].casefold())
@@ -597,6 +711,7 @@ def build(rows, default_geography="Orange County"):
     default = " ".join(str(default_geography or "").split()) or "Orange County"
     grouped = {}
     meta = {}
+    raw_names = {}
     omitted = []
     for row in prepared:
         name = row["geography"]
@@ -609,12 +724,33 @@ def build(rows, default_geography="Orange County"):
             omitted.append(name)
             continue
         grouped.setdefault(name, []).append(row)
+        bucket = raw_names.setdefault(name, set())
+        for raw in row.get("_names") or ():
+            text = " ".join(str(raw or "").split())
+            if text:
+                bucket.add(text)
         current = meta.get(name)
         region = row.get("dsrip_region") or ""
         if current is None:
             meta[name] = {"kind": kind, "region": region, "row_type": row.get("geography_row_type") or ""}
         elif not current["region"] and region:
             current["region"] = region
+
+    region_map = _single_county_regions(prepared)
+    region_notes = []
+    for name, info in meta.items():
+        if "/" not in name:
+            continue
+        combined = _member_region(name, region_map)
+        info["region"] = combined["region"]
+        info["kind"] = "county"
+        if combined["split"]:
+            region_notes.append({
+                "place": name,
+                "region": combined["region"],
+                "from": combined["from"],
+                "members": combined["members"],
+            })
 
     payloads = {}
     index_rows = []
@@ -633,12 +769,19 @@ def build(rows, default_geography="Orange County"):
         payload["slug"] = slug
         used_slugs.add(slug)
         payloads[slug] = payload
-        index_rows.append({
+        entry = {
             "slug": slug,
             "name": name,
             "kind": info["kind"],
             "region": " ".join(str(info["region"] or "").split()),
-        })
+        }
+        aliases = _alias_slugs(name, raw_names.get(name) or set())
+        spellings = _spellings(name, raw_names.get(name) or set())
+        if aliases:
+            entry["aliases"] = aliases
+        if spellings:
+            entry["spellings"] = spellings
+        index_rows.append(entry)
 
     def sort_key(item):
         rank = 0 if item["kind"] == "county" else 1
@@ -650,6 +793,7 @@ def build(rows, default_geography="Orange County"):
         "payloads": payloads,
         "index": {"places": index_rows, "dropdown": dropdown_lists(index_rows)},
         "conflicts": conflicts,
+        "region_notes": region_notes,
         "omitted_places": sorted(set(omitted), key=str.casefold),
         "assignment": {
             "mapped": mapped,
@@ -898,6 +1042,15 @@ def _print_result(result, lineup_result):
         extra = len(assignment["keyword_titles"]) - 12
         suffix = f" (+{extra} more)" if extra > 0 else ""
         print(f"Keyword titles: {sample}{suffix}")
+    for note in result.get("region_notes") or []:
+        members = ", ".join(
+            f"{member['county']} in {member['region'] or 'no region'}"
+            for member in note["members"]
+        )
+        print(
+            f"Combined county {note['place']}: {members}. "
+            f"Using {note['region']}, from {note['from']}."
+        )
     if result["conflicts"]:
         _warn(
             f"{len(result['conflicts'])} reversed geographies disagreed on a value. "
