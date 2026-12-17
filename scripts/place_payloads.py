@@ -510,6 +510,87 @@ def build_place(name, rows, kind, region):
     return payload
 
 
+def region_group_key(text):
+    """Join a county's region field to a region place without a fixed list.
+
+    'Mid-Hudson' and 'Mid-Hudson Region' share a key. The CHIRS region
+    string is the source. This only ignores a trailing word 'Region'.
+    """
+    folded = " ".join(str(text or "").split()).casefold()
+    if folded.endswith(" region"):
+        folded = folded[: -len(" region")].strip()
+    return folded
+
+
+def dropdown_lists(places):
+    """Options for the place <select>, from index rows.
+
+    Counties and regions are flat A–Z lists. All is one group per region:
+    the region option first, then that region's counties A–Z. A place with
+    no region is in Other, last.
+    """
+    counties = sorted(
+        (place for place in places if place.get("kind") == "county"),
+        key=lambda place: place["name"].casefold(),
+    )
+    regions = sorted(
+        (place for place in places if place.get("kind") == "region"),
+        key=lambda place: place["name"].casefold(),
+    )
+    groups = {}
+
+    def ensure(key, label):
+        group = groups.get(key)
+        if group is None:
+            group = {"label": label, "regions": [], "counties": [], "named": False}
+            groups[key] = group
+        return group
+
+    for region in regions:
+        raw = " ".join(str(region.get("region") or "").split()) or region["name"]
+        key = region_group_key(raw) or region_group_key(region["name"])
+        group = ensure(key, region["name"])
+        group["regions"].append(region)
+        group["label"] = region["name"]
+        group["named"] = True
+
+    other = []
+    for county in counties:
+        raw = " ".join(str(county.get("region") or "").split())
+        key = region_group_key(raw)
+        if not key:
+            other.append(county)
+            continue
+        group = ensure(key, raw)
+        group["counties"].append(county)
+
+    grouped = []
+    for group in sorted(groups.values(), key=lambda item: item["label"].casefold()):
+        options = [
+            {"slug": place["slug"], "name": place["name"]}
+            for place in sorted(group["regions"], key=lambda place: place["name"].casefold())
+        ]
+        options.extend(
+            {"slug": place["slug"], "name": place["name"]}
+            for place in sorted(group["counties"], key=lambda place: place["name"].casefold())
+        )
+        if options:
+            grouped.append({"label": group["label"], "options": options})
+    if other:
+        grouped.append({
+            "label": "Other",
+            "options": [
+                {"slug": place["slug"], "name": place["name"]}
+                for place in other
+            ],
+        })
+
+    def flat(rows):
+        return [{"slug": place["slug"], "name": place["name"]} for place in rows]
+
+    return {"all": grouped, "county": flat(counties), "region": flat(regions)}
+
+
 def build(rows, default_geography="Orange County"):
     """Payloads, the search index, and notes about collapsed geographies."""
     prepared, conflicts = prepare_series(rows)
@@ -552,7 +633,12 @@ def build(rows, default_geography="Orange County"):
         payload["slug"] = slug
         used_slugs.add(slug)
         payloads[slug] = payload
-        index_rows.append({"slug": slug, "name": name, "kind": info["kind"]})
+        index_rows.append({
+            "slug": slug,
+            "name": name,
+            "kind": info["kind"],
+            "region": " ".join(str(info["region"] or "").split()),
+        })
 
     def sort_key(item):
         rank = 0 if item["kind"] == "county" else 1
@@ -562,7 +648,7 @@ def build(rows, default_geography="Orange County"):
     mapped, keyword, keyword_titles = _assignment_counts(prepared)
     return {
         "payloads": payloads,
-        "index": {"places": index_rows},
+        "index": {"places": index_rows, "dropdown": dropdown_lists(index_rows)},
         "conflicts": conflicts,
         "omitted_places": sorted(set(omitted), key=str.casefold),
         "assignment": {

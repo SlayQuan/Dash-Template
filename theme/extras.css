@@ -975,6 +975,27 @@ html[data-cha-boot="dashboard"] [data-cha-page="dashboard"] {
   color: var(--cha-muted);
   font-size: 0.82rem;
 }
+.cha-place-select { margin-top: 0.85rem; }
+.cha-place-select label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.cha-place-select select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--cha-line);
+  border-radius: 10px;
+  background: var(--cha-surface);
+  color: var(--cha-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.cha-place-select select:focus-visible {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 2px;
+}
 .cha-place-next {
   position: relative;
   display: inline-grid;

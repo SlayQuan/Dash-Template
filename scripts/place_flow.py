@@ -71,7 +71,7 @@ def markup(index_path=None):
 <section class="cha-hero cha-pick" data-cha-page="pick" aria-labelledby="cha-pick-title">
 <p class="cha-eyebrow">Community Health Assessment</p>
 <h1 id="cha-pick-title">Pick a place</h1>
-<p class="cha-lede">Choose a New York county or region. The report uses the 2026 Community Health Indicator Reports. Search both, or limit the list to counties or regions, then press Next.</p>
+<p class="cha-lede">Choose a New York county or region. The report uses the 2026 Community Health Indicator Reports. Search both, or limit the list to counties or regions. You can also choose a place from the list, then press Next.</p>
 <p class="cha-place-error" data-cha-place-error role="alert" hidden></p>
 <form class="cha-place-form" data-cha-place-form>
 <fieldset class="cha-segment" role="radiogroup">
@@ -86,6 +86,12 @@ def markup(index_path=None):
 <ul id="cha-place-list" class="cha-combo-list" role="listbox" hidden></ul>
 </div>
 <p id="cha-place-status" class="visually-hidden" aria-live="polite"></p>
+<div class="cha-place-select">
+<label for="cha-place-select">Choose from the list</label>
+<select id="cha-place-select" name="place">
+<option value="">Choose a place</option>
+</select>
+</div>
 <button type="button" class="cha-place-next" id="cha-place-next" disabled>Next</button>
 </form>
 </section>

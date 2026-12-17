@@ -106,11 +106,62 @@ class PayloadTests(unittest.TestCase):
         by_name = {place["name"]: place for place in index}
         self.assertEqual(by_name["Orange County"]["slug"], "orange-county")
         self.assertEqual(by_name["Orange County"]["kind"], "county")
+        self.assertEqual(by_name["Orange County"]["region"], "Mid-Hudson")
         self.assertEqual(by_name["Albany County"]["kind"], "county")
+        self.assertEqual(by_name["Albany County"]["region"], "Capital Region")
+        self.assertEqual(by_name["Essex/Hamilton"]["region"], "")
         self.assertEqual(by_name["Mid-Hudson Region"]["slug"], "mid-hudson-region")
         self.assertEqual(by_name["Mid-Hudson Region"]["kind"], "region")
+        self.assertEqual(by_name["Mid-Hudson Region"]["region"], "Mid-Hudson")
         kinds = [place["kind"] for place in index]
         self.assertLess(kinds.index("county"), kinds.index("region"))
+
+
+class DropdownTests(unittest.TestCase):
+    def test_groups_follow_the_region_field_and_sort(self):
+        places = [
+            {"slug": "orange-county", "name": "Orange County", "kind": "county", "region": "Mid-Hudson"},
+            {"slug": "ulster-county", "name": "Ulster County", "kind": "county", "region": "Mid-Hudson"},
+            {"slug": "mid-hudson-region", "name": "Mid-Hudson Region", "kind": "region", "region": "Mid-Hudson"},
+            {"slug": "albany-county", "name": "Albany County", "kind": "county", "region": "Capital Region"},
+            {"slug": "essex-hamilton", "name": "Essex/Hamilton", "kind": "county", "region": ""},
+            {"slug": "western-region", "name": "Western Region", "kind": "region", "region": "Western"},
+        ]
+        lists = place_payloads.dropdown_lists(places)
+        self.assertEqual(
+            [place["name"] for place in lists["county"]],
+            ["Albany County", "Essex/Hamilton", "Orange County", "Ulster County"],
+        )
+        self.assertEqual(
+            [place["name"] for place in lists["region"]],
+            ["Mid-Hudson Region", "Western Region"],
+        )
+        self.assertEqual(
+            [group["label"] for group in lists["all"]],
+            ["Capital Region", "Mid-Hudson Region", "Western Region", "Other"],
+        )
+        mid = lists["all"][1]["options"]
+        self.assertEqual(
+            [place["name"] for place in mid],
+            ["Mid-Hudson Region", "Orange County", "Ulster County"],
+        )
+        self.assertEqual(lists["all"][0]["options"][0]["name"], "Albany County")
+        self.assertEqual(lists["all"][-1]["options"][0]["name"], "Essex/Hamilton")
+
+    def test_built_index_dropdown_uses_chirs_regions(self):
+        lists = _built()["index"]["dropdown"]
+        labels = [group["label"] for group in lists["all"]]
+        self.assertEqual(labels, ["Capital Region", "Mid-Hudson Region", "Other"])
+        mid = next(group for group in lists["all"] if group["label"] == "Mid-Hudson Region")
+        self.assertEqual(
+            [place["name"] for place in mid["options"]],
+            ["Mid-Hudson Region", "Orange County"],
+        )
+        self.assertEqual(
+            [place["name"] for place in lists["county"]],
+            ["Albany County", "Essex/Hamilton", "Orange County"],
+        )
+        self.assertEqual([place["name"] for place in lists["region"]], ["Mid-Hudson Region"])
 
 
 class LineupTests(unittest.TestCase):
@@ -167,6 +218,9 @@ class ShellTests(unittest.TestCase):
         self.assertIn("Building charts", html)
         self.assertIn("Writing at-a-glance", html)
         self.assertIn(">Next<", html)
+        self.assertIn('for="cha-place-select"', html)
+        self.assertIn(">Choose from the list<", html)
+        self.assertIn("<select", html)
         self.assertNotIn("    <", html)
 
     def test_publish_does_not_fail_the_site_when_payloads_fail(self):
