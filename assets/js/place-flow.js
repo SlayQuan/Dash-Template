@@ -282,13 +282,23 @@ export async function initPlaceFlow() {
     return root.querySelector('input[name="cha-place-kind"]:checked')?.value || "all";
   }
 
+  function placeForSlug(slug) {
+    return places.find((place) => place.slug === slug || (place.aliases || []).includes(slug)) || null;
+  }
+
+  function searchText(place) {
+    return [place.name, place.slug, ...(place.aliases || []), ...(place.spellings || [])]
+      .join("\n")
+      .toLowerCase();
+  }
+
   function filtered() {
     const kind = kindFilter();
     const query = input.value.trim().toLowerCase();
     return places.filter((place) => {
       if (kind !== "all" && place.kind !== kind) return false;
       if (!query) return true;
-      return place.name.toLowerCase().includes(query) || place.slug.includes(query);
+      return searchText(place).includes(query);
     });
   }
 
@@ -392,7 +402,8 @@ export async function initPlaceFlow() {
     const query = input.value.trim().toLowerCase();
     const exact = places.filter((place) => {
       if (kindFilter() !== "all" && place.kind !== kindFilter()) return false;
-      return place.name.toLowerCase() === query;
+      const names = [place.name, ...(place.spellings || [])].map((name) => name.toLowerCase());
+      return names.includes(query);
     });
     if (exact.length === 1) {
       selected = exact[0];
@@ -736,8 +747,10 @@ export async function initPlaceFlow() {
   }
 
   async function openPlace(slug) {
-    if (!slugOk(slug)) throw new Error("That place is not in the list.");
-    const cached = readCache(slug);
+    const known = placeForSlug(slug);
+    const fileSlug = known ? known.slug : slug;
+    if (!slugOk(fileSlug)) throw new Error("That place is not in the list.");
+    const cached = readCache(fileSlug);
     if (cached) {
       render(cached, false);
       show("dashboard");
@@ -747,12 +760,12 @@ export async function initPlaceFlow() {
     show("loading");
     focusHeading(loadingTitle);
     setStep("pull");
-    const response = await fetch(asset(`assets/places/${slug}.json`));
+    const response = await fetch(asset(`assets/places/${fileSlug}.json`));
     if (!response.ok) throw new Error("That report could not be loaded.");
     const text = await response.text();
     const payload = JSON.parse(text);
-    if (!payload || payload.slug !== slug) throw new Error("That report could not be read.");
-    writeCache(slug, payload);
+    if (!payload || payload.slug !== fileSlug) throw new Error("That report could not be read.");
+    writeCache(fileSlug, payload);
     render(payload, true);
     show("dashboard");
     focusHeading(root.querySelector("#cha-dash-title"));
@@ -825,7 +838,7 @@ export async function initPlaceFlow() {
 
   const initial = new URLSearchParams(location.search).get("place") || "";
   if (slugOk(initial)) {
-    const known = places.some((place) => place.slug === initial);
+    const known = Boolean(placeForSlug(initial));
     if (!known && places.length) {
       show("pick");
       setError("That place is not in the list.");

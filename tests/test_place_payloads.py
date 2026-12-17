@@ -26,18 +26,26 @@ def _built():
 
 class DedupeTests(unittest.TestCase):
     def test_reversed_names_collapse_and_keep_the_alphabetical_value(self):
-        self.assertEqual(place_payloads.canonical_geography("Hamilton/Essex"), "Essex/Hamilton")
-        self.assertEqual(place_payloads.canonical_geography("Essex/Hamilton"), "Essex/Hamilton")
+        for raw in (
+            "Hamilton/Essex",
+            "Essex/Hamilton",
+            "Essex County/Hamilton",
+            "Hamilton County/Essex County",
+            "Essex/Hamilton County",
+        ):
+            self.assertEqual(place_payloads.canonical_geography(raw), "Essex/Hamilton County")
         self.assertEqual(
             place_payloads.place_identity("Hamilton County/Essex County"),
             place_payloads.place_identity("Essex/Hamilton"),
         )
         result = _built()
         names = [place["name"] for place in result["index"]["places"]]
-        self.assertIn("Essex/Hamilton", names)
+        self.assertIn("Essex/Hamilton County", names)
         self.assertNotIn("Hamilton/Essex", names)
-        self.assertEqual(names.count("Essex/Hamilton"), 1)
-        payload = result["payloads"]["essex-hamilton"]
+        self.assertNotIn("Essex/Hamilton", names)
+        self.assertEqual(names.count("Essex/Hamilton County"), 1)
+        self.assertNotIn("essex-hamilton", result["payloads"])
+        payload = result["payloads"]["essex-hamilton-county"]
         self.assertEqual(payload["kind"], "county")
         population = next(
             item for chapter in payload["chapters"] for item in chapter["indicators"]
@@ -109,7 +117,13 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(by_name["Orange County"]["region"], "Mid-Hudson")
         self.assertEqual(by_name["Albany County"]["kind"], "county")
         self.assertEqual(by_name["Albany County"]["region"], "Capital Region")
-        self.assertEqual(by_name["Essex/Hamilton"]["region"], "")
+        combined = by_name["Essex/Hamilton County"]
+        self.assertEqual(combined["region"], "")
+        self.assertEqual(combined["slug"], "essex-hamilton-county")
+        self.assertIn("essex-hamilton", combined["aliases"])
+        self.assertIn("hamilton-essex", combined["aliases"])
+        self.assertNotIn("essex-hamilton-county", combined["aliases"])
+        self.assertIn("Hamilton/Essex", combined["spellings"])
         self.assertEqual(by_name["Mid-Hudson Region"]["slug"], "mid-hudson-region")
         self.assertEqual(by_name["Mid-Hudson Region"]["kind"], "region")
         self.assertEqual(by_name["Mid-Hudson Region"]["region"], "Mid-Hudson")
@@ -124,44 +138,208 @@ class DropdownTests(unittest.TestCase):
             {"slug": "ulster-county", "name": "Ulster County", "kind": "county", "region": "Mid-Hudson"},
             {"slug": "mid-hudson-region", "name": "Mid-Hudson Region", "kind": "region", "region": "Mid-Hudson"},
             {"slug": "albany-county", "name": "Albany County", "kind": "county", "region": "Capital Region"},
-            {"slug": "essex-hamilton", "name": "Essex/Hamilton", "kind": "county", "region": ""},
+            {"slug": "capital-region", "name": "Capital Region", "kind": "region", "region": "Capital Region"},
+            {"slug": "essex-hamilton-county", "name": "Essex/Hamilton County", "kind": "county", "region": ""},
+            {"slug": "lewis-st-lawrence-county", "name": "Lewis/St. Lawrence County", "kind": "county", "region": "Lewis/St. Lawrence County"},
             {"slug": "western-region", "name": "Western Region", "kind": "region", "region": "Western"},
         ]
         lists = place_payloads.dropdown_lists(places)
         self.assertEqual(
             [place["name"] for place in lists["county"]],
-            ["Albany County", "Essex/Hamilton", "Orange County", "Ulster County"],
+            ["Albany County", "Essex/Hamilton County", "Lewis/St. Lawrence County", "Orange County", "Ulster County"],
         )
         self.assertEqual(
             [place["name"] for place in lists["region"]],
-            ["Mid-Hudson Region", "Western Region"],
+            ["Capital Region", "Mid-Hudson Region", "Western Region"],
         )
         self.assertEqual(
             [group["label"] for group in lists["all"]],
             ["Capital Region", "Mid-Hudson Region", "Western Region", "Other"],
         )
-        mid = lists["all"][1]["options"]
+        self.assertTrue(all("/" not in group["label"] for group in lists["all"]))
+        mid = next(group for group in lists["all"] if group["label"] == "Mid-Hudson Region")
         self.assertEqual(
-            [place["name"] for place in mid],
+            [place["name"] for place in mid["options"]],
             ["Mid-Hudson Region", "Orange County", "Ulster County"],
         )
-        self.assertEqual(lists["all"][0]["options"][0]["name"], "Albany County")
-        self.assertEqual(lists["all"][-1]["options"][0]["name"], "Essex/Hamilton")
+        capital = next(group for group in lists["all"] if group["label"] == "Capital Region")
+        self.assertEqual(
+            [place["name"] for place in capital["options"]],
+            ["Capital Region", "Albany County"],
+        )
+        self.assertEqual(
+            [place["name"] for place in lists["all"][-1]["options"]],
+            ["Essex/Hamilton County", "Lewis/St. Lawrence County"],
+        )
 
     def test_built_index_dropdown_uses_chirs_regions(self):
         lists = _built()["index"]["dropdown"]
         labels = [group["label"] for group in lists["all"]]
         self.assertEqual(labels, ["Capital Region", "Mid-Hudson Region", "Other"])
+        self.assertTrue(all("/" not in label for label in labels))
         mid = next(group for group in lists["all"] if group["label"] == "Mid-Hudson Region")
         self.assertEqual(
             [place["name"] for place in mid["options"]],
             ["Mid-Hudson Region", "Orange County"],
         )
+        capital = next(group for group in lists["all"] if group["label"] == "Capital Region")
+        self.assertEqual(
+            [place["name"] for place in capital["options"]],
+            ["Capital Region", "Albany County"],
+        )
+        other = next(group for group in lists["all"] if group["label"] == "Other")
+        self.assertEqual([place["name"] for place in other["options"]], ["Essex/Hamilton County"])
         self.assertEqual(
             [place["name"] for place in lists["county"]],
-            ["Albany County", "Essex/Hamilton", "Orange County"],
+            ["Albany County", "Essex/Hamilton County", "Orange County"],
         )
-        self.assertEqual([place["name"] for place in lists["region"]], ["Mid-Hudson Region"])
+        self.assertEqual(
+            [place["name"] for place in lists["region"]],
+            ["Capital Region", "Mid-Hudson Region"],
+        )
+
+
+class CombinedCountyGroupTests(unittest.TestCase):
+    """Eleven region places, and combined counties filed under member regions."""
+
+    REGIONS = (
+        "Capital Region",
+        "Central New York",
+        "Finger Lakes",
+        "Long Island",
+        "Mid-Hudson",
+        "Mohawk Valley",
+        "New York City",
+        "North Country",
+        "Southern Tier",
+        "Tug Hill Seaway",
+        "Western New York",
+    )
+
+    def _row(self, geography, row_type, region, value=1):
+        return {
+            "indicator_name": "Total population",
+            "topic_area": "Health Status and Social Determinants of Health",
+            "geography": geography,
+            "geography_row_type": row_type,
+            "dsrip_region": region,
+            "year": "2022",
+            "year_end": 2022,
+            "single_year": 0,
+            "value": value,
+            "unit": "Population",
+            "suppressed": False,
+        }
+
+    def _rows(self):
+        rows = [
+            self._row(name, "region", name)
+            for name in self.REGIONS
+        ]
+        members = {
+            "Essex County": "North Country",
+            "Hamilton County": "North Country",
+            "Lewis County": "North Country",
+            "St. Lawrence County": "North Country",
+            "Schuyler County": "Finger Lakes",
+            "Yates County": "Southern Tier",
+        }
+        for name, region in members.items():
+            rows.append(self._row(name, "county", region))
+        variants = [
+            "Essex/Hamilton",
+            "Hamilton/Essex",
+            "Essex County/Hamilton",
+            "Essex/Hamilton County",
+            "Lewis/St. Lawrence County",
+            "St. Lawrence/Lewis",
+            "Lewis County/St. Lawrence County",
+            "Schuyler/Yates",
+            "Yates County/Schuyler County",
+            "Yates/Schuyler County",
+        ]
+        for name in variants:
+            rows.append(self._row(name, "county", name, value=5))
+        return rows
+
+    def test_all_view_has_eleven_region_groups_and_one_combined_place(self):
+        result = place_payloads.build(self._rows(), "Orange County")
+        index = result["index"]["places"]
+        by_name = {place["name"]: place for place in index}
+        names = [place["name"] for place in index]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(len(index), len({place["slug"] for place in index}))
+        self.assertEqual(len(index), 11 + 6 + 3)
+
+        for label in (
+            "Essex/Hamilton County",
+            "Lewis/St. Lawrence County",
+            "Schuyler/Yates County",
+        ):
+            self.assertEqual(names.count(label), 1)
+            self.assertEqual(by_name[label]["kind"], "county")
+            self.assertNotIn(label, result["payloads"])
+
+        essex = by_name["Essex/Hamilton County"]
+        self.assertEqual(essex["slug"], "essex-hamilton-county")
+        self.assertEqual(essex["region"], "North Country")
+        for alias in ("essex-hamilton", "hamilton-essex", "essex-county-hamilton"):
+            self.assertIn(alias, essex["aliases"])
+        self.assertNotIn("essex-hamilton-county", essex["aliases"])
+        self.assertIn("Essex County/Hamilton", essex["spellings"])
+        self.assertIn("Hamilton/Essex", essex["spellings"])
+        self.assertEqual(result["payloads"]["essex-hamilton-county"]["place"], "Essex/Hamilton County")
+        self.assertEqual(result["payloads"]["essex-hamilton-county"]["region"], "North Country")
+
+        lewis = by_name["Lewis/St. Lawrence County"]
+        self.assertEqual(lewis["region"], "North Country")
+        self.assertIn("st-lawrence-lewis", lewis["aliases"])
+        self.assertIn("lewis-st-lawrence", lewis["aliases"])
+
+        split = by_name["Schuyler/Yates County"]
+        self.assertEqual(split["region"], "Finger Lakes")
+        self.assertEqual(len(result["region_notes"]), 1)
+        note = result["region_notes"][0]
+        self.assertEqual(note["place"], "Schuyler/Yates County")
+        self.assertEqual(note["region"], "Finger Lakes")
+        self.assertEqual(note["from"], "Schuyler")
+        self.assertEqual(
+            {member["county"]: member["region"] for member in note["members"]},
+            {"Schuyler": "Finger Lakes", "Yates": "Southern Tier"},
+        )
+
+        lists = result["index"]["dropdown"]
+        groups = lists["all"]
+        labels = [group["label"] for group in groups]
+        self.assertEqual(len(groups), 11)
+        self.assertEqual(labels, sorted(self.REGIONS, key=str.casefold))
+        self.assertNotIn("Other", labels)
+        self.assertTrue(all("/" not in label for label in labels))
+        option_names = [option["name"] for group in groups for option in group["options"]]
+        self.assertEqual(len(option_names), len(set(option_names)))
+
+        def group_named(label):
+            return next(group for group in groups if group["label"] == label)
+
+        north = [option["name"] for option in group_named("North Country")["options"]]
+        self.assertEqual(north[0], "North Country")
+        self.assertEqual(
+            north[1:],
+            [
+                "Essex County",
+                "Essex/Hamilton County",
+                "Hamilton County",
+                "Lewis County",
+                "Lewis/St. Lawrence County",
+                "St. Lawrence County",
+            ],
+        )
+        finger = [option["name"] for option in group_named("Finger Lakes")["options"]]
+        self.assertEqual(finger, ["Finger Lakes", "Schuyler County", "Schuyler/Yates County"])
+        southern = [option["name"] for option in group_named("Southern Tier")["options"]]
+        self.assertEqual(southern, ["Southern Tier", "Yates County"])
+        for group in groups:
+            self.assertEqual(group["options"][0]["name"], group["label"])
 
 
 class LineupTests(unittest.TestCase):
