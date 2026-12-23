@@ -24,13 +24,26 @@ function themeColors() {
   };
 }
 
+function seriesColor(color, key) {
+  return key === "b" ? color.b : color.a;
+}
+
 function themed(spec) {
   const color = themeColors();
   const data = (spec.data || []).map((trace) => {
     const series = (trace.meta && trace.meta.series) || [];
+    const lineTrace = trace.type === "scatter" || Boolean(trace.mode);
+    if (lineTrace) {
+      const key = Array.isArray(series) ? series[0] : series;
+      const stroke = seriesColor(color, key || "a");
+      return Object.assign({}, trace, {
+        line: Object.assign({}, trace.line || {}, { color: stroke }),
+        marker: Object.assign({}, trace.marker || {}, { color: stroke }),
+      });
+    }
     const marker = Object.assign({}, trace.marker || {});
     if (series.length) {
-      marker.color = series.map((key) => (key === "b" ? color.b : color.a));
+      marker.color = series.map((key) => seriesColor(color, key));
     }
     marker.pattern = Object.assign({}, marker.pattern || {}, { fgcolor: color.ink });
     return Object.assign({}, trace, {
@@ -80,7 +93,7 @@ function paint(host) {
   }
   const figure = themed(spec);
   const alt = spec.alt || host.getAttribute("aria-label") || "";
-  host.querySelectorAll(".cha-bars, .cha-axis").forEach((node) => node.remove());
+  host.querySelectorAll(".cha-bars, .cha-axis, svg.cha-trend-fallback").forEach((node) => node.remove());
   const draw = host.dataset.chaDrawn ? window.Plotly.react : window.Plotly.newPlot;
   draw(host, figure.data, figure.layout, figure.config).then(() => {
     host.dataset.chaDrawn = "1";
@@ -91,16 +104,12 @@ function paint(host) {
   });
 }
 
-function paintAll() {
-  document.querySelectorAll("[data-cha-plotly]").forEach(paint);
-}
-
 export function repaint(host) {
   if (host) paint(host);
   else paintAll();
 }
 
-function loadPlotly() {
+export function loadPlotly() {
   if (window.Plotly) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
@@ -110,6 +119,10 @@ function loadPlotly() {
     script.onerror = () => reject(new Error("Could not load plotly.js"));
     document.head.appendChild(script);
   });
+}
+
+export function paintAll() {
+  document.querySelectorAll("[data-cha-plotly]").forEach(paint);
 }
 
 const hosts = document.querySelectorAll("[data-cha-plotly]");
