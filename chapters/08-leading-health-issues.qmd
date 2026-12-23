@@ -3,7 +3,7 @@ title: "Leading health issues"
 description: "Illnesses and conditions that affect the most residents."
 ---
 
-This chapter is split into health topics, such as cancer, cardiovascular disease, and maternal and infant health. Each topic has subsections for measures such as mortality and incidence. Each figure and table is one indicator from the data file.
+This chapter covers the major chronic, infectious, maternal and child, and occupational health conditions. The overview lists each health topic. Open a topic to see subsections such as mortality and incidence. Each figure and table is one indicator from the data file.
 
 ```{python}
 #| echo: false

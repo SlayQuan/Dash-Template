@@ -73,9 +73,9 @@ CHAPTERS = (
     (
         "08-leading-health-issues",
         "Leading health issues",
-        "This chapter is split into health topics so the indicators are not one "
-        "long list. Choose a topic to see its subsections. Each figure and table "
-        "is one indicator from the data file.",
+        "This chapter covers the major chronic, infectious, maternal and child, "
+        "and occupational health conditions for this place. Open a topic to see "
+        "its subsections. Each figure and table is one indicator from the data file.",
     ),
     (
         "09-health-behaviors",

@@ -29,6 +29,7 @@ from pathlib import Path
 import yaml
 
 import geographies
+import lhi_structure
 import reliability
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -828,6 +829,50 @@ def _md_heading(title, anchor):
     return f"## {text}" + (f" {{#{ident}}}" if ident else "")
 
 
+def _lhi_unique_rows(data):
+    seen = set()
+    rows = []
+    for item in data:
+        name = " ".join(str(item.get("indicator_name") or "").split())
+        key = name.casefold()
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        rows.append(item)
+    return rows
+
+
+def _lhi_overview(data):
+    """Chapter homepage: plain-language summary and a card for each topic."""
+    tree = lhi_structure.tree_from_placements(_lhi_unique_rows(data))
+    place = ((_config().get("county") or {}).get("name") or "this county").strip()
+    total = sum(item["indicators"] for item in tree)
+    cards = []
+    for item in tree:
+        subsections = "".join(
+            f"<li>{_esc(child['title'])}</li>" for child in item.get("subsections") or []
+        )
+        count = item["indicators"]
+        label = "indicator" if count == 1 else "indicators"
+        cards.append(
+            f'<a class="cha-lhi-card" href="#{_esc(item["id"])}" data-lhi="{_esc(item["id"])}">'
+            f'<h3>{_esc(item["title"])}</h3>'
+            f'<p class="cha-lhi-card-count">{count} {label}</p>'
+            f'<ul class="cha-lhi-card-subs">{subsections}</ul>'
+            f"</a>"
+        )
+    return (
+        '<section class="cha-lhi-home" id="overview" data-lhi-home>'
+        '<h2>What this chapter covers</h2>'
+        f"<p>Leading health issues covers the major chronic, infectious, "
+        f"maternal and child, and occupational health conditions tracked for "
+        f"{_esc(place)}. The chapter holds {total} indicators, grouped into "
+        f"health topics. Choose a topic to see its subsections and charts.</p>"
+        f'<div class="cha-lhi-cards">{"".join(cards)}</div>'
+        "</section>"
+    )
+
+
 def render_chapter(chapter, href=""):
     """Every indicator in a chapter, in file order. Empty when Athena wrote no rows.
 
@@ -847,11 +892,20 @@ def render_chapter(chapter, href=""):
     picker = geography_picker()
     if picker:
         parts.append(picker)
-    parts.append(stat_row(data, href=href or f"{chapter}.html", limit=3))
     sectioned = any(item.get("section") for item in data)
+    lhi_home = (
+        chapter == lhi_structure.CHAPTER_ID
+        and not sectioned
+        and any(_blank_reason(item.get("subchapter")) for item in data)
+    )
+    if lhi_home:
+        parts.append(_lhi_overview(data))
+    else:
+        parts.append(stat_row(data, href=href or f"{chapter}.html", limit=3))
     current_section = None
     current_subchapter = None
     current_sub = None
+    topic_open = False
     for items in _indicator_groups(data):
         figure = next((item for item in items if item.get("type") == "figure"), None)
         table_row = next((item for item in items if item.get("type") == "table"), None)
@@ -873,6 +927,15 @@ def render_chapter(chapter, href=""):
                 "",
             )
             if group and group != current_subchapter:
+                if topic_open:
+                    parts.append("</section>")
+                    topic_open = False
+                if lhi_home:
+                    slug = lhi_structure.slug_for(group)
+                    parts.append(
+                        f'<section class="cha-lhi-topic" id="{_esc(slug)}" data-lhi-topic="{_esc(slug)}">'
+                    )
+                    topic_open = True
                 parts.append(f'<h2 class="cha-subchapter">{_esc(group)}</h2>')
                 current_subchapter = group
                 current_sub = None
@@ -900,6 +963,8 @@ def render_chapter(chapter, href=""):
             f'<p class="cha-readout" data-cha-role="readout">{readout}</p>'
             f"{body}</section>"
         )
+    if topic_open:
+        parts.append("</section>")
     return "\n".join(parts)
 
 
