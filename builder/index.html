@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>County CHA builder</title>
+  <link rel="stylesheet" href="builder.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Internal · local only</p>
+      <h1>County CHA builder</h1>
+      <p class="lede">Pick a New York county, turn chapters and indicators on or off, set branding, and export a single-county bundle with no public county picker.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel controls" aria-labelledby="setup-title">
+      <h2 id="setup-title">County and branding</h2>
+      <label for="county-search">Search counties</label>
+      <input id="county-search" type="search" placeholder="Orange, Mid-Hudson, Erie…" autocomplete="off">
+
+      <label for="county-select">County</label>
+      <select id="county-select">
+        <option value="">Choose a county</option>
+      </select>
+
+      <label for="department-name">Department name</label>
+      <input id="department-name" type="text" placeholder="Orange County Department of Health">
+
+      <label for="hosted-url">Hosted URL</label>
+      <input id="hosted-url" type="url" placeholder="https://orange-county.thruline.io">
+
+      <div class="colors">
+        <div>
+          <label for="primary-color">Primary color</label>
+          <input id="primary-color" type="color" value="#0C3C5C">
+        </div>
+        <div>
+          <label for="accent-color">Accent color</label>
+          <input id="accent-color" type="color" value="#9A4518">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="save-manifest">Save Manifest</button>
+        <button type="button" id="build-bundle" class="primary">Build Single-County Bundle</button>
+      </div>
+
+      <label for="cli-command">CLI command</label>
+      <div class="cli-row">
+        <input id="cli-command" type="text" readonly>
+        <button type="button" id="copy-cli">Copy</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel workspace" aria-labelledby="chapters-title">
+      <div class="stats" id="stats" aria-live="polite">
+        <div><span class="stat-label">Chapters</span><strong id="stat-chapters">0</strong></div>
+        <div><span class="stat-label">LHI sub-chapters</span><strong id="stat-lhi">0</strong></div>
+        <div><span class="stat-label">Indicators included</span><strong id="stat-included">0</strong></div>
+        <div><span class="stat-label">Indicators excluded</span><strong id="stat-excluded">0</strong></div>
+      </div>
+
+      <div class="search-row">
+        <label for="indicator-search">Search indicators</label>
+        <input id="indicator-search" type="search" placeholder="Filter by indicator title">
+      </div>
+
+      <h2 id="chapters-title">Chapters and indicators</h2>
+      <div id="chapter-list" class="chapter-list">
+        <p class="empty">Choose a county to load its chapters.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="builder.js"></script>
+</body>
+</html>

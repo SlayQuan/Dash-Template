@@ -48,3 +48,6 @@ assets/coverage.json
 chapter-gen/eval/runs/
 plan.json
 prompt.txt
+
+# Local single-county CHA bundles from scripts/county_builder.py
+builds/

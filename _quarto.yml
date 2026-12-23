@@ -19,6 +19,8 @@ project:
   resources:
     - assets
     - data/narratives
+  # builder/ and builds/ are the local county CHA builder. They are not
+  # site inputs and must never be copied into _site/.
 
 # ── County-specific values are pulled in from county-config.yml ──
 # This keeps _quarto.yml identical across every county you build.
