@@ -171,3 +171,48 @@ summary list them as warnings. To give them a chapter:
 
 See [`REQUIREMENTS.md`](REQUIREMENTS.md) for the decisions behind these rules
 and the questions still open.
+
+## Chapter narrative (one-chapter proof of concept)
+
+After a chapter's indicators are on the site, [`NARRATIVE-RULES.md`](NARRATIVE-RULES.md)
+tells a writer how to turn those rows into textbook paragraphs.
+[`../scripts/narrative_gen.py`](../scripts/narrative_gen.py) builds that prompt,
+optionally asks Claude, and checks the result offline. The first test is one
+county and the smallest chapter: Orange County, Demographics (6 indicators).
+
+This path is for the owner. It is not a public "pick a county and generate"
+button.
+
+### One-chapter test in Cursor
+
+From the repo root. `--from-live` reads the published place JSON, so this
+needs no Athena sign-in.
+
+```bash
+# 1. Zero cost: print the prompt. Paste it into Claude by hand if you want.
+python scripts/narrative_gen.py prompt --place orange-county-ny --chapter demographics --from-live
+
+# 2. Ask Claude Sonnet (needs `pip install anthropic` and ANTHROPIC_API_KEY).
+#    Writes data/narratives/orange-county-ny/demographics.json and runs check.
+python scripts/narrative_gen.py generate --place orange-county-ny --chapter demographics --from-live
+
+#    Same call through AWS Bedrock:
+python scripts/narrative_gen.py generate --provider bedrock --place orange-county-ny --chapter demographics --from-live
+
+# 3. Recheck a file you already have.
+python scripts/narrative_gen.py check --place orange-county-ny --chapter demographics --from-live
+```
+
+`--place orange-county` also works. `--payload FILE` skips the download and
+reads a local place JSON. `--model` changes the Claude model (default
+`claude-sonnet-4-5`). `--out` changes the write path.
+
+`check` enforces the MUST rules: third-person voice, the banned-phrase list,
+Suppress / Caution / Not assessed wording, a one-sentence takeaway with no
+recommendation, and a paragraph for every indicator in the chapter.
+
+When `data/narratives/<place>/<chapter>.json` exists, the chapter page shows
+the opening at the top, each indicator paragraph above its chart, and the
+takeaway at the bottom. With no narrative file, the page is unchanged.
+
+Output shape: [`schema/chapter_narrative.schema.json`](schema/chapter_narrative.schema.json).

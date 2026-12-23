@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapter_map  # noqa: E402
 import geographies  # noqa: E402
 import lhi_structure  # noqa: E402
+import narrative_gen  # noqa: E402
 import pipeline_config  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -550,7 +551,7 @@ def build_place(name, rows, kind, region):
         "glance": glance_items(chapters),
         "chapters": chapters,
     }
-    return payload
+    return narrative_gen.attach_narratives(payload)
 
 
 def region_group_key(text):
@@ -1011,6 +1012,7 @@ def write_places(result, directory=PLACES_DIR):
         if not _SLUG.match(slug):
             raise ValueError(f"Refusing place file name {slug}")
         path = directory / f"{slug}.json"
+        narrative_gen.attach_narratives(payload)
         path.write_text(
             json.dumps(payload, separators=(",", ":"), ensure_ascii=False),
             encoding="utf-8",

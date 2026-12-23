@@ -526,6 +526,9 @@ a.cha-stat:focus-visible .cha-stat-name { text-decoration: underline; }
   color: var(--cha-accent);
 }
 .cha-readout { font-size: 1.08rem; margin-top: 0; }
+.cha-narrative { max-width: 68ch; margin: 0.4rem 0 0.9rem; }
+.cha-narrative-opening { margin-top: 0.2rem; }
+.cha-narrative-takeaway { margin-top: 1.4rem; font-weight: 560; }
 .cha-indicator { margin: 2rem 0 2.4rem; }
 .cha-indicator h2,
 .cha-indicator h3 { margin-bottom: 0.35rem; }

@@ -9,11 +9,15 @@ on:
       - "chapters/assessment/**"
       - "_quarto.yml"
       - "scripts/chapter_gen.py"
+      - "scripts/narrative_gen.py"
       - "scripts/site_plan.py"
       - "scripts/apply_plan.py"
       - "scripts/render_helpers.py"
+      - "scripts/place_payloads.py"
+      - "assets/js/place-flow.js"
       - "tests/test_chapter_gen.py"
       - "tests/test_site_plan.py"
+      - "tests/test_narrative_gen.py"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +34,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml pytest pandas
       - name: Rule checker and site plan tests
-        run: pytest -q tests/test_chapter_gen.py tests/test_site_plan.py
+        run: pytest -q tests/test_chapter_gen.py tests/test_site_plan.py tests/test_narrative_gen.py
       - name: Keyword baseline scorecard
         run: python scripts/chapter_gen.py eval
       # The plan for this site's county (pipeline.client_id in county-config.yml)
