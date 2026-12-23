@@ -767,7 +767,55 @@ export async function initPlaceFlow() {
     return text;
   }
 
-  function renderIndicator(place, payload, indicator) {
+  function narrativeParagraph(narrative, indicator) {
+    if (!narrative || !Array.isArray(narrative.indicators)) return "";
+    const id = indicator.indicator_id || indicator.id || "";
+    const name = String(indicator.name || indicator.title || "").trim().toLowerCase();
+    const hit = narrative.indicators.find((item) => {
+      if (!item) return false;
+      if (id && item.indicator_id === id) return true;
+      return String(item.title || "").trim().toLowerCase() === name;
+    });
+    return hit && hit.paragraph ? String(hit.paragraph) : "";
+  }
+
+  function chapterFileSlug(chapterId) {
+    return String(chapterId || "").replace(/^\d+-/, "");
+  }
+
+  async function fetchNarrative(slug, chapterId) {
+    const chapter = chapterFileSlug(chapterId);
+    const urls = [
+      asset(`data/narratives/${slug}/${chapter}.json`),
+      asset(`data/narratives/${slug}/${chapterId}.json`),
+    ];
+    if (slug === "orange-county") {
+      urls.push(asset(`data/narratives/orange-county-ny/${chapter}.json`));
+    }
+    for (const url of urls) {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (data && data.chapter_opening && Array.isArray(data.indicators)) return data;
+      } catch (error) {
+        /* missing narrative is the common case */
+      }
+    }
+    return null;
+  }
+
+  async function attachNarratives(payload) {
+    if (!payload || !Array.isArray(payload.chapters) || !payload.slug) return payload;
+    await Promise.all(payload.chapters.map(async (chapter) => {
+      if (chapter.narrative && chapter.narrative.chapter_opening) return;
+      const narrative = await fetchNarrative(payload.slug, chapter.id);
+      if (narrative) chapter.narrative = narrative;
+    }));
+    return payload;
+  }
+
+  function renderIndicator(place, payload, indicator, narrative) {
     const point = latest(indicator.points);
     const label = comparisonLabel(payload, point);
     const section = el("section", "cha-indicator");
@@ -782,6 +830,8 @@ export async function initPlaceFlow() {
       ? "Not available"
       : difference(point ? point[2] : null, point ? point[3] : null);
     section.append(el("p", "cha-readout", sentence(diff, label)));
+    const paragraph = narrativeParagraph(narrative, indicator);
+    if (paragraph) section.append(el("p", "cha-narrative", paragraph));
     const latestPane = el("div", "cha-latest");
     const chart = el("div", "cha-plot");
     chart.tabIndex = 0;
@@ -910,7 +960,7 @@ export async function initPlaceFlow() {
     panel.append(grid);
   }
 
-  function fillSubchapter(panel, payload, group) {
+  function fillSubchapter(panel, payload, group, narrative) {
     panel.replaceChildren();
     panel.append(el("h3", "cha-subchapter", group.title));
     let subsection = "";
@@ -919,7 +969,7 @@ export async function initPlaceFlow() {
         subsection = indicator.subsection;
         panel.append(el("h3", "cha-subsection", subsection));
       }
-      panel.append(renderIndicator(payload.place, payload, indicator));
+      panel.append(renderIndicator(payload.place, payload, indicator, narrative));
     });
     paintCharts();
   }
@@ -939,8 +989,11 @@ export async function initPlaceFlow() {
           subsection = indicator.subsection;
           section.append(el("h2", "cha-subsection", subsection));
         }
-        section.append(renderIndicator(payload.place, payload, indicator));
+        section.append(renderIndicator(payload.place, payload, indicator, chapter.narrative));
       });
+      if (chapter.narrative && chapter.narrative.closing_takeaway) {
+        section.append(el("p", "cha-narrative cha-narrative-takeaway", chapter.narrative.closing_takeaway));
+      }
       return;
     }
 
@@ -1050,7 +1103,7 @@ export async function initPlaceFlow() {
           });
           live.textContent = `Leading health issues overview, ${groups.reduce((sum, item) => sum + item.indicators.length, 0)} indicators.`;
         } else {
-          fillSubchapter(panel, payload, group);
+          fillSubchapter(panel, payload, group, chapter.narrative);
           live.textContent = `${group.title}, ${group.indicators.length} indicators.`;
         }
         moveInk();
@@ -1130,13 +1183,24 @@ export async function initPlaceFlow() {
       const section = el("section", "cha-section cha-chapter-block");
       section.id = `cha-ch-${chapter.id}`;
       section.append(el("h2", "", chapter.title));
-      if (chapter.intro) section.append(el("p", "", chapter.intro));
+      const narrative = chapter.narrative && typeof chapter.narrative === "object" ? chapter.narrative : null;
+      if (narrative && narrative.chapter_opening) {
+        section.append(el("p", "cha-narrative cha-narrative-opening", narrative.chapter_opening));
+      } else if (chapter.intro) {
+        section.append(el("p", "", chapter.intro));
+      }
       if (!chapter.indicators || !chapter.indicators.length) {
         section.append(el("p", "cha-empty", "No data loaded for this chapter yet."));
+        if (narrative && narrative.closing_takeaway) {
+          section.append(el("p", "cha-narrative cha-narrative-takeaway", narrative.closing_takeaway));
+        }
         host.append(section);
         return;
       }
       if (chapter.id === "08-leading-health-issues") {
+        if (narrative && narrative.closing_takeaway) {
+          section.dataset.chaTakeaway = narrative.closing_takeaway;
+        }
         host.append(section);
         renderLeadingHealthIssues(section, chapter, payload, host._chaAnimate || ((node, keyframes) => {
           if (keyframes.opacity != null) node.style.opacity = String(keyframes.opacity);
@@ -1147,6 +1211,9 @@ export async function initPlaceFlow() {
           if (keyframes.opacity != null) node.style.opacity = String(keyframes.opacity);
           return { finished: Promise.resolve(), stop() {} };
         }));
+        if (narrative && narrative.closing_takeaway) {
+          section.append(el("p", "cha-narrative cha-narrative-takeaway", narrative.closing_takeaway));
+        }
         return;
       }
       let subsection = "";
@@ -1155,8 +1222,11 @@ export async function initPlaceFlow() {
           subsection = indicator.subsection;
           section.append(el("h2", "cha-subsection", subsection));
         }
-        section.append(renderIndicator(payload.place, payload, indicator));
+        section.append(renderIndicator(payload.place, payload, indicator, narrative));
       });
+      if (narrative && narrative.closing_takeaway) {
+        section.append(el("p", "cha-narrative cha-narrative-takeaway", narrative.closing_takeaway));
+      }
       host.append(section);
     });
   }
@@ -1228,6 +1298,7 @@ export async function initPlaceFlow() {
     if (!slugOk(fileSlug)) throw new Error("That place is not in the list.");
     const cached = readCache(fileSlug);
     if (cached) {
+      await attachNarratives(cached);
       render(cached, false);
       show("dashboard");
       focusHeading(root.querySelector("#cha-dash-title"));
@@ -1241,6 +1312,7 @@ export async function initPlaceFlow() {
     const text = await response.text();
     const payload = JSON.parse(text);
     if (!payload || payload.slug !== fileSlug) throw new Error("That report could not be read.");
+    await attachNarratives(payload);
     writeCache(fileSlug, payload);
     render(payload, true);
     show("dashboard");

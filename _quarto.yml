@@ -18,6 +18,7 @@ project:
   # so Quarto will not see those paths unless they are listed here.
   resources:
     - assets
+    - data/narratives
 
 # ── County-specific values are pulled in from county-config.yml ──
 # This keeps _quarto.yml identical across every county you build.

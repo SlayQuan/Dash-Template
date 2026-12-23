@@ -30,6 +30,7 @@ import yaml
 
 import geographies
 import lhi_structure
+import narrative_gen
 import reliability
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -892,6 +893,9 @@ def render_chapter(chapter, href=""):
     picker = geography_picker()
     if picker:
         parts.append(picker)
+    narrative = narrative_gen.load_default_narrative(chapter)
+    if narrative and narrative.get("chapter_opening"):
+        parts.append(narrative_gen.narrative_html(narrative["chapter_opening"], "opening"))
     sectioned = any(item.get("section") for item in data)
     lhi_home = (
         chapter == lhi_structure.CHAPTER_ID
@@ -956,16 +960,31 @@ def render_chapter(chapter, href=""):
             body = _table_html(item, standalone=True)
         readout = _esc(_difference_sentence(item))
         key = geographies.indicator_key(name)
+        paragraph = narrative_gen.paragraph_for(
+            narrative,
+            indicator_id=site_plan_id(name),
+            title=name,
+        )
+        narrative_block = narrative_gen.narrative_html(paragraph) if paragraph else ""
         parts.append(
             f'<section class="cha-indicator" id="{anchor}" '
             f'data-cha-indicator="{_esc(key)}" data-cha-unit="{_esc(_unit(item))}">'
             f"<{heading}>{_esc(name)}</{heading}>"
             f'<p class="cha-readout" data-cha-role="readout">{readout}</p>'
+            f"{narrative_block}"
             f"{body}</section>"
         )
     if topic_open:
         parts.append("</section>")
+    if narrative and narrative.get("closing_takeaway"):
+        parts.append(narrative_gen.narrative_html(narrative["closing_takeaway"], "takeaway"))
     return "\n".join(parts)
+
+
+def site_plan_id(name):
+    """Stable indicator id used by generated narratives."""
+    import site_plan
+    return site_plan.indicator_id(name)
 
 
 def reliability_note():
