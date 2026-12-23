@@ -479,7 +479,8 @@ class RenderIntegrationTests(unittest.TestCase):
             }
         ]
         with patch.object(render_helpers, "load", return_value=rows), \
-             patch.object(ng, "load_default_narrative", return_value=None):
+             patch.object(ng, "load_default_narrative", return_value=None), \
+             patch.object(render_helpers, "_plotly_spec", return_value={"data": [], "layout": {}}):
             html = render_helpers.render_chapter("05-demographics")
         self.assertNotIn("cha-narrative", html)
         self.assertIn("<h2>Total population</h2>", html)
@@ -524,7 +525,8 @@ class RenderIntegrationTests(unittest.TestCase):
             },
         }
         with patch.object(render_helpers, "load", return_value=rows), \
-             patch.object(ng, "load_default_narrative", return_value=narrative):
+             patch.object(ng, "load_default_narrative", return_value=narrative), \
+             patch.object(render_helpers, "_plotly_spec", return_value={"data": [], "layout": {}}):
             html = render_helpers.render_chapter("05-demographics")
         opening_at = html.find("Demographics describes who lives in Orange County.")
         paragraph_at = html.find("In 2024, Orange County Total population was 411767 Population.")
