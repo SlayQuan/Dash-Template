@@ -17,6 +17,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+import lhi_structure
+
 ROOT = Path(__file__).resolve().parent.parent
 MAP_PATH = ROOT / "data" / "indicator-chapter-map.csv"
 
@@ -126,6 +128,7 @@ def load_lookup(path=MAP_PATH):
                 raise ValueError(f"{path}: '{title}' has no chapter")
             placement = {
                 "chapter": chapter,
+                "subchapter": str(row.get("subchapter") or "").strip(),
                 "subsection": str(row.get("subsection") or "").strip(),
                 "also_cite_in": str(row.get("also_cite_in") or "").strip(),
                 "secondary": _secondary_chapter(row.get("also_cite_in")),
@@ -182,6 +185,7 @@ def assign_rows(rows, path=MAP_PATH):
         found = _lookup(exact, folded, title) if title else None
         if found:
             item["chapter"] = found["chapter"]
+            item["subchapter"] = found["subchapter"]
             item["subsection"] = found["subsection"]
             item["_order"] = found["order"]
             item["_cite_rank"] = 0
@@ -189,6 +193,7 @@ def assign_rows(rows, path=MAP_PATH):
             if found["secondary"] and found["secondary"] != found["chapter"]:
                 copy = dict(item)
                 copy["chapter"] = found["secondary"]
+                copy["subchapter"] = ""
                 note = found["also_cite_in"]
                 if "leading-cause" in note.lower():
                     copy["subsection"] = "Leading causes of death"
@@ -203,6 +208,20 @@ def assign_rows(rows, path=MAP_PATH):
             )
             if _blank(item.get("subsection")):
                 item["subsection"] = ""
+            item["subchapter"] = ""
+            if item["chapter"] == lhi_structure.CHAPTER_ID and title:
+                try:
+                    subchapter, subsection = lhi_structure.classify(
+                        title,
+                        item.get("topic_area") or "",
+                        item.get("subsection") or "",
+                    )
+                    item["subchapter"] = subchapter
+                    item["subsection"] = subsection
+                except ValueError:
+                    item["subchapter"] = "Other"
+                    if _blank(item.get("subsection")):
+                        item["subsection"] = "Other"
             item["_order"] = 10**9
             item["_cite_rank"] = 0
             prepared.append(item)

@@ -673,6 +673,209 @@ export async function initPlaceFlow() {
     else section.append(el("p", "cha-empty", "No data loaded for this chapter yet."));
   }
 
+  function groupedSubchapters(chapter) {
+    const listed = Array.isArray(chapter.subchapters) ? chapter.subchapters : [];
+    const byTitle = new Map();
+    (chapter.indicators || []).forEach((indicator) => {
+      const title = indicator.subchapter || "Other";
+      if (!byTitle.has(title)) byTitle.set(title, []);
+      byTitle.get(title).push(indicator);
+    });
+    const order = listed.length
+      ? listed.map((item) => item.title)
+      : [...byTitle.keys()];
+    const seen = new Set();
+    const groups = [];
+    order.forEach((title) => {
+      const indicators = byTitle.get(title) || [];
+      if (!indicators.length || seen.has(title)) return;
+      seen.add(title);
+      const meta = listed.find((item) => item.title === title) || {};
+      groups.push({
+        id: meta.id || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "topic",
+        title,
+        indicators,
+      });
+    });
+    byTitle.forEach((indicators, title) => {
+      if (seen.has(title) || !indicators.length) return;
+      groups.push({
+        id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "topic",
+        title,
+        indicators,
+      });
+    });
+    return groups;
+  }
+
+  function fillSubchapter(panel, payload, group) {
+    panel.replaceChildren();
+    panel.append(el("h3", "cha-subchapter", group.title));
+    let subsection = "";
+    group.indicators.forEach((indicator) => {
+      if (indicator.subsection && indicator.subsection !== subsection) {
+        subsection = indicator.subsection;
+        panel.append(el("h3", "cha-subsection", subsection));
+      }
+      panel.append(renderIndicator(payload.place, payload, indicator));
+    });
+  }
+
+  function renderLeadingHealthIssues(section, chapter, payload, animate) {
+    /* Ported from https://www.interior.dev/docs/tabs (MIT) */
+    const INDICATOR = { type: "spring", stiffness: 620, damping: 42, mass: 0.35 };
+    const LEAVE = { duration: 0.12, ease: "easeOut" };
+    const ARRIVE = { duration: 0.2, ease: "easeOut", delay: 0.04 };
+    const INSTANT_TAB = { duration: 0 };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const groups = groupedSubchapters(chapter);
+    if (!groups.length) {
+      let subsection = "";
+      chapter.indicators.forEach((indicator) => {
+        if (indicator.subsection && indicator.subsection !== subsection) {
+          subsection = indicator.subsection;
+          section.append(el("h2", "cha-subsection", subsection));
+        }
+        section.append(renderIndicator(payload.place, payload, indicator));
+      });
+      return;
+    }
+
+    const wrap = el("div", "cha-lhi");
+    const selectWrap = el("div", "cha-lhi-select");
+    const selectId = "cha-lhi-topic";
+    const selectLabel = el("label", "", "Health topic");
+    selectLabel.htmlFor = selectId;
+    const select = document.createElement("select");
+    select.id = selectId;
+    groups.forEach((group) => {
+      const option = document.createElement("option");
+      option.value = group.id;
+      option.textContent = `${group.title} (${group.indicators.length})`;
+      select.append(option);
+    });
+    selectWrap.append(selectLabel, select);
+
+    const tablist = el("div", "cha-lhi-tabs");
+    tablist.setAttribute("role", "tablist");
+    tablist.setAttribute("aria-label", "Leading health issues topics");
+    tablist.setAttribute("aria-orientation", "horizontal");
+    const ink = el("span", "cha-lhi-ink");
+    ink.setAttribute("aria-hidden", "true");
+    tablist.append(ink);
+
+    const live = el("p", "visually-hidden");
+    live.setAttribute("aria-live", "polite");
+
+    const panel = el("div", "cha-lhi-panel");
+    panel.setAttribute("role", "tabpanel");
+    panel.tabIndex = 0;
+
+    const tabs = [];
+    groups.forEach((group, index) => {
+      const tab = el("button", "cha-lhi-tab");
+      tab.type = "button";
+      tab.id = `cha-lhi-tab-${group.id}`;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", "cha-lhi-panel");
+      tab.dataset.index = String(index);
+      const stack = el("span", "cha-lhi-tab-label");
+      const ghost = el("span", "cha-lhi-tab-ghost", `${group.title} (${group.indicators.length})`);
+      ghost.setAttribute("aria-hidden", "true");
+      const shown = el("span", "", `${group.title} (${group.indicators.length})`);
+      stack.append(ghost, shown);
+      tab.append(stack);
+      tablist.append(tab);
+      tabs.push(tab);
+    });
+    panel.id = "cha-lhi-panel";
+
+    let current = 0;
+    let moved = false;
+
+    function moveInk() {
+      const tab = tabs[current];
+      if (!tab) return;
+      ink.style.top = `${tab.offsetTop}px`;
+      ink.style.height = `${tab.offsetHeight}px`;
+      const next = {
+        x: tab.offsetLeft,
+        width: tab.offsetWidth,
+        opacity: 1,
+      };
+      animate(
+        ink,
+        next,
+        reduced.matches || !moved ? INSTANT_TAB : INDICATOR,
+      );
+    }
+
+    function show(index, { focusTab } = { focusTab: false }) {
+      const group = groups[index];
+      if (!group) return;
+      current = index;
+      tabs.forEach((tab, tabIndex) => {
+        const on = tabIndex === index;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        tab.classList.toggle("is-selected", on);
+      });
+      select.value = group.id;
+      panel.setAttribute("aria-labelledby", tabs[index].id);
+      const paint = () => {
+        fillSubchapter(panel, payload, group);
+        live.textContent = `${group.title}, ${group.indicators.length} indicators.`;
+        moveInk();
+      };
+      if (reduced.matches || !moved) {
+        paint();
+      } else {
+        animate(panel, { opacity: 0 }, LEAVE).finished.then(() => {
+          paint();
+          animate(panel, { opacity: 1 }, ARRIVE);
+        });
+      }
+      if (focusTab) tabs[index].focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        if (index === current) return;
+        moved = true;
+        show(index);
+      });
+      tab.addEventListener("keydown", (event) => {
+        let next = index;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = tabs.length - 1;
+        else if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          if (index !== current) {
+            moved = true;
+            show(index);
+          }
+          return;
+        } else return;
+        event.preventDefault();
+        tabs[next].focus();
+      });
+    });
+    select.addEventListener("change", () => {
+      const index = groups.findIndex((group) => group.id === select.value);
+      if (index < 0 || index === current) return;
+      moved = true;
+      show(index);
+    });
+    window.addEventListener("resize", moveInk);
+
+    wrap.append(selectWrap, tablist, live, panel);
+    section.append(wrap);
+    show(0);
+    requestAnimationFrame(moveInk);
+  }
+
   function renderChapters(payload) {
     const host = root.querySelector("[data-cha-dash-chapters]");
     host.replaceChildren();
@@ -684,6 +887,19 @@ export async function initPlaceFlow() {
       if (!chapter.indicators || !chapter.indicators.length) {
         section.append(el("p", "cha-empty", "No data loaded for this chapter yet."));
         host.append(section);
+        return;
+      }
+      if (chapter.id === "08-leading-health-issues") {
+        host.append(section);
+        renderLeadingHealthIssues(section, chapter, payload, host._chaAnimate || ((node, keyframes) => {
+          if (keyframes.opacity != null) node.style.opacity = String(keyframes.opacity);
+          if (keyframes.x != null || keyframes.width != null) {
+            if (keyframes.x != null) node.style.transform = `translateX(${keyframes.x}px)`;
+            if (keyframes.width != null) node.style.width = `${keyframes.width}px`;
+          }
+          if (keyframes.opacity != null) node.style.opacity = String(keyframes.opacity);
+          return { finished: Promise.resolve(), stop() {} };
+        }));
         return;
       }
       let subsection = "";
@@ -740,6 +956,8 @@ export async function initPlaceFlow() {
   function render(payload, steps) {
     if (steps) setStep("charts");
     renderHero(payload);
+    const host = root.querySelector("[data-cha-dash-chapters]");
+    host._chaAnimate = animate;
     renderChapters(payload);
     if (steps) setStep("glance");
     renderGlance(payload);

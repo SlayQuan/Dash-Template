@@ -32,6 +32,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapter_map  # noqa: E402
 import geographies  # noqa: E402
+import lhi_structure  # noqa: E402
 import pipeline_config  # noqa: E402
 import place_payloads  # noqa: E402
 
@@ -820,6 +821,22 @@ def _lookup(exact, folded, title):
     return folded.get(title.casefold())
 
 
+def _lhi_tree(titles_topics, map_path):
+    """Sub-chapter counts for Leading Health Issues titles in the CSV."""
+    exact, folded = chapter_map.load_lookup(map_path or chapter_map.MAP_PATH)
+    placed = []
+    for title, _topic in titles_topics:
+        found = _lookup(exact, folded, title)
+        if not found or found["chapter"] != lhi_structure.CHAPTER_ID:
+            continue
+        placed.append({
+            "indicator_title": title,
+            "subchapter": found.get("subchapter") or "",
+            "subsection": found.get("subsection") or "",
+        })
+    return lhi_structure.tree_from_placements(placed)
+
+
 def _chapter_rows(titles_topics, map_path):
     exact, folded = chapter_map.load_lookup(map_path or chapter_map.MAP_PATH)
     primary = defaultdict(int)
@@ -1219,9 +1236,11 @@ def build_report(grain, published_rows, default_geography, map_path=None):
 
     try:
         chapter_rows, unmapped = _chapter_rows(titles_topics, map_path)
+        lhi_tree = _lhi_tree(titles_topics, map_path)
         chapter_error = ""
     except (OSError, ValueError) as exc:
         chapter_rows, unmapped = [], []
+        lhi_tree = []
         chapter_error = safe_error(exc)
 
     trend_items = []
@@ -1306,7 +1325,9 @@ def build_report(grain, published_rows, default_geography, map_path=None):
             ),
             "chapters": (
                 "Chapter counts use data/indicator-chapter-map.csv. A title that file does not "
-                "list is unmapped. The keyword rule is a hint, not a mapping."
+                "list is unmapped. The keyword rule is a hint, not a mapping. "
+                "Leading health issues is split into sub-chapters and subsections so that "
+                "chapter is not one long list."
             ),
         },
         "totals": {
@@ -1342,6 +1363,7 @@ def build_report(grain, published_rows, default_geography, map_path=None):
             },
         },
         "chapters": chapter_rows,
+        "lhi_subchapters": lhi_tree,
         "chapter_error": chapter_error,
         "unmapped": unmapped,
         "title_check": _title_check(published_rows, orange_titles, default),
@@ -1657,6 +1679,18 @@ def render_report(report):
                 for item in report["chapters"]
             ],
         ))
+        tree = report.get("lhi_subchapters") or []
+        if tree:
+            rows = []
+            for item in tree:
+                rows.append([item["title"], "—", fmt_int(item["indicators"])])
+                for subsection in item.get("subsections") or []:
+                    rows.append([item["title"], subsection["title"], fmt_int(subsection["indicators"])])
+            parts.append(html_table(
+                "Leading health issues sub-chapters and subsections",
+                ["Sub-chapter", "Subsection", "Indicators"],
+                rows,
+            ))
     unmapped = report["unmapped"]
     parts.append(_p(
         f"{fmt_int(len(unmapped))} indicator "

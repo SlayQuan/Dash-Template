@@ -53,7 +53,7 @@ REVIEW_REASON = (
 )
 
 MAP_FIELDS = [
-    "chapter", "needs_review", "review_reason", "subsection", "also_cite_in",
+    "chapter", "needs_review", "review_reason", "subchapter", "subsection", "also_cite_in",
     "current_athena_chapter", "indicator_title", "topic_area", "measurement",
     "polarity", "nys_comparator_in_csv", "nys_excl_nyc_comparator_in_csv",
     "latest_oc_value_flag", "years_available", "latest_period",
@@ -244,11 +244,27 @@ def write_parquet(frame: pd.DataFrame, path: Path) -> None:
 def map_row(item, source_label, period):
     """A chapter-map row for a new indicator. needs_review stays yes."""
     title = item["indicator_name"]
+    subchapter = item.get("subchapter") or ""
+    subsection = item.get("subsection") or ""
+    if item.get("chapter") == "08-leading-health-issues" and not subchapter:
+        try:
+            import sys
+            from pathlib import Path
+            scripts = Path(__file__).resolve().parents[2] / "scripts"
+            if str(scripts) not in sys.path:
+                sys.path.insert(0, str(scripts))
+            import lhi_structure
+            subchapter, subsection = lhi_structure.placement_for(
+                title, item.get("topic") or "", subsection, item["chapter"]
+            )
+        except Exception:
+            subchapter = subchapter or ""
     return {
         "chapter": item["chapter"],
         "needs_review": "yes",
         "review_reason": REVIEW_REASON,
-        "subsection": item.get("subsection") or "",
+        "subchapter": subchapter,
+        "subsection": subsection,
         "also_cite_in": item.get("also_cite_in") or "",
         "current_athena_chapter": item["chapter"],
         "indicator_title": title,

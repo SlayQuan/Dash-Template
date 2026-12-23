@@ -37,6 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapter_map  # noqa: E402
 import geographies  # noqa: E402
+import lhi_structure  # noqa: E402
 import pipeline_config  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,8 +73,9 @@ CHAPTERS = (
     (
         "08-leading-health-issues",
         "Leading health issues",
-        "This chapter lists the illnesses and conditions in the data file for "
-        "this section. Each figure and table is one indicator from that file.",
+        "This chapter is split into health topics so the indicators are not one "
+        "long list. Choose a topic to see its subsections. Each figure and table "
+        "is one indicator from the data file.",
     ),
     (
         "09-health-behaviors",
@@ -458,12 +460,15 @@ def _indicator_shell(row, points):
     unit = row.get("unit") or ""
     source = _source(row)
     subsection = row.get("subsection") or ""
+    subchapter = row.get("subchapter") or ""
     if unit:
         item["unit"] = unit
     if source:
         item["source"] = source
     if subsection:
         item["subsection"] = subsection
+    if subchapter:
+        item["subchapter"] = subchapter
     return item
 
 
@@ -505,6 +510,8 @@ def build_place(name, rows, kind, region):
         item = _indicator_shell(sample, points)
         if row.get("subsection"):
             item["subsection"] = row["subsection"]
+        if row.get("subchapter"):
+            item["subchapter"] = row["subchapter"]
         chapter_id = row.get("chapter") or "08-leading-health-issues"
         if chapter_id in buckets:
             buckets[chapter_id].append(item)
@@ -513,12 +520,15 @@ def build_place(name, rows, kind, region):
 
     chapters = []
     for chapter_id, title, intro in CHAPTERS:
-        chapters.append({
+        chapter = {
             "id": chapter_id,
             "title": title,
             "intro": intro,
             "indicators": buckets[chapter_id],
-        })
+        }
+        if chapter_id == lhi_structure.CHAPTER_ID:
+            chapter["subchapters"] = lhi_structure.tree_from_placements(buckets[chapter_id])
+        chapters.append(chapter)
     if extras:
         extra_buckets = defaultdict(list)
         for chapter_id, item in extras:

@@ -836,7 +836,7 @@ def render_chapter(chapter, href=""):
 
     Rows sorted by a chapter plan carry a "section"; each new section starts
     with a Markdown heading, and the indicator headings move one level down.
-    With no plan, a lookup subsection is an HTML heading instead.
+    With no plan, a lookup subchapter or subsection is an HTML heading instead.
     A heading is written only when a row in the file has that section, so a
     source that is not in the file leaves no empty heading.
     """
@@ -850,6 +850,7 @@ def render_chapter(chapter, href=""):
     parts.append(stat_row(data, href=href or f"{chapter}.html", limit=3))
     sectioned = any(item.get("section") for item in data)
     current_section = None
+    current_subchapter = None
     current_sub = None
     for items in _indicator_groups(data):
         figure = next((item for item in items if item.get("type") == "figure"), None)
@@ -863,14 +864,26 @@ def render_chapter(chapter, href=""):
                 parts.append("\n" + _md_heading(item.get("section"), item.get("section_id")) + "\n")
             heading = "h3"
         else:
+            group = next(
+                (_blank_reason(row.get("subchapter")) for row in items if _blank_reason(row.get("subchapter"))),
+                "",
+            )
             sub = next(
                 (_blank_reason(row.get("subsection")) for row in items if _blank_reason(row.get("subsection"))),
                 "",
             )
+            if group and group != current_subchapter:
+                parts.append(f'<h2 class="cha-subchapter">{_esc(group)}</h2>')
+                current_subchapter = group
+                current_sub = None
             if sub and sub != current_sub:
-                parts.append(f'<h2 class="cha-subsection">{_esc(sub)}</h2>')
+                level = "h3" if group else "h2"
+                parts.append(f'<{level} class="cha-subsection">{_esc(sub)}</{level}>')
                 current_sub = sub
-            heading = "h3" if sub else "h2"
+            if group:
+                heading = "h4" if sub else "h3"
+            else:
+                heading = "h3" if sub else "h2"
         name = str(item.get("indicator_name") or "Indicator")
         kind = item.get("type") or "figure"
         anchor = _esc(f'{chapter}-{kind}-{item.get("number")}')
