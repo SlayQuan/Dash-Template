@@ -461,6 +461,76 @@ a.cha-stat:focus-visible .cha-stat-name { text-decoration: underline; }
 .cha-indicator h2,
 .cha-indicator h3 { margin-bottom: 0.35rem; }
 .cha-subsection { margin: 2.5rem 0 0.4rem; }
+.cha-subchapter { margin: 2.2rem 0 0.4rem; }
+.cha-lhi { margin-top: 1rem; }
+.cha-lhi-select { display: none; margin: 0 0 1rem; }
+.cha-lhi-select label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.cha-lhi-select select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--cha-line);
+  border-radius: 12px;
+  background: var(--cha-surface);
+  color: var(--cha-ink);
+  font: inherit;
+}
+.cha-lhi-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.1rem;
+  padding: 0.3rem;
+  overflow: visible;
+  border: 1px solid var(--cha-line);
+  border-radius: 14px;
+  background: var(--cha-surface);
+}
+.cha-lhi-ink {
+  position: absolute;
+  top: 0.3rem;
+  left: 0;
+  height: calc(100% - 0.6rem);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cha-nav) 12%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+.cha-lhi-tab {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cha-muted);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.cha-lhi-tab-label { display: grid; }
+.cha-lhi-tab-ghost,
+.cha-lhi-tab-label > span:last-child { grid-area: 1 / 1; }
+.cha-lhi-tab-ghost { visibility: hidden; font-weight: 750; }
+.cha-lhi-tab.is-selected {
+  color: var(--cha-ink);
+  font-weight: 750;
+  background: color-mix(in srgb, var(--cha-nav) 12%, transparent);
+}
+.cha-lhi-tab:focus-visible {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 2px;
+}
+.cha-lhi-panel:focus-visible {
+  outline: 2px solid var(--cha-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .cha-lhi-select { display: block; }
+  .cha-lhi-tabs { display: none; }
+}
 /* Chapters sorted by a plan: room between the summary cards and the first section heading. */
 .cha-stats + section.level2 { margin-top: 2.6rem; }
 .cha-methods { margin: 1.25rem 0 1.75rem; }

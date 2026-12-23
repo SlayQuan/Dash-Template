@@ -432,7 +432,7 @@ def main():
     written = convert.write_chapter_json(
         rows,
         out_dir,
-        extra_cols=["suppressed", "subsection", "reliability", "reliability_reason", "source_url"],
+        extra_cols=["suppressed", "subchapter", "subsection", "reliability", "reliability_reason", "source_url"],
     )
     print(f"\n✅  Done. Wrote {written} chapter file(s) to {out_dir}")
 
