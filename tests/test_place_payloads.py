@@ -78,12 +78,18 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(by_year[2022][2], 16.4)
         self.assertEqual(by_year[2022][3], 12.1)
         self.assertNotEqual(by_year[2021][3], 99)
+        self.assertEqual(smoke["trend"]["years"], 2)
+        self.assertEqual(smoke["trend"]["first"], "2021")
+        self.assertEqual(smoke["trend"]["last"], "2022")
+        self.assertEqual(smoke["reliability"], "Not assessed")
         self.assertNotIn("rate_percent", json.dumps(orange))
         self.assertNotIn("data_notes", json.dumps(orange))
         self.assertNotIn("extract_month", json.dumps(orange))
         sizes = place_payloads.payload_sizes(_built()["payloads"])
         self.assertGreaterEqual(sizes["places"], 4)
         self.assertLess(sizes["bytes_max"], 20000)
+        self.assertIn("year_end", place_payloads.SERIES_SQL)
+        self.assertNotIn("PARTITION BY indicator_name, geography\n", place_payloads.SERIES_SQL)
 
     def test_chapters_follow_the_map_and_demographics_keywords(self):
         orange = _built()["payloads"]["orange-county"]
@@ -382,11 +388,205 @@ class LineupTests(unittest.TestCase):
         self.assertNotIn("drop table", view.lower())
 
 
+class TrendUiTests(unittest.TestCase):
+    def test_dashboard_script_draws_a_toggleable_comparison_trend(self):
+        script = (ROOT / "assets" / "js" / "place-flow.js").read_text(encoding="utf-8")
+        self.assertIn("Trend over time", script)
+        self.assertIn("Latest year", script)
+        self.assertIn("cha-chart-toggle", script)
+        self.assertIn("trendSpec", script)
+        self.assertIn("comparisonValues", script)
+        self.assertIn('dash: "dash"', script)
+        self.assertIn("reliabilityBadge", script)
+        self.assertIn("cha-headline", script)
+        self.assertIn("yearsTable(place, payload, indicator)", script)
+        self.assertIn("paintCharts", script)
+        self.assertIn("cha-place-v2:", script)
+        charts = (ROOT / "assets" / "js" / "cha-charts.js").read_text(encoding="utf-8")
+        self.assertIn('trace.type === "scatter"', charts)
+        self.assertIn("export function loadPlotly", charts)
+        self.assertIn("svg.cha-trend-fallback", charts)
+        self.assertIn("cha-trend-fallback", script)
+        css = (ROOT / "theme" / "extras.css").read_text(encoding="utf-8")
+        self.assertIn(".cha-chart-toggle", css)
+        self.assertIn(".cha-trend-plot", css)
+        self.assertIn(".cha-headline", css)
+
+
+class ChapterAlignTests(unittest.TestCase):
+    MISSING = (
+        "Teen fertility rate per 1,000 (births to mothers aged 10-14 years/female population aged 10-14 years)",
+        "Maternal mortality rate per 100,000 live births",
+        "Otitis media hospitalization rate per 10,000 - Aged 0-4 years",
+        "Chlamydia case rate per 100,000 females - Aged 15-19 years",
+        "Chlamydia case rate per 100,000 females - Aged 15-44 years",
+        "Chlamydia case rate per 100,000 females - Aged 20-24 years",
+        "Acute hepatitis B incidence per 100,000",
+        "Meningococcal incidence per 100,000",
+        "Mumps incidence per 100,000",
+        "Incidence of malignant mesothelioma per 100,000 persons aged 15 years and older",
+    )
+
+    def _map_lhi_rows(self):
+        import csv
+        path = ROOT / "data" / "indicator-chapter-map.csv"
+        with path.open(newline="", encoding="utf-8") as handle:
+            return [
+                row for row in csv.DictReader(handle)
+                if row["chapter"] == "08-leading-health-issues"
+                and not str(row.get("review_reason") or "").startswith("New public-source")
+            ]
+
+    def _payload_from_map(self):
+        indicators = []
+        for index, row in enumerate(self._map_lhi_rows()):
+            title = row["indicator_title"]
+            suppressed = title in {
+                "Otitis media hospitalization rate per 10,000 - Aged 0-4 years",
+                "Incidence of malignant mesothelioma per 100,000 persons aged 15 years and older",
+            }
+            indicators.append({
+                "name": title,
+                "unit": "per 100,000",
+                "source": "NYS Community Health Indicator Reports",
+                "subchapter": row["subchapter"],
+                "subsection": row["subsection"],
+                "reliability": "Suppress" if suppressed else "Not assessed",
+                "points": [
+                    [2021, "2021", None if suppressed else 10 + index, 9.5, 1 if suppressed else 0, 0],
+                    [2022, "2022", None if suppressed else 11 + index, 9.8, 1 if suppressed else 0, 0],
+                ],
+            })
+        return {
+            "place": "Orange County",
+            "slug": "orange-county",
+            "comparison": "New York State excluding NYC",
+            "chapters": [{
+                "id": "08-leading-health-issues",
+                "indicators": indicators,
+            }],
+        }
+
+    def _public_row(self, title, number, kind):
+        return {
+            "indicator_name": title,
+            "chapter": "08-leading-health-issues",
+            "type": kind,
+            "number": number,
+            "source": "County extract",
+            "year": 2022,
+            "geography": "Orange County",
+            "value": 12.0,
+            "comparison_value": 10.0,
+            "comparison_label": "New York State",
+            "unit": "per 100,000",
+            "notes": "",
+            "caption": title,
+            "alt_text": title,
+            "suppressed": False,
+            "reliability": "Not assessed",
+            "reliability_reason": "No event count, standard error, or confidence interval was available to rate this estimate.",
+            "subchapter": "Cancer",
+            "subsection": "Incidence",
+        }
+
+    def test_static_chapter_gains_the_ten_missing_chirs_indicators(self):
+        payload = self._payload_from_map()
+        self.assertEqual(len(payload["chapters"][0]["indicators"]), 210)
+        existing = []
+        number = 1
+        missing = {name.casefold() for name in self.MISSING}
+        for indicator in payload["chapters"][0]["indicators"]:
+            if indicator["name"].casefold() in missing:
+                continue
+            existing.append(self._public_row(indicator["name"], number, "table"))
+            existing.append(self._public_row(indicator["name"], number, "figure"))
+            number += 1
+        self.assertEqual(number - 1, 200)
+
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "08-leading-health-issues.json"
+            path.write_text(json.dumps(existing), encoding="utf-8")
+            result = place_payloads.align_lhi_chapter(payload, tmp)
+            written = json.loads(path.read_text(encoding="utf-8"))
+
+        names = []
+        seen = set()
+        for row in written:
+            key = row["indicator_name"].casefold()
+            if key not in seen:
+                seen.add(key)
+                names.append(row["indicator_name"])
+        self.assertTrue(result["wrote"])
+        self.assertEqual(result["kept"], 200)
+        self.assertEqual(result["added"], 10)
+        self.assertEqual(result["indicators"], 210)
+        self.assertEqual(len(names), 210)
+        self.assertEqual(sorted(result["missing"]), sorted(self.MISSING))
+        kept = next(row for row in written if row["indicator_name"] == names[0] and row["type"] == "figure")
+        self.assertEqual(kept["comparison_label"], "New York State")
+        self.assertEqual(kept["reliability"], "Not assessed")
+        added = next(
+            row for row in written
+            if row["indicator_name"] == "Maternal mortality rate per 100,000 live births"
+            and row["type"] == "figure"
+        )
+        self.assertEqual(added["comparison_label"], "New York State excluding NYC")
+        self.assertEqual(added["year"], 2022)
+        self.assertEqual(added["dataset"], "chirs")
+        figures = [row for row in written if row["type"] == "figure"]
+        tables = [row for row in written if row["type"] == "table"]
+        self.assertEqual(len(figures), 210)
+        self.assertEqual(len(tables), 210)
+        self.assertEqual([row["number"] for row in figures], list(range(1, 211)))
+
+    def test_aligned_chapter_renderer_counts_210_indicators(self):
+        import render_helpers
+        from unittest.mock import patch
+
+        payload = self._payload_from_map()
+        existing = []
+        number = 1
+        missing = {name.casefold() for name in self.MISSING}
+        for indicator in payload["chapters"][0]["indicators"]:
+            if indicator["name"].casefold() in missing:
+                continue
+            row = self._public_row(indicator["name"], number, "figure")
+            row["subchapter"] = indicator["subchapter"]
+            row["subsection"] = indicator["subsection"]
+            existing.append(row)
+            table = dict(row)
+            table["type"] = "table"
+            existing.append(table)
+            number += 1
+
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "08-leading-health-issues.json").write_text(json.dumps(existing), encoding="utf-8")
+            place_payloads.align_lhi_chapter(payload, tmp)
+            aligned = json.loads(Path(tmp, "08-leading-health-issues.json").read_text(encoding="utf-8"))
+
+        with patch.object(render_helpers, "load", return_value=aligned):
+            html = render_helpers.render_chapter("08-leading-health-issues")
+        self.assertIn("The chapter holds 210 indicators", html)
+        self.assertIn("Maternal mortality rate per 100,000 live births", html)
+        self.assertIn("55 indicators", html)
+        self.assertIn("27 indicators", html)
+        self.assertIn("4 indicators", html)
+        self.assertEqual(html.count('class="cha-indicator"'), 210)
+        self.assertIn("cha-badge", html)
+        self.assertIn("cha-table", html)
+        self.assertIn("Not assessed", html)
+
+
 class ShellTests(unittest.TestCase):
     def test_shell_is_absent_without_an_index_and_present_with_one(self):
         self.assertEqual(place_flow.markup(index_path=ROOT / "assets" / "places" / "missing-index.json"), "")
         path = FIXTURES / "chirs_series_sample.json"
         html = place_flow.markup(index_path=path)
+        self.assertIn("cha-place-v2:", html)
+        self.assertIn("Trend over time", html)
         self.assertIn('role="combobox"', html)
         self.assertIn('aria-autocomplete="list"', html)
         self.assertIn('role="listbox"', html)

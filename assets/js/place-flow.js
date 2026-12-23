@@ -8,7 +8,7 @@
  * The search box follows the ARIA combobox pattern.
  */
 
-const CACHE_PREFIX = "cha-place-v1:";
+const CACHE_PREFIX = "cha-place-v2:";
 const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 };
 const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 };
 const INSTANT = { duration: 0 };
@@ -536,7 +536,7 @@ export async function initPlaceFlow() {
     return listNode;
   }
 
-  function yearsTable(place, label, indicator) {
+  function yearsTable(place, payload, indicator) {
     const wrap = el("div", "cha-table-wrap");
     wrap.tabIndex = 0;
     wrap.setAttribute("role", "region");
@@ -545,6 +545,8 @@ export async function initPlaceFlow() {
     const caption = el("caption", "", `All years. ${indicator.name}`);
     const head = el("thead");
     const headRow = el("tr");
+    const latestPoint = latest(indicator.points);
+    const label = comparisonLabel(payload, latestPoint);
     ["Year", place, label].forEach((text) => headRow.append(el("th", "", text)));
     headRow.querySelectorAll("th").forEach((cell) => cell.scope = "col");
     head.append(headRow);
@@ -565,46 +567,194 @@ export async function initPlaceFlow() {
     return wrap;
   }
 
-  function trend(place, indicator) {
-    const numeric = indicator.points.filter((point) => !point[4] && point[2] !== null);
-    if (numeric.length < 2) return null;
+  function reliabilityBadge(indicator, point) {
+    const suppressed = Boolean(point && point[4]);
+    const label = suppressed ? "Suppress" : (indicator.reliability || "Not assessed");
+    const slug = {
+      Reportable: "reportable",
+      Caution: "caution",
+      Suppress: "suppress",
+      "Not assessed": "unknown",
+    }[label] || "unknown";
+    const wrap = el("p", "cha-stat-rating");
+    const box = el("span", "cha-reliability");
+    box.append(el("span", `cha-badge cha-badge-${slug}`, label));
+    if (indicator.reliability_reason) {
+      box.append(el("span", "cha-reliability-reason", indicator.reliability_reason));
+    }
+    wrap.append(box);
+    return wrap;
+  }
+
+  function trendSeries(indicator) {
+    const points = indicator.points || [];
+    const placeValues = [];
+    const comparisonValues = [];
+    const years = [];
+    points.forEach((point) => {
+      years.push(point[1] || String(point[0] || ""));
+      placeValues.push(!point[4] && point[2] !== null && point[2] !== undefined ? Number(point[2]) : null);
+      comparisonValues.push(point[3] === null || point[3] === undefined ? null : Number(point[3]));
+    });
+    const placeCount = placeValues.filter((value) => value !== null).length;
+    return { years, placeValues, comparisonValues, placeCount };
+  }
+
+  function trendSpec(place, payload, indicator) {
+    const series = trendSeries(indicator);
+    if (series.placeCount < 2) return null;
+    const point = latest(indicator.points);
+    const label = comparisonLabel(payload, point);
+    const unit = indicator.unit || "";
+    const first = indicator.points.find((item) => !item[4] && item[2] !== null);
+    const last = [...indicator.points].reverse().find((item) => !item[4] && item[2] !== null);
+    const hasComparison = series.comparisonValues.some((value) => value !== null);
+    const alt = (
+      `Trend of ${indicator.name} in ${place}` +
+      (first && last ? `. ${first[1]}: ${formatNumber(first[2])}. ${last[1]}: ${formatNumber(last[2])}.` : ".") +
+      (hasComparison ? ` The dashed line is ${label}.` : " No comparison was reported.") +
+      " The table lists every year."
+    );
+    const data = [{
+      type: "scatter",
+      mode: "lines+markers",
+      name: place,
+      x: series.years,
+      y: series.placeValues,
+      line: { width: 3 },
+      marker: { size: 8 },
+      meta: { series: "a" },
+      hovertemplate: `<b>${place}</b><br>Year: %{x}<br>Value: %{y}${unit ? ` ${unit}` : ""}<extra></extra>`,
+      connectgaps: false,
+    }];
+    if (hasComparison) {
+      data.push({
+        type: "scatter",
+        mode: "lines+markers",
+        name: label,
+        x: series.years,
+        y: series.comparisonValues,
+        line: { width: 3, dash: "dash" },
+        marker: { size: 7, symbol: "diamond" },
+        meta: { series: "b" },
+        hovertemplate: `<b>${label}</b><br>Year: %{x}<br>Value: %{y}${unit ? ` ${unit}` : ""}<extra></extra>`,
+        connectgaps: false,
+      });
+    }
+    return {
+      data,
+      layout: {
+        height: 280,
+        margin: { l: 48, r: 16, t: 16, b: 56 },
+        showlegend: true,
+        legend: { orientation: "h", y: -0.28 },
+        xaxis: { title: { text: "Year" }, tickangle: series.years.length > 8 ? -40 : 0, automargin: true },
+        yaxis: { title: { text: unit || "Value" }, automargin: true, rangemode: "tozero" },
+      },
+      config: { responsive: true, displayModeBar: false },
+      alt,
+    };
+  }
+
+  function trendFallback(place, payload, indicator) {
+    const series = trendSeries(indicator);
+    if (series.placeCount < 2) return null;
     const width = 640;
-    const height = 160;
-    const pad = 16;
-    const values = numeric.map((point) => Number(point[2]));
+    const height = 200;
+    const padX = 36;
+    const padY = 24;
+    const values = series.placeValues.concat(series.comparisonValues).filter((value) => value !== null);
     const min = Math.min(...values);
     const max = Math.max(...values);
     const span = max - min || 1;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "cha-trend-fallback");
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.setAttribute("role", "img");
-    const first = numeric[0];
-    const last = numeric[numeric.length - 1];
-    svg.setAttribute(
-      "aria-label",
-      `Trend of ${indicator.name} in ${place}. ${first[1]}: ${formatNumber(first[2])}. ${last[1]}: ${formatNumber(last[2])}.`,
-    );
-    const coords = numeric.map((point, index) => {
-      const x = pad + (index * (width - pad * 2)) / (numeric.length - 1);
-      const y = height - pad - ((Number(point[2]) - min) / span) * (height - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    const spec = trendSpec(place, payload, indicator);
+    svg.setAttribute("aria-label", spec ? spec.alt : `Trend of ${indicator.name} in ${place}.`);
+    const xAt = (index) => padX + (index * (width - padX * 2)) / Math.max(series.years.length - 1, 1);
+    const yAt = (value) => height - padY - ((value - min) / span) * (height - padY * 2);
+    function polyline(valuesForLine, stroke, dash) {
+      const coords = [];
+      valuesForLine.forEach((value, index) => {
+        if (value === null) return;
+        coords.push(`${xAt(index).toFixed(1)},${yAt(value).toFixed(1)}`);
+      });
+      if (coords.length < 2) return;
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      poly.setAttribute("points", coords.join(" "));
+      poly.setAttribute("fill", "none");
+      poly.setAttribute("stroke", stroke);
+      poly.setAttribute("stroke-width", "3");
+      if (dash) poly.setAttribute("stroke-dasharray", "7 5");
+      svg.append(poly);
+    }
+    polyline(series.placeValues, "var(--cha-series-a)");
+    polyline(series.comparisonValues, "var(--cha-series-b)", true);
+    const firstYear = series.years[0] || "";
+    const lastYear = series.years[series.years.length - 1] || "";
+    [[padX, firstYear, "start"], [width - padX, lastYear, "end"]].forEach(([x, text, anchor]) => {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", String(x));
+      label.setAttribute("y", String(height - 6));
+      label.setAttribute("text-anchor", anchor);
+      label.textContent = text;
+      svg.append(label);
     });
-    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-    poly.setAttribute("points", coords.join(" "));
-    poly.setAttribute("fill", "none");
-    poly.setAttribute("stroke", "var(--cha-series-a)");
-    poly.setAttribute("stroke-width", "3");
-    svg.append(poly);
+    return svg;
+  }
+
+  function trend(place, payload, indicator) {
+    const spec = trendSpec(place, payload, indicator);
+    if (!spec) return null;
     const figure = el("figure", "cha-trend");
-    figure.append(svg);
-    figure.append(el("figcaption", "", "Trend across the years in the file. The table lists every year."));
+    const plot = el("div", "cha-plot cha-trend-plot");
+    plot.tabIndex = 0;
+    plot.setAttribute("role", "group");
+    plot.setAttribute("aria-label", spec.alt);
+    plot.setAttribute("data-cha-plotly", JSON.stringify(spec));
+    const fallback = trendFallback(place, payload, indicator);
+    if (fallback) plot.append(fallback);
+    figure.append(plot);
+    figure.append(el("figcaption", "", "Trend across the years in the file. The solid line is this place. The dashed line is the comparison when the file has it. The table lists every year."));
     return figure;
+  }
+
+  function chartToggle(latestPane, trendPane) {
+    const wrap = el("div", "cha-chart-toggle");
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Chart view");
+    const latestBtn = el("button", "cha-chart-toggle-btn", "Latest year");
+    const trendBtn = el("button", "cha-chart-toggle-btn", "Trend over time");
+    latestBtn.type = "button";
+    trendBtn.type = "button";
+    function show(which) {
+      const trendOn = which === "trend";
+      latestPane.hidden = trendOn;
+      trendPane.hidden = !trendOn;
+      latestBtn.setAttribute("aria-pressed", trendOn ? "false" : "true");
+      trendBtn.setAttribute("aria-pressed", trendOn ? "true" : "false");
+      latestBtn.classList.toggle("is-selected", !trendOn);
+      trendBtn.classList.toggle("is-selected", trendOn);
+      if (trendOn) {
+        trendPane.querySelectorAll("[data-cha-plotly]").forEach((host) => {
+          if (window.Plotly && host.dataset.chaDrawn) window.Plotly.Plots.resize(host);
+        });
+      }
+    }
+    latestBtn.addEventListener("click", () => show("latest"));
+    trendBtn.addEventListener("click", () => show("trend"));
+    wrap.append(latestBtn, trendBtn);
+    show("latest");
+    return wrap;
   }
 
   function altText(place, indicator, point, label) {
     const year = point && point[1] ? ` in ${point[1]}` : "";
+    const rating = point && point[4] ? "Suppress" : (indicator.reliability || "Not assessed");
     if (!point || point[4]) {
-      return `${indicator.name}${year} is suppressed for ${place}. A suppressed value is not zero. Reliability: Suppress.`;
+      return `${indicator.name}${year} is suppressed for ${place}. A suppressed value is not zero. Reliability: ${rating}.`;
     }
     const shown = withUnit(formatNumber(point[2]) || "Not available", indicator.unit);
     let text = `${indicator.name}${year}. ${place}: ${shown}.`;
@@ -613,7 +763,7 @@ export async function initPlaceFlow() {
       text += ` ${label}: ${withUnit(formatNumber(point[3]), indicator.unit)}. `;
       text += sentence(difference(point[2], point[3]), label);
     }
-    text += " Reliability: Not assessed.";
+    text += ` Reliability: ${rating}.`;
     return text;
   }
 
@@ -670,23 +820,37 @@ export async function initPlaceFlow() {
     const label = comparisonLabel(payload, point);
     const section = el("section", "cha-indicator");
     section.append(el("h3", "", indicator.name));
+    const shown = !point || point[4]
+      ? (point && point[4] ? "Suppressed" : "Not available")
+      : withUnit(formatNumber(point[2]) || "Not available", indicator.unit);
+    const yearBit = point && point[1] ? ` in ${point[1]}` : "";
+    section.append(el("p", "cha-headline", `${place}: ${shown}${yearBit}`));
+    section.append(reliabilityBadge(indicator, point));
     const diff = !point || point[4]
       ? "Not available"
       : difference(point ? point[2] : null, point ? point[3] : null);
     section.append(el("p", "cha-readout", sentence(diff, label)));
     const paragraph = narrativeParagraph(narrative, indicator);
     if (paragraph) section.append(el("p", "cha-narrative", paragraph));
+    const latestPane = el("div", "cha-latest");
     const chart = el("div", "cha-plot");
     chart.tabIndex = 0;
     chart.setAttribute("role", "group");
     chart.setAttribute("aria-label", altText(place, indicator, point, label));
     chart.append(bars(place, label, point, indicator.unit || ""));
+    latestPane.append(chart);
+    if (point && !point[4] && point[2] !== null) latestPane.append(legend(place, label, point));
     const viz = el("div", "cha-viz");
-    viz.append(chart);
-    if (point && !point[4] && point[2] !== null) viz.append(legend(place, label, point));
-    const line = trend(place, indicator);
-    if (line) viz.append(line);
-    viz.append(yearsTable(place, label, indicator));
+    const line = trend(place, payload, indicator);
+    if (line) {
+      const trendPane = el("div", "cha-trend-pane");
+      trendPane.append(line);
+      viz.append(chartToggle(latestPane, trendPane));
+      viz.append(latestPane, trendPane);
+    } else {
+      viz.append(latestPane);
+    }
+    viz.append(yearsTable(place, payload, indicator));
     section.append(viz);
     const bits = [];
     if (indicator.source) bits.push(`Source ${indicator.source}`);
@@ -807,6 +971,7 @@ export async function initPlaceFlow() {
       }
       panel.append(renderIndicator(payload.place, payload, indicator, narrative));
     });
+    paintCharts();
   }
 
   function renderLeadingHealthIssues(section, chapter, payload, animate) {
@@ -1105,6 +1270,16 @@ export async function initPlaceFlow() {
     hero.append(meta);
   }
 
+  async function paintCharts() {
+    try {
+      const charts = await import("./cha-charts.js");
+      await charts.loadPlotly();
+      charts.paintAll();
+    } catch (error) {
+      /* SVG trend lines and the year table remain. */
+    }
+  }
+
   function render(payload, steps) {
     if (steps) setStep("charts");
     renderHero(payload);
@@ -1114,6 +1289,7 @@ export async function initPlaceFlow() {
     if (steps) setStep("glance");
     renderGlance(payload);
     document.title = `${payload.place} · Community Health Assessment`;
+    paintCharts();
   }
 
   async function openPlace(slug) {

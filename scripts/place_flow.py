@@ -63,7 +63,7 @@ def markup(index_path=None):
   var place = params.get("place") || "";
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(place)) return;
   var cached = null;
-  try {{ cached = sessionStorage.getItem("cha-place-v1:" + place); }} catch (e) {{}}
+  try {{ cached = sessionStorage.getItem("cha-place-v2:" + place); }} catch (e) {{}}
   document.documentElement.setAttribute("data-cha-boot", cached ? "dashboard" : "loading");
 }})();
 </script>
@@ -111,7 +111,7 @@ def markup(index_path=None):
 <section class="cha-section" aria-labelledby="cha-dash-howto">
 <h2 id="cha-dash-howto">How to read the charts</h2>
 <ul class="cha-howto">
-<li><span class="cha-swatch cha-swatch-solid" aria-hidden="true"></span><span><strong>Solid bars</strong> are this place. <strong>Striped bars</strong> are the comparison, usually New York State excluding New York City. The name is written on the chart and in the table, not only by color.</span></li>
+<li><span class="cha-swatch cha-swatch-solid" aria-hidden="true"></span><span><strong>Solid bars</strong> are this place. <strong>Striped bars</strong> are the comparison, usually New York State excluding New York City. The name is written on the chart and in the table, not only by color. When the file has more than one year, Trend over time draws this place as a solid line and the comparison as a dashed line.</span></li>
 <li><span class="cha-howto-mark" aria-hidden="true">vs</span><span><strong>Higher and lower</strong> mean this place's number is larger or smaller than the comparison. They are not a grade.</span></li>
 <li><span class="cha-howto-mark" aria-hidden="true">*</span><span><strong>Suppressed</strong> withholds a number. It is not zero. These charts do not have an event count, so a shown number is marked Not assessed.</span></li>
 </ul>
