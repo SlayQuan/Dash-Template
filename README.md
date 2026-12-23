@@ -57,10 +57,13 @@ Athena `cha.indicators_public` → `fetch_from_athena.py` (validates, replaces
 `render_helpers.py` draws tables and Plotly charts → chapters render them.
 `place_payloads.py` also writes one JSON file per county and region from
 `cha.chirs_statewide`. The home page searches those places. If that query
-fails, the home page stays this county's published report. Leading health
-issues in those place reports opens on a chapter overview, then sub-chapters
-and subsections. The sidebar chevron beside Leading health issues lists those
-topics.
+fails, the home page stays this county's published report. Each place file
+keeps every year in a compact series. The dashboard shows the latest year
+first, then a trend for this place and the comparison when earlier years
+exist. Leading health issues in those place reports opens on a chapter
+overview, then sub-chapters and subsections. The sidebar chevron beside
+Leading health issues lists those topics. The published Leading health
+issues chapter uses that same 210-indicator CHIRS list.
 `coverage_report.py` separately counts the raw statewide CHIRS file and writes
 the Data coverage page. A denied count warns and that page says so. The county
 chapters still publish.

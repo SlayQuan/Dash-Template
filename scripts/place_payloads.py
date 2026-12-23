@@ -9,7 +9,9 @@ place_payloads.py — one compact JSON file per county and region.
 Reads cha.chirs_statewide (every year, not the raw extract) and writes
 assets/places/index.json plus assets/places/<slug>.json. Each place file has
 the assessment chapters, all years for trend charts, and the New York State
-excluding NYC comparison for that same year. Chapter placement comes from
+excluding NYC comparison for that same year. After the place files are
+written, the Orange County Leading health issues chapter JSON is aligned
+to the same CHIRS indicator list. Chapter placement comes from
 data/indicator-chapter-map.csv. A title the map does not list uses the
 keyword fallback, which includes demographics.
 
@@ -39,9 +41,12 @@ import chapter_map  # noqa: E402
 import geographies  # noqa: E402
 import lhi_structure  # noqa: E402
 import pipeline_config  # noqa: E402
+import reliability  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PLACES_DIR = ROOT / "assets" / "places"
+CHAPTER_JSON_DIR = ROOT / "data" / "json"
+LHI_CHAPTER_JSON = "08-leading-health-issues.json"
 _SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _COUNTY_SUFFIX = re.compile(r"\s+county$", re.IGNORECASE)
 _YEAR = re.compile(r"^\d{4}$")
@@ -60,8 +65,9 @@ CHAPTERS = (
         "06-mortality",
         "Mortality",
         "Deaths are counted as rates so a larger county is not automatically "
-        "\"worse\" than a smaller one. Each table and chart below is the latest "
-        "year returned for this chapter. Captions and alt text come from those rows.",
+        "\"worse\" than a smaller one. Each figure starts with the latest year. "
+        "When the file has earlier years, a trend line shows this place and "
+        "the comparison over time.",
     ),
     (
         "07-sdoh",
@@ -75,7 +81,8 @@ CHAPTERS = (
         "Leading health issues",
         "This chapter covers the major chronic, infectious, maternal and child, "
         "and occupational health conditions for this place. Open a topic to see "
-        "its subsections. Each figure and table is one indicator from the data file.",
+        "its subsections. Each figure starts with the latest year and, when the "
+        "file has earlier years, a trend for this place and the comparison.",
     ),
     (
         "09-health-behaviors",
@@ -452,6 +459,20 @@ def glance_items(chapters):
     return cards
 
 
+def _reliability_for(points):
+    """Latest-year rating. CHIRS rows have no numerator, so most are Not assessed."""
+    latest = _latest(points)
+    suppressed = bool(latest and latest[4])
+    rating = reliability.rate_estimate({
+        "indicator_name": "",
+        "value": None if suppressed or latest is None else latest[2],
+        "suppressed": suppressed,
+        "unit": "",
+        "notes": "Suppressed (small count)." if suppressed else "",
+    })
+    return rating.label, rating.reason
+
+
 def _indicator_shell(row, points):
     item = {
         "name": row["indicator_name"],
@@ -461,6 +482,10 @@ def _indicator_shell(row, points):
     source = _source(row)
     subsection = row.get("subsection") or ""
     subchapter = row.get("subchapter") or ""
+    label, reason = _reliability_for(points)
+    item["reliability"] = label
+    if reason:
+        item["reliability_reason"] = reason
     if unit:
         item["unit"] = unit
     if source:
@@ -469,6 +494,13 @@ def _indicator_shell(row, points):
         item["subsection"] = subsection
     if subchapter:
         item["subchapter"] = subchapter
+    years = [point[1] for point in points if point[1]]
+    if len(points) > 1:
+        item["trend"] = {
+            "years": len(points),
+            "first": years[0] if years else "",
+            "last": years[-1] if years else "",
+        }
     return item
 
 
@@ -979,6 +1011,161 @@ def lineup_message(result):
     )
 
 
+def _year_for_chapter(label):
+    text = str(label or "").strip()
+    if text.isdigit() and len(text) == 4:
+        return int(text)
+    return text
+
+
+def _comparison_label_for(point, payload):
+    if not point or point[3] is None:
+        return ""
+    if point[5]:
+        return geographies.STATE_LABEL
+    return payload.get("comparison") or geographies.COMPARISON_LABEL
+
+
+def _chapter_pair_from_indicator(indicator, payload, number):
+    """Table and figure rows for one CHIRS indicator's latest year."""
+    point = _latest(indicator.get("points") or []) or [None, "", None, None, 1, 0]
+    suppressed = bool(point[4])
+    value = None if suppressed else point[2]
+    comparison = point[3]
+    label = _comparison_label_for(point, payload)
+    year = _year_for_chapter(point[1])
+    name = indicator["name"]
+    place = payload.get("place") or ""
+    unit = indicator.get("unit") or ""
+    source = indicator.get("source") or "NYS Community Health Indicator Reports"
+    rating = indicator.get("reliability") or ("Suppress" if suppressed else "Not assessed")
+    reason = indicator.get("reliability_reason") or ""
+    base = {
+        "indicator_name": name,
+        "chapter": lhi_structure.CHAPTER_ID,
+        "source": source,
+        "year": year,
+        "geography": place,
+        "value": value,
+        "comparison_value": comparison,
+        "comparison_label": label,
+        "unit": unit,
+        "notes": "Suppressed (small count)." if suppressed else "",
+        "caption": name,
+        "alt_text": f"{name} for {place}, {point[1] or ''}.".strip(),
+        "suppressed": suppressed,
+        "subchapter": indicator.get("subchapter") or "",
+        "subsection": indicator.get("subsection") or "",
+        "reliability": rating,
+        "reliability_reason": reason,
+        "dataset": "chirs",
+    }
+    rows = []
+    for kind in ("table", "figure"):
+        item = dict(base)
+        item["type"] = kind
+        item["number"] = number
+        rows.append(item)
+    return rows
+
+
+def _existing_chapter_groups(rows):
+    grouped = {}
+    order = []
+    for row in rows:
+        name = chapter_map.normalize_title(row.get("indicator_name"))
+        key = name.casefold()
+        if not key:
+            continue
+        if key not in grouped:
+            grouped[key] = []
+            order.append(key)
+        grouped[key].append(row)
+    return grouped, order
+
+
+def align_lhi_chapter(payload, json_dir=CHAPTER_JSON_DIR):
+    """Make the static Leading health issues chapter match the place payload.
+
+    The published county page is built from cha.indicators_public. That Orange
+    County extract currently has 200 CHIRS titles. The place dashboard reads
+    cha.chirs_statewide and has 210. Existing public rows stay, so the latest
+    year, New York State comparison, and reliability badge do not change.
+    A CHIRS title the public extract omitted is appended from the same place
+    payload the dashboard uses.
+    """
+    if not payload:
+        return {"wrote": False, "indicators": 0, "kept": 0, "added": 0, "missing": []}
+    chapter = next(
+        (item for item in payload.get("chapters") or [] if item.get("id") == lhi_structure.CHAPTER_ID),
+        None,
+    )
+    indicators = list((chapter or {}).get("indicators") or [])
+    if not indicators:
+        return {"wrote": False, "indicators": 0, "kept": 0, "added": 0, "missing": []}
+
+    json_dir = Path(json_dir)
+    path = json_dir / LHI_CHAPTER_JSON
+    existing = []
+    if path.exists():
+        loaded = json.loads(path.read_text(encoding="utf-8")) or []
+        if isinstance(loaded, list):
+            existing = loaded
+    grouped, _order = _existing_chapter_groups(existing)
+
+    ordered = sorted(
+        indicators,
+        key=lambda item: lhi_structure.sort_key(
+            item.get("subchapter") or "",
+            item.get("subsection") or "",
+            0,
+            item.get("name") or "",
+        ),
+    )
+    rows = []
+    kept = 0
+    added = 0
+    missing = []
+    for number, indicator in enumerate(ordered, start=1):
+        key = chapter_map.normalize_title(indicator.get("name")).casefold()
+        current = grouped.get(key)
+        if current:
+            kept += 1
+            for row in current:
+                item = dict(row)
+                item["number"] = number
+                item["chapter"] = lhi_structure.CHAPTER_ID
+                if indicator.get("subchapter"):
+                    item["subchapter"] = indicator["subchapter"]
+                if indicator.get("subsection"):
+                    item["subsection"] = indicator["subsection"]
+                rows.append(item)
+            continue
+        added += 1
+        missing.append(indicator.get("name") or "")
+        rows.extend(_chapter_pair_from_indicator(indicator, payload, number))
+
+    json_dir.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=2, default=str), encoding="utf-8")
+    names = []
+    seen = set()
+    for row in rows:
+        name = chapter_map.normalize_title(row.get("indicator_name"))
+        key = name.casefold()
+        if name and key not in seen:
+            seen.add(key)
+            names.append(name)
+    return {
+        "wrote": True,
+        "path": str(path),
+        "indicators": len(names),
+        "kept": kept,
+        "added": added,
+        "missing": missing,
+        "rows": len(rows),
+    }
+
+
 def payload_sizes(payloads):
     sizes = []
     for payload in payloads.values():
@@ -1107,7 +1294,13 @@ def main(argv=None):
     parser.add_argument("--from-csv", default=None, help="CHIRS rows from JSON instead of Athena")
     parser.add_argument("--public-json", default=None, help="reference_sql rows for the Orange County lineup")
     parser.add_argument("--out-dir", default=str(PLACES_DIR))
+    parser.add_argument("--json-dir", default=str(CHAPTER_JSON_DIR), help="Chapter JSON directory to align")
     parser.add_argument("--geography", default=None, help="County name for the lineup (default county.name)")
+    parser.add_argument(
+        "--skip-chapter-align",
+        action="store_true",
+        help="Write place files only. Do not rewrite the Leading health issues chapter JSON.",
+    )
     args = parser.parse_args(argv)
 
     if args.from_csv and not Path(args.from_csv).exists():
@@ -1154,6 +1347,29 @@ def main(argv=None):
         return 0
 
     _print_result(result, lineup_result)
+    if not args.skip_chapter_align:
+        try:
+            slug = place_slug(geography)
+            align_result = align_lhi_chapter(result["payloads"].get(slug), args.json_dir)
+        except Exception as exc:
+            from coverage_report import safe_error
+            _warn(
+                "Leading health issues chapter was not aligned with the CHIRS place payload. "
+                f"{safe_error(exc)}"
+            )
+            align_result = None
+        if align_result and align_result.get("wrote"):
+            print(
+                f"Leading health issues chapter: {align_result['indicators']} indicators "
+                f"({align_result['kept']} kept from the county extract, "
+                f"{align_result['added']} added from CHIRS)."
+            )
+            if align_result["missing"]:
+                print("Added from CHIRS: " + "; ".join(align_result["missing"]))
+        else:
+            _warn(
+                "Leading health issues chapter was not aligned with the CHIRS place payload."
+            )
     return 0
 
 
