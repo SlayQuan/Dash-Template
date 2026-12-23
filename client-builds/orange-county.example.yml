@@ -1,0 +1,33 @@
+# Sample internal build manifest for Orange County.
+# Copy to orange-county.yml, edit, then:
+#   python3 scripts/county_builder.py build --config client-builds/orange-county.yml --out builds/orange-county --from-live
+
+place_slug: orange-county
+county_name: Orange County
+department_name: Orange County Department of Health
+hosted_url: https://orange-county.thruline.io
+
+theme:
+  primary_color: "#0C3C5C"
+  accent_color: "#9A4518"
+  logo_path: assets/logos/county-logo.svg
+
+include_chapters:
+  - demographics
+  - mortality
+  - social-determinants
+  - leading-health-issues
+  - health-behaviors
+
+include_lhi_subchapters:
+  - cancer
+  - cardiovascular-disease
+  - maternal-infant-child-health
+  - respiratory-disease
+  - diabetes-metabolic-chronic
+  - infectious-diseases-stis
+  - occupational-health
+
+exclude_indicators: []
+
+include_narratives: true

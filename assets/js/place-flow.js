@@ -1329,6 +1329,9 @@ export async function initPlaceFlow() {
 
   async function go(slug, { historyMode } = { historyMode: "push" }) {
     setError("");
+    if (!slug && places.length === 1 && places[0] && slugOk(places[0].slug)) {
+      slug = places[0].slug;
+    }
     const url = placeUrl(slug);
     if (historyMode === "push") history.pushState({ place: slug || "" }, "", url);
     else if (historyMode === "replace") history.replaceState({ place: slug || "" }, "", url);
@@ -1391,10 +1394,27 @@ export async function initPlaceFlow() {
     setError("The place list did not load. The published Orange County chapters are in the menu.");
   }
 
+  const singlePlace = places.length === 1 ? places[0] : null;
+  if (singlePlace) {
+    const changeBtn = root.querySelector("[data-cha-change]");
+    const changeWrap = changeBtn && changeBtn.closest(".cha-change");
+    if (changeWrap) changeWrap.hidden = true;
+  }
+
   const initial = new URLSearchParams(location.search).get("place") || "";
   if (slugOk(initial)) {
     const known = Boolean(placeForSlug(initial));
     if (!known && places.length) {
+      if (singlePlace) {
+        try {
+          await openPlace(singlePlace.slug);
+          history.replaceState({ place: singlePlace.slug }, "", placeUrl(singlePlace.slug));
+        } catch (failure) {
+          show("loading");
+          loadingStatus.textContent = failure.message || "The report did not load. Try again.";
+        }
+        return;
+      }
       show("pick");
       setError("That place is not in the list.");
       history.replaceState({ place: "" }, "", placeUrl(""));
@@ -1405,9 +1425,24 @@ export async function initPlaceFlow() {
       await openPlace(initial);
       history.replaceState({ place: initial }, "", placeUrl(initial));
     } catch (failure) {
+      if (singlePlace) {
+        show("loading");
+        loadingStatus.textContent = failure.message || "The report did not load. Try again.";
+        return;
+      }
       show("pick");
       setError(failure.message || "The report did not load. Try again.");
       input.focus();
+    }
+    return;
+  }
+  if (singlePlace && slugOk(singlePlace.slug)) {
+    try {
+      await openPlace(singlePlace.slug);
+      history.replaceState({ place: singlePlace.slug }, "", placeUrl(singlePlace.slug));
+    } catch (failure) {
+      show("loading");
+      loadingStatus.textContent = failure.message || "The report did not load. Try again.";
     }
     return;
   }
