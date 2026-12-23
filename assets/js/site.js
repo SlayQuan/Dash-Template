@@ -35,6 +35,10 @@ style.textContent = `
 `;
 document.body.appendChild(style);
 
+const lhiNav = await import("./lhi-nav.js");
+lhiNav.initStaticLhiPage();
+lhiNav.initLhiNav();
+
 if (document.querySelector("[data-cha-flow]")) {
   const flow = await import("./place-flow.js");
   await flow.initPlaceFlow();

@@ -691,10 +691,14 @@ export async function initPlaceFlow() {
       if (!indicators.length || seen.has(title)) return;
       seen.add(title);
       const meta = listed.find((item) => item.title === title) || {};
+      const subsections = Array.isArray(meta.subsections) && meta.subsections.length
+        ? meta.subsections.map((item) => item.title).filter(Boolean)
+        : [...new Set(indicators.map((item) => item.subsection).filter(Boolean))];
       groups.push({
         id: meta.id || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "topic",
         title,
         indicators,
+        subsections,
       });
     });
     byTitle.forEach((indicators, title) => {
@@ -703,9 +707,43 @@ export async function initPlaceFlow() {
         id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "topic",
         title,
         indicators,
+        subsections: [...new Set(indicators.map((item) => item.subsection).filter(Boolean))],
       });
     });
     return groups;
+  }
+
+  function topicFromHash() {
+    const hash = (location.hash || "").replace(/^#/, "");
+    if (!hash || hash === "overview" || hash === "lhi-overview") return "overview";
+    if (hash.startsWith("lhi-")) return hash.slice(4) || "overview";
+    return hash;
+  }
+
+  function fillOverview(panel, payload, groups, onOpen) {
+    panel.replaceChildren();
+    const total = groups.reduce((sum, group) => sum + group.indicators.length, 0);
+    panel.append(el("h3", "cha-subchapter", "What this chapter covers"));
+    panel.append(el(
+      "p",
+      "",
+      `Leading health issues covers the major chronic, infectious, maternal and child, and occupational health conditions tracked for ${payload.place}. The chapter holds ${total} indicators, grouped into health topics. Choose a topic to see its subsections and charts.`,
+    ));
+    const grid = el("div", "cha-lhi-cards");
+    groups.forEach((group) => {
+      const card = el("button", "cha-lhi-card");
+      card.type = "button";
+      card.dataset.lhi = group.id;
+      card.append(el("h3", "", group.title));
+      const count = group.indicators.length;
+      card.append(el("p", "cha-lhi-card-count", `${count} ${count === 1 ? "indicator" : "indicators"}`));
+      const list = el("ul", "cha-lhi-card-subs");
+      (group.subsections || []).forEach((name) => list.append(el("li", "", name)));
+      card.append(list);
+      card.addEventListener("click", () => onOpen(group.id));
+      grid.append(card);
+    });
+    panel.append(grid);
   }
 
   function fillSubchapter(panel, payload, group) {
@@ -742,16 +780,19 @@ export async function initPlaceFlow() {
     }
 
     const wrap = el("div", "cha-lhi");
+    const views = [{ id: "overview", title: "Overview", indicators: [], subsections: [] }, ...groups];
     const selectWrap = el("div", "cha-lhi-select");
     const selectId = "cha-lhi-topic";
     const selectLabel = el("label", "", "Health topic");
     selectLabel.htmlFor = selectId;
     const select = document.createElement("select");
     select.id = selectId;
-    groups.forEach((group) => {
+    views.forEach((group) => {
       const option = document.createElement("option");
       option.value = group.id;
-      option.textContent = `${group.title} (${group.indicators.length})`;
+      option.textContent = group.id === "overview"
+        ? "Overview"
+        : `${group.title} (${group.indicators.length})`;
       select.append(option);
     });
     selectWrap.append(selectLabel, select);
@@ -772,17 +813,20 @@ export async function initPlaceFlow() {
     panel.tabIndex = 0;
 
     const tabs = [];
-    groups.forEach((group, index) => {
+    views.forEach((group, index) => {
       const tab = el("button", "cha-lhi-tab");
       tab.type = "button";
       tab.id = `cha-lhi-tab-${group.id}`;
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-controls", "cha-lhi-panel");
       tab.dataset.index = String(index);
+      const label = group.id === "overview"
+        ? "Overview"
+        : `${group.title} (${group.indicators.length})`;
       const stack = el("span", "cha-lhi-tab-label");
-      const ghost = el("span", "cha-lhi-tab-ghost", `${group.title} (${group.indicators.length})`);
+      const ghost = el("span", "cha-lhi-tab-ghost", label);
       ghost.setAttribute("aria-hidden", "true");
-      const shown = el("span", "", `${group.title} (${group.indicators.length})`);
+      const shown = el("span", "", label);
       stack.append(ghost, shown);
       tab.append(stack);
       tablist.append(tab);
@@ -810,8 +854,17 @@ export async function initPlaceFlow() {
       );
     }
 
+    function announce(topic) {
+      document.dispatchEvent(new CustomEvent("cha-lhi-state", {
+        detail: {
+          topic,
+          topics: groups.map((group) => ({ id: group.id, title: group.title })),
+        },
+      }));
+    }
+
     function show(index, { focusTab } = { focusTab: false }) {
-      const group = groups[index];
+      const group = views[index];
       if (!group) return;
       current = index;
       tabs.forEach((tab, tabIndex) => {
@@ -823,9 +876,29 @@ export async function initPlaceFlow() {
       select.value = group.id;
       panel.setAttribute("aria-labelledby", tabs[index].id);
       const paint = () => {
-        fillSubchapter(panel, payload, group);
-        live.textContent = `${group.title}, ${group.indicators.length} indicators.`;
+        if (group.id === "overview") {
+          fillOverview(panel, payload, groups, (id) => {
+            const next = views.findIndex((item) => item.id === id);
+            if (next < 0) return;
+            moved = true;
+            show(next);
+          });
+          live.textContent = `Leading health issues overview, ${groups.reduce((sum, item) => sum + item.indicators.length, 0)} indicators.`;
+        } else {
+          fillSubchapter(panel, payload, group);
+          live.textContent = `${group.title}, ${group.indicators.length} indicators.`;
+        }
         moveInk();
+        announce(group.id);
+        const dash = root.querySelector('[data-cha-page="dashboard"]');
+        if (dash && !dash.hidden) {
+          const url = new URL(location.href);
+          const next = group.id === "overview" ? "lhi-overview" : `lhi-${group.id}`;
+          if (url.hash.replace(/^#/, "") !== next) {
+            url.hash = next;
+            history.replaceState(history.state, "", url);
+          }
+        }
       };
       if (reduced.matches || !moved) {
         paint();
@@ -836,6 +909,13 @@ export async function initPlaceFlow() {
         });
       }
       if (focusTab) tabs[index].focus();
+    }
+
+    function openTopic(id) {
+      const index = views.findIndex((item) => item.id === id);
+      if (index < 0) return;
+      if (index !== current) moved = true;
+      show(index);
     }
 
     tabs.forEach((tab, index) => {
@@ -863,16 +943,18 @@ export async function initPlaceFlow() {
       });
     });
     select.addEventListener("change", () => {
-      const index = groups.findIndex((group) => group.id === select.value);
+      const index = views.findIndex((group) => group.id === select.value);
       if (index < 0 || index === current) return;
       moved = true;
       show(index);
     });
     window.addEventListener("resize", moveInk);
+    section._chaLhiOpen = openTopic;
 
     wrap.append(selectWrap, tablist, live, panel);
     section.append(wrap);
-    show(0);
+    const start = views.findIndex((item) => item.id === topicFromHash());
+    show(start >= 0 ? start : 0);
     requestAnimationFrame(moveInk);
   }
 
@@ -1019,6 +1101,13 @@ export async function initPlaceFlow() {
     }
   }
 
+  document.addEventListener("cha-lhi-request", (event) => {
+    if (pages.dashboard.hidden) return;
+    const topic = event.detail?.topic || "overview";
+    const section = root.querySelector("#cha-ch-08-leading-health-issues");
+    if (section && typeof section._chaLhiOpen === "function") section._chaLhiOpen(topic);
+    section?.scrollIntoView({ block: "start" });
+  });
   root.querySelector("[data-cha-change]").addEventListener("click", () => {
     go("", { historyMode: "push" }).catch(() => {});
   });

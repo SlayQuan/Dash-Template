@@ -58,7 +58,9 @@ Athena `cha.indicators_public` → `fetch_from_athena.py` (validates, replaces
 `place_payloads.py` also writes one JSON file per county and region from
 `cha.chirs_statewide`. The home page searches those places. If that query
 fails, the home page stays this county's published report. Leading health
-issues in those place reports is split into sub-chapters and subsections.
+issues in those place reports opens on a chapter overview, then sub-chapters
+and subsections. The sidebar chevron beside Leading health issues lists those
+topics.
 `coverage_report.py` separately counts the raw statewide CHIRS file and writes
 the Data coverage page. A denied count warns and that page says so. The county
 chapters still publish.
